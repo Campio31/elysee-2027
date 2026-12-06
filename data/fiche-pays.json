@@ -1,0 +1,1048 @@
+{
+  "meta": {
+    "titre": "Fiche pays : la France à la veille de la présidentielle 2027",
+    "date_de_reference": "2026-12-06",
+    "avertissement": "Chiffres réels issus de sources publiques, arrondis comme dans les sources. Les prévisions (statut « prevision ») dépendent des hypothèses du gouvernement ou des institutions citées et peuvent être révisées. Les valeurs de statut « calcul » sont dérivées par nous à partir de chiffres sourcés : la méthode est indiquée dans la note.",
+    "conventions": {
+      "Md€": "milliards d'euros courants",
+      "pt_PIB": "points de PIB",
+      "statut": [
+        "constate",
+        "prevision",
+        "objectif",
+        "calcul"
+      ]
+    },
+    "conversion_utile": {
+      "1_pt_PIB_en_Md€": 29.9,
+      "note": "Calcul : 1 % du PIB 2025 (2 991,1 Md€, Insee) ≈ 29,9 Md€. Sert à traduire le coût d'une mesure en points de déficit.",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Comptes nationaux annuels 2025",
+        "url": "https://www.insee.fr/fr/statistiques/8988793"
+      }
+    }
+  },
+  "calendrier_electoral": {
+    "premier_tour": "2027-04-18",
+    "second_tour": "2027-05-02",
+    "source_dates": {
+      "organisme": "Gouvernement",
+      "titre": "Présidentielle 2027 : date à retenir et informations clés",
+      "url": "https://www.info.gouv.fr/actualite/presidentielle-2027-date-a-retenir-et-informations-cles"
+    },
+    "parrainages": {
+      "nombre": 500,
+      "departements_minimum": 30,
+      "regle": "Pas plus d'un dixième des parrainages venant d'un même département ou collectivité d'outre-mer.",
+      "source": {
+        "organisme": "Vie publique",
+        "titre": "Quelles conditions pour être candidat à l'élection présidentielle ?",
+        "url": "https://www.vie-publique.fr/fiches/19428-quelles-conditions-pour-etre-candidat-lelection-presidentielle"
+      }
+    },
+    "financement_campagne": {
+      "plafond_premier_tour_md": 16.851,
+      "plafond_second_tour_md": 22.509,
+      "remboursement": [
+        {
+          "condition": "moins de 5 % des suffrages exprimés au premier tour",
+          "taux_du_plafond": 0.0475
+        },
+        {
+          "condition": "plus de 5 % au premier tour",
+          "taux_du_plafond": 0.475
+        },
+        {
+          "condition": "candidats présents au second tour",
+          "taux_du_plafond_second_tour": 0.475
+        }
+      ],
+      "source": {
+        "organisme": "Vie publique",
+        "titre": "Élection présidentielle : comment est financée la campagne électorale ?",
+        "url": "https://www.vie-publique.fr/fiches/19431-election-presidentielle-comment-est-financee-la-campagne-electorale"
+      }
+    }
+  },
+  "sections": [
+    {
+      "id": "finances_publiques",
+      "titre": "Finances publiques (toutes administrations)",
+      "indicateurs": [
+        {
+          "id": "deficit_public_2025",
+          "libelle": "Déficit public 2025",
+          "valeur": 5.1,
+          "unite": "% du PIB",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Insee",
+            "titre": "Comptes nationaux des administrations publiques 2025 (Informations rapides n° 78, 27 mars 2026)",
+            "url": "https://www.insee.fr/fr/statistiques/8956575"
+          },
+          "note": "Soit 152,5 Md€, après 5,8 % en 2024."
+        },
+        {
+          "id": "deficit_public_2025_md",
+          "libelle": "Déficit public 2025 en valeur",
+          "valeur": 152.5,
+          "unite": "Md€",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Vie publique",
+            "titre": "152,5 milliards d'euros de déficit public en 2025",
+            "url": "https://www.vie-publique.fr/en-bref/302659-1525-milliards-deuros-de-deficit-public-en-2025"
+          }
+        },
+        {
+          "id": "deficit_public_2026",
+          "libelle": "Déficit public 2026 (prévision révisée)",
+          "valeur": 5.4,
+          "unite": "% du PIB",
+          "periode": "2026",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "Projet de loi de finances pour 2027 : la loi en clair",
+            "url": "https://www.senat.fr/travaux-parlementaires/textes-legislatifs/la-loi-en-clair/projet-de-loi-de-finances-pour-2027.html"
+          }
+        },
+        {
+          "id": "deficit_public_2027",
+          "libelle": "Déficit public 2027 (cible du PLF 2027)",
+          "valeur": 5.0,
+          "unite": "% du PIB",
+          "periode": "2027",
+          "statut": "objectif",
+          "source": {
+            "organisme": "Agence France Trésor",
+            "titre": "Budget de l'État : projet de loi de finances pour 2027",
+            "url": "https://www.aft.gouv.fr/fr/budget-etat"
+          },
+          "note": "Le PLF 2027 est en cours d'examen au Parlement."
+        },
+        {
+          "id": "deficit_stabilisant_dette",
+          "libelle": "Déficit qui aurait stabilisé la dette en 2025",
+          "valeur": 2.2,
+          "unite": "% du PIB",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Haut Conseil des finances publiques",
+            "titre": "Avis sur le projet de loi relatif aux résultats de la gestion 2025 (16 avril 2026)",
+            "url": "https://www.assemblee-nationale.fr/dyn/contenu/visualisation/1109784/file/Avis%20HCFP%20PLRG%202025-Final.pdf"
+          },
+          "note": "Écart de 2,9 points avec le déficit constaté."
+        },
+        {
+          "id": "dette_publique_2025",
+          "libelle": "Dette publique fin 2025",
+          "valeur": 115.6,
+          "unite": "% du PIB",
+          "periode": "fin 2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Insee",
+            "titre": "Comptes nationaux des administrations publiques 2025 (Informations rapides n° 78, 27 mars 2026)",
+            "url": "https://www.insee.fr/fr/statistiques/8956575"
+          },
+          "note": "3 460,5 Md€ ; 112,6 % fin 2024."
+        },
+        {
+          "id": "dette_publique_2025_md",
+          "libelle": "Dette publique fin 2025 en valeur",
+          "valeur": 3460.5,
+          "unite": "Md€",
+          "periode": "fin 2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Vie publique",
+            "titre": "152,5 milliards d'euros de déficit public en 2025",
+            "url": "https://www.vie-publique.fr/en-bref/302659-1525-milliards-deuros-de-deficit-public-en-2025"
+          }
+        },
+        {
+          "id": "dette_publique_t2_2026",
+          "libelle": "Dette publique fin du 2e trimestre 2026",
+          "valeur": 119.0,
+          "unite": "% du PIB",
+          "periode": "T2 2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "PLF 2027 : Engagements financiers de l'État",
+            "url": "https://www.senat.fr/rap/l26-156-313/l26-156-3132.html"
+          },
+          "note": "3 595,5 Md€."
+        },
+        {
+          "id": "dette_publique_2027",
+          "libelle": "Dette publique fin 2027 (prévision)",
+          "valeur": 121.7,
+          "unite": "% du PIB",
+          "periode": "2027",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "PLF 2027 : le budget de 2027 et son contexte économique et financier",
+            "url": "https://www.senat.fr/rap/l26-156-1/l26-156-116.html"
+          },
+          "note": "Soit 3 814 Md€ ; 119,3 % prévu fin 2026."
+        },
+        {
+          "id": "depenses_publiques_2025",
+          "libelle": "Dépenses publiques",
+          "valeur": 57.2,
+          "unite": "% du PIB",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Insee",
+            "titre": "Comptes nationaux des administrations publiques 2025 (Informations rapides n° 78, 27 mars 2026)",
+            "url": "https://www.insee.fr/fr/statistiques/8956575"
+          }
+        },
+        {
+          "id": "recettes_publiques_2025",
+          "libelle": "Recettes publiques",
+          "valeur": 52.1,
+          "unite": "% du PIB",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Insee",
+            "titre": "Annexe : ratios de finances publiques 2022-2025",
+            "url": "https://www.insee.fr/fr/statistiques/documentation/annexe_ir_prov_apu--20260326.pdf"
+          }
+        },
+        {
+          "id": "charge_dette_apu_2026",
+          "libelle": "Charge de la dette, toutes administrations (2026)",
+          "valeur": 79.2,
+          "unite": "Md€",
+          "periode": "2026",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "Projet de loi de finances pour 2027 : la loi en clair",
+            "url": "https://www.senat.fr/travaux-parlementaires/textes-legislatifs/la-loi-en-clair/projet-de-loi-de-finances-pour-2027.html"
+          }
+        },
+        {
+          "id": "charge_dette_apu_2027",
+          "libelle": "Charge de la dette, toutes administrations (2027)",
+          "valeur": 91.2,
+          "unite": "Md€",
+          "periode": "2027",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "Projet de loi de finances pour 2027 : la loi en clair",
+            "url": "https://www.senat.fr/travaux-parlementaires/textes-legislatifs/la-loi-en-clair/projet-de-loi-de-finances-pour-2027.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "budget_etat",
+      "titre": "Budget de l'État",
+      "indicateurs": [
+        {
+          "id": "deficit_etat_2026",
+          "libelle": "Déficit budgétaire de l'État 2026 (révisé)",
+          "valeur": 137.2,
+          "unite": "Md€",
+          "periode": "2026",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "PLF 2027 : rapport général, tome 1",
+            "url": "https://www.senat.fr/rap/l26-156-1/l26-156-1_mono.html"
+          }
+        },
+        {
+          "id": "deficit_etat_2027",
+          "libelle": "Déficit budgétaire de l'État 2027 (PLF)",
+          "valeur": 156.4,
+          "unite": "Md€",
+          "periode": "2027",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "PLF 2027 : rapport général, tome 1",
+            "url": "https://www.senat.fr/rap/l26-156-1/l26-156-1_mono.html"
+          }
+        },
+        {
+          "id": "besoin_financement_etat_2027",
+          "libelle": "Besoin de financement de l'État 2027",
+          "valeur": 339.7,
+          "unite": "Md€",
+          "periode": "2027",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Agence France Trésor",
+            "titre": "Budget de l'État : projet de loi de finances pour 2027",
+            "url": "https://www.aft.gouv.fr/fr/budget-etat"
+          },
+          "note": "Emprunts à émettre pour couvrir le déficit et rembourser la dette qui arrive à échéance."
+        },
+        {
+          "id": "charge_dette_etat_2026",
+          "libelle": "Charge budgétaire de la dette de l'État 2026",
+          "valeur": 62.6,
+          "unite": "Md€",
+          "periode": "2026",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Agence France Trésor",
+            "titre": "Budget de l'État : projet de loi de finances pour 2027",
+            "url": "https://www.aft.gouv.fr/fr/budget-etat"
+          },
+          "note": "59,3 Md€ prévus en loi de finances initiale."
+        },
+        {
+          "id": "charge_dette_etat_2027",
+          "libelle": "Charge budgétaire de la dette de l'État 2027",
+          "valeur": 72.9,
+          "unite": "Md€",
+          "periode": "2027",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Agence France Trésor",
+            "titre": "Budget de l'État : projet de loi de finances pour 2027",
+            "url": "https://www.aft.gouv.fr/fr/budget-etat"
+          }
+        },
+        {
+          "id": "recette_ir_2026",
+          "libelle": "Impôt sur le revenu net (budget de l'État)",
+          "valeur": 99.3,
+          "unite": "Md€",
+          "periode": "2026",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Assemblée nationale",
+            "titre": "Évaluation des recettes du budget général pour 2026 (état A, amendement n° 4097)",
+            "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/1906A/AN/4097.pdf"
+          }
+        },
+        {
+          "id": "recette_tva_2026",
+          "libelle": "TVA nette (part de l'État)",
+          "valeur": 100.7,
+          "unite": "Md€",
+          "periode": "2026",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Assemblée nationale",
+            "titre": "Évaluation des recettes du budget général pour 2026 (état A, amendement n° 4097)",
+            "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/1906A/AN/4097.pdf"
+          },
+          "note": "Une large part de la TVA est reversée à la Sécurité sociale et aux collectivités."
+        },
+        {
+          "id": "recette_is_2026",
+          "libelle": "Impôt sur les sociétés net",
+          "valeur": 57.4,
+          "unite": "Md€",
+          "periode": "2026",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Assemblée nationale",
+            "titre": "Évaluation des recettes du budget général pour 2026 (état A, amendement n° 4097)",
+            "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/1906A/AN/4097.pdf"
+          }
+        },
+        {
+          "id": "recette_accises_energie_2026",
+          "libelle": "Accises sur les énergies (part de l'État)",
+          "valeur": 25.7,
+          "unite": "Md€",
+          "periode": "2026",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Assemblée nationale",
+            "titre": "Évaluation des recettes du budget général pour 2026 (état A, amendement n° 4097)",
+            "url": "https://www.assemblee-nationale.fr/dyn/17/amendements/1906A/AN/4097.pdf"
+          }
+        },
+        {
+          "id": "recettes_fiscales_nettes_2027",
+          "libelle": "Recettes fiscales nettes de l'État (PLF 2027)",
+          "valeur": 375.7,
+          "unite": "Md€",
+          "periode": "2027",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Moneyvox",
+            "titre": "Budget 2027 : le gouvernement prévoit des recettes en hausse sur la TVA et l'impôt sur le revenu",
+            "url": "https://www.moneyvox.fr/actu/110599/budget-2027-le-gouvernement-prevoit-des-recettes-en-hausse-sur-la-tva-et-impot-sur-le-revenu"
+          }
+        },
+        {
+          "id": "credits_enseignement_scolaire_2026",
+          "libelle": "Mission Enseignement scolaire (hors pensions)",
+          "valeur": 64.5,
+          "unite": "Md€",
+          "periode": "2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "PLF 2026 : mission Enseignement scolaire, l'essentiel",
+            "url": "https://www.senat.fr/rap/l25-139-313/l25-139-3131.pdf"
+          },
+          "note": "89,6 Md€ en incluant les pensions (AN)."
+        },
+        {
+          "id": "credits_defense_2026",
+          "libelle": "Mission Défense",
+          "valeur": 57.1,
+          "unite": "Md€",
+          "periode": "2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "PLF 2026 : présentation du tome 1 (commission des finances)",
+            "url": "https://www.senat.fr/fileadmin/cru-1766394347/Commissions/Finances/2024-2025/Actualites/Presentation_finale_tome_1_PLF_2026_.pdf"
+          },
+          "note": "Crédits du PLF 2026, contre 50,5 Md€ en 2025."
+        },
+        {
+          "id": "contribution_ue_2026",
+          "libelle": "Prélèvement sur recettes au profit de l'UE",
+          "valeur": 28.8,
+          "unite": "Md€",
+          "periode": "2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "PLF 2026 : participation de la France au budget de l'Union européenne",
+            "url": "https://www.senat.fr/rap/l25-139-22/l25-139-221.pdf"
+          }
+        },
+        {
+          "id": "contribution_ue_2027",
+          "libelle": "Prélèvement sur recettes au profit de l'UE (PLF 2027)",
+          "valeur": 30.9,
+          "unite": "Md€",
+          "periode": "2027",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "PLF 2027 : participation de la France au budget de l'Union européenne",
+            "url": "https://www.senat.fr/rap/l26-156-22/l26-156-221.pdf"
+          }
+        },
+        {
+          "id": "maprimerenov_2026",
+          "libelle": "Budget de MaPrimeRénov'",
+          "valeur": 3.6,
+          "unite": "Md€",
+          "periode": "2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Gouvernement",
+            "titre": "Réouverture de MaPrimeRénov' (budget 2026)",
+            "url": "https://www.info.gouv.fr/actualite/reouverture-de-maprimerenov"
+          },
+          "note": "Au moins 120 000 rénovations d'ampleur et 150 000 rénovations par geste."
+        },
+        {
+          "id": "ame_2026",
+          "libelle": "Crédits de l'aide médicale de l'État",
+          "valeur": 1.21,
+          "unite": "Md€",
+          "periode": "2026-2027",
+          "statut": "constate",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "PLF 2027 : mission Santé, l'essentiel",
+            "url": "https://www.senat.fr/fileadmin/cru-1792598966/Commissions/Finances/2026-2027/PLF_2027/Essentiels/Essentiel_-_Mission_Sante_post-commission.pdf"
+          },
+          "note": "Le Sénat juge ces crédits sous-évalués par rapport aux dépenses réelles."
+        },
+        {
+          "id": "cir_2025",
+          "libelle": "Coût du crédit d'impôt recherche (première dépense fiscale)",
+          "valeur": 8.0,
+          "unite": "Md€",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "PLF 2026 : Remboursements et dégrèvements (crédit d'impôt recherche)",
+            "url": "https://www.senat.fr/rap/l25-139-326/l25-139-326-syn.pdf"
+          },
+          "note": "7,8 Md€ en 2024, projeté à plus de 8 Md€ en 2025 et 2026."
+        },
+        {
+          "id": "abattement_retraites_2025",
+          "libelle": "Coût de l'abattement de 10 % sur les pensions",
+          "valeur": 4.96,
+          "unite": "Md€",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Moneyvox",
+            "titre": "Impôts sur le revenu : le top 5 des niches fiscales les plus coûteuses",
+            "url": "https://www.moneyvox.fr/impot/actualites/100196/impots-sur-les-revenus-le-top-5-des-niches-fiscales-les-plus-couteuses"
+          }
+        }
+      ]
+    },
+    {
+      "id": "economie_emploi",
+      "titre": "Économie et emploi",
+      "indicateurs": [
+        {
+          "id": "pib_2025",
+          "libelle": "PIB 2025",
+          "valeur": 2991.1,
+          "unite": "Md€",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Insee",
+            "titre": "Comptes nationaux annuels 2025",
+            "url": "https://www.insee.fr/fr/statistiques/8988793"
+          }
+        },
+        {
+          "id": "croissance_2025",
+          "libelle": "Croissance du PIB 2025",
+          "valeur": 0.8,
+          "unite": "% en volume",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Insee",
+            "titre": "Comptes nationaux annuels 2025",
+            "url": "https://www.insee.fr/fr/statistiques/8988793"
+          },
+          "note": "+1,5 % en 2024."
+        },
+        {
+          "id": "croissance_t3_2026",
+          "libelle": "Évolution du PIB au 3e trimestre 2026",
+          "valeur": -0.2,
+          "unite": "% sur le trimestre",
+          "periode": "T3 2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Euronews (données Insee)",
+            "titre": "France's inflation slows to 2.9% in November",
+            "url": "https://euronews.com/2026/11/27/frances-inflation-slows-to-29-in-november-as-energy-prices-fall"
+          },
+          "note": "Acquis de croissance pour 2026 : +0,1 %."
+        },
+        {
+          "id": "chomage_t3_2026",
+          "libelle": "Taux de chômage (BIT)",
+          "valeur": 8.2,
+          "unite": "% de la population active",
+          "periode": "T3 2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Insee",
+            "titre": "Chômage au sens du BIT, troisième trimestre 2026",
+            "url": "https://insee.fr/fr/statistiques/9118603"
+          },
+          "note": "2,6 millions de chômeurs ; +0,4 point sur un an."
+        },
+        {
+          "id": "chomage_jeunes_t3_2026",
+          "libelle": "Taux de chômage des 15-24 ans",
+          "valeur": 21.0,
+          "unite": "%",
+          "periode": "T3 2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Eco3min (données Insee)",
+            "titre": "Taux de chômage en France",
+            "url": "https://eco3min.fr/taux-de-chomage-en-france/"
+          }
+        },
+        {
+          "id": "inflation_nov_2026",
+          "libelle": "Inflation (IPC) sur un an",
+          "valeur": 2.9,
+          "unite": "%",
+          "periode": "novembre 2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Insee",
+            "titre": "Indice des prix à la consommation, résultats provisoires, novembre 2026",
+            "url": "https://insee.fr/fr/statistiques/9161375"
+          },
+          "note": "3,4 % en octobre, 0,3 % en janvier 2026."
+        },
+        {
+          "id": "inflation_ipch_nov_2026",
+          "libelle": "Inflation harmonisée (IPCH)",
+          "valeur": 3.2,
+          "unite": "%",
+          "periode": "novembre 2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Reuters via Easybourse",
+            "titre": "France : l'inflation IPCH ralentit à 3,2 % en novembre",
+            "url": "https://www.easybourse.com/international/news/1542517/france-linflation-ipch-ralentit-32-en-novembre-accalmie-dans-lenergie.html"
+          }
+        },
+        {
+          "id": "inflation_energie_nov_2026",
+          "libelle": "Prix de l'énergie sur un an",
+          "valeur": 19.2,
+          "unite": "%",
+          "periode": "novembre 2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Reuters via Easybourse",
+            "titre": "France : l'inflation IPCH ralentit à 3,2 % en novembre",
+            "url": "https://www.easybourse.com/international/news/1542517/france-linflation-ipch-ralentit-32-en-novembre-accalmie-dans-lenergie.html"
+          },
+          "note": "Hausse liée aux perturbations au Moyen-Orient selon Reuters."
+        },
+        {
+          "id": "smic_horaire",
+          "libelle": "SMIC horaire brut",
+          "valeur": 12.31,
+          "unite": "€",
+          "periode": "depuis le 1er juin 2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Gouvernement",
+            "titre": "Le SMIC revalorisé le 1er juin 2026",
+            "url": "https://www.info.gouv.fr/index.php/actualite/le-smic-revalorise-le-1er-juin-2026"
+          }
+        },
+        {
+          "id": "smic_mensuel_brut",
+          "libelle": "SMIC mensuel brut (35 h)",
+          "valeur": 1867.02,
+          "unite": "€",
+          "periode": "depuis le 1er juin 2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Gouvernement",
+            "titre": "Le SMIC revalorisé le 1er juin 2026",
+            "url": "https://www.info.gouv.fr/index.php/actualite/le-smic-revalorise-le-1er-juin-2026"
+          }
+        },
+        {
+          "id": "smic_mensuel_net",
+          "libelle": "SMIC mensuel net estimé",
+          "valeur": 1477.93,
+          "unite": "€",
+          "periode": "depuis le 1er juin 2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Gouvernement",
+            "titre": "Le SMIC revalorisé le 1er juin 2026",
+            "url": "https://www.info.gouv.fr/index.php/actualite/le-smic-revalorise-le-1er-juin-2026"
+          },
+          "note": "Revalorisation automatique de 2,41 % déclenchée par l'inflation."
+        }
+      ]
+    },
+    {
+      "id": "social_retraites",
+      "titre": "Social et retraites",
+      "indicateurs": [
+        {
+          "id": "pauvrete_taux",
+          "libelle": "Taux de pauvreté monétaire",
+          "valeur": 15.4,
+          "unite": "% de la population",
+          "periode": "2024",
+          "statut": "constate",
+          "source": {
+            "organisme": "Insee",
+            "titre": "L'essentiel sur la pauvreté",
+            "url": "https://www.insee.fr/fr/statistiques/5759045"
+          },
+          "note": "9,8 millions de personnes, seuil de 1 337 € par mois."
+        },
+        {
+          "id": "retraites_depenses_md",
+          "libelle": "Dépenses de retraite",
+          "valeur": 422.2,
+          "unite": "Md€",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Conseil d'orientation des retraites",
+            "titre": "Rapport annuel 2026, partie 2, chapitre 1",
+            "url": "https://www.cor-retraites.fr/sites/default/files/2026-06/RA_Part2_Chap1.pdf"
+          }
+        },
+        {
+          "id": "retraites_depenses_pib",
+          "libelle": "Dépenses de retraite",
+          "valeur": 14.1,
+          "unite": "% du PIB",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Conseil d'orientation des retraites",
+            "titre": "Rapport annuel 2026, synthèse",
+            "url": "https://www.cor-retraites.fr/sites/default/files/2026-06/Synth%C3%A8se_RA_2026.pdf"
+          },
+          "note": "24,3 % des dépenses publiques ; stable jusqu'en 2045 dans le scénario de référence."
+        },
+        {
+          "id": "retraites_suspension_age",
+          "libelle": "Âge légal gelé par la suspension de la réforme de 2023",
+          "valeur": "62 ans et 9 mois",
+          "unite": "âge",
+          "periode": "jusqu'en janvier 2028",
+          "statut": "constate",
+          "source": {
+            "organisme": "OFCE",
+            "titre": "Réforme et suspension de la réforme des retraites : impacts sur la population active",
+            "url": "https://www.ofce.sciences-po.fr/blog2024/fr/2026/20260129_MD/20260129_MD.fr.pdf"
+          }
+        },
+        {
+          "id": "retraites_suspension_cout",
+          "libelle": "Coût moyen annuel de la suspension jusqu'en 2032",
+          "valeur": 1.8,
+          "unite": "Md€ par an",
+          "periode": "2026-2032",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Conseil d'orientation des retraites",
+            "titre": "Rapport annuel 2026, synthèse (coût de la suspension)",
+            "url": "https://www.cor-retraites.fr/sites/default/files/2026-06/Synth%C3%A8se%20RA.pdf"
+          }
+        },
+        {
+          "id": "unedic_solde_2026",
+          "libelle": "Solde de l'assurance chômage 2026 (avant réforme des ruptures conventionnelles)",
+          "valeur": -2.1,
+          "unite": "Md€",
+          "periode": "2026",
+          "statut": "prevision",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "Projet de loi assurance chômage et ruptures conventionnelles, l'essentiel",
+            "url": "https://www.senat.fr/lessentiel/pjl25-470.pdf"
+          }
+        },
+        {
+          "id": "densite_carcerale",
+          "libelle": "Densité carcérale",
+          "valeur": 143.3,
+          "unite": "%",
+          "periode": "1er octobre 2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "PLF 2027 : administration pénitentiaire, avis",
+            "url": "https://www.senat.fr/rap/a26-162-6/a26-162-6-syn.pdf"
+          },
+          "note": "135,8 % un an plus tôt."
+        }
+      ]
+    },
+    {
+      "id": "demographie",
+      "titre": "Démographie",
+      "indicateurs": [
+        {
+          "id": "population",
+          "libelle": "Population au 1er janvier 2026",
+          "valeur": 69.1,
+          "unite": "millions",
+          "periode": "2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Insee",
+            "titre": "Bilan démographique 2025",
+            "url": "https://www.insee.fr/fr/statistiques/8719824"
+          },
+          "note": "66,8 millions en métropole, 2,3 millions dans les départements d'outre-mer."
+        },
+        {
+          "id": "naissances_2025",
+          "libelle": "Naissances en 2025",
+          "valeur": 645000,
+          "unite": "personnes",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Maire-info (données Insee)",
+            "titre": "En 2025, pour la première fois depuis 1945, plus de décès que de naissances",
+            "url": "https://www.maire-info.com/da%C2%A9mographie/en-2025-pour-la-premiere-fois-depuis-1945-il-y-a-eu-plus-de-deces-que-de-naissances-en-france-article-30371"
+          },
+          "note": "Solde naturel négatif pour la première fois depuis 1945 (651 000 décès)."
+        },
+        {
+          "id": "fecondite_2025",
+          "libelle": "Indicateur conjoncturel de fécondité",
+          "valeur": 1.56,
+          "unite": "enfant par femme",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Insee",
+            "titre": "Bilan démographique 2025",
+            "url": "https://www.insee.fr/fr/statistiques/8719824"
+          }
+        },
+        {
+          "id": "part_65_plus",
+          "libelle": "Part des 65 ans et plus",
+          "valeur": 22,
+          "unite": "%",
+          "periode": "1er janvier 2026",
+          "statut": "constate",
+          "source": {
+            "organisme": "Insee",
+            "titre": "Bilan démographique 2025",
+            "url": "https://www.insee.fr/fr/statistiques/8719824"
+          },
+          "note": "Presque autant que les moins de 20 ans."
+        }
+      ]
+    },
+    {
+      "id": "environnement_energie",
+      "titre": "Environnement et énergie",
+      "indicateurs": [
+        {
+          "id": "ges_2024",
+          "libelle": "Émissions de gaz à effet de serre (hors puits de carbone)",
+          "valeur": 367.0,
+          "unite": "Mt CO2e",
+          "periode": "2024",
+          "statut": "constate",
+          "source": {
+            "organisme": "Ministère de la Transition écologique",
+            "titre": "Le Citepa publie l'édition 2026 du rapport Secten",
+            "url": "https://www.ecologie.gouv.fr/presse/baisse-emissions-gaz-effet-serre-se-poursuit-2024-2025-france-doit-accelerer-sa"
+          },
+          "note": "-3,0 % par rapport à 2023."
+        },
+        {
+          "id": "ges_2025_evolution",
+          "libelle": "Évolution des émissions en 2025",
+          "valeur": -2.1,
+          "unite": "%",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Banque des territoires",
+            "titre": "Émissions de gaz à effet de serre : la baisse se confirme",
+            "url": "https://www.banquedesterritoires.fr/emissions-de-gaz-effet-de-serre-la-baisse-se-confirme-mais-la-decarbonation-doit-saccelerer-plaide"
+          }
+        },
+        {
+          "id": "ges_2025_estimation",
+          "libelle": "Émissions 2025 (estimation)",
+          "valeur": 359.3,
+          "unite": "Mt CO2e",
+          "periode": "2025",
+          "statut": "calcul",
+          "source": {
+            "organisme": "Banque des territoires",
+            "titre": "Émissions de gaz à effet de serre : la baisse se confirme",
+            "url": "https://www.banquedesterritoires.fr/emissions-de-gaz-effet-de-serre-la-baisse-se-confirme-mais-la-decarbonation-doit-saccelerer-plaide"
+          },
+          "note": "Calcul : 367,0 Mt × (1 − 2,1 %)."
+        },
+        {
+          "id": "ges_objectif_2030",
+          "libelle": "Plafond d'émissions visé en 2030",
+          "valeur": 279,
+          "unite": "Mt CO2e",
+          "periode": "2030",
+          "statut": "objectif",
+          "source": {
+            "organisme": "Actu-Environnement (données Citepa)",
+            "titre": "Baisse des émissions de la France en 2025",
+            "url": "https://www.actu-environnement.com/dit-aujourdhui/1795.html"
+          }
+        },
+        {
+          "id": "ges_part_transport",
+          "libelle": "Part du transport routier dans les émissions",
+          "valeur": "près d'un tiers",
+          "unite": "part",
+          "periode": "2024",
+          "statut": "constate",
+          "source": {
+            "organisme": "Banque des territoires",
+            "titre": "Émissions de gaz à effet de serre : la baisse se confirme",
+            "url": "https://www.banquedesterritoires.fr/emissions-de-gaz-effet-de-serre-la-baisse-se-confirme-mais-la-decarbonation-doit-saccelerer-plaide"
+          }
+        },
+        {
+          "id": "electricite_production",
+          "libelle": "Production d'électricité",
+          "valeur": 547.6,
+          "unite": "TWh",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Opéra Énergie (données CRE)",
+            "titre": "Bilan 2025 de la CRE",
+            "url": "https://opera-energie.com/media/bilan-2025-cre-le-nouveau-visage-du-marche-francais/"
+          }
+        },
+        {
+          "id": "electricite_bas_carbone",
+          "libelle": "Part d'électricité bas carbone (nucléaire et renouvelables)",
+          "valeur": 95.2,
+          "unite": "%",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Connaissance des énergies (données RTE)",
+            "titre": "95,2 % d'électricité bas carbone en 2025",
+            "url": "https://www.connaissancedesenergies.org/node/184271"
+          }
+        },
+        {
+          "id": "electricite_nucleaire",
+          "libelle": "Production nucléaire",
+          "valeur": 373,
+          "unite": "TWh",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Connaissance des énergies (données RTE)",
+            "titre": "Production nucléaire 2025",
+            "url": "https://www.connaissancedesenergies.org/la-production-electrique-bas-carbone-de-la-france-atteint-un-maximum-historique-en-2025"
+          },
+          "note": "68,1 % du mix électrique."
+        },
+        {
+          "id": "electricite_exports",
+          "libelle": "Solde exportateur d'électricité (record)",
+          "valeur": 92.3,
+          "unite": "TWh",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Selectra (données RTE)",
+            "titre": "Bilan électrique RTE 2025",
+            "url": "https://selectra.info/energie/actualites/marche/bilan-electrique-rte-2025-records-france-electricite"
+          }
+        },
+        {
+          "id": "epr2_devis",
+          "libelle": "Devis des six EPR2",
+          "valeur": 72.8,
+          "unite": "Md€ (euros 2020)",
+          "periode": "décembre 2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "EDF",
+            "titre": "EDF présente son devis prévisionnel du programme EPR2 à hauteur de 72,8 Md€",
+            "url": "https://www.edf.fr/groupe-edf/espaces-dedies/journalistes/tous-les-communiques-de-presse/edf-presente-son-devis-previsionnel-du-programme-epr2-a-hauteur-de-728-mdeu"
+          },
+          "note": "Premier réacteur attendu en 2038."
+        }
+      ]
+    },
+    {
+      "id": "defense",
+      "titre": "Défense",
+      "indicateurs": [
+        {
+          "id": "defense_effort_2025",
+          "libelle": "Effort de défense",
+          "valeur": 2.0,
+          "unite": "% du PIB",
+          "periode": "2025",
+          "statut": "constate",
+          "source": {
+            "organisme": "Vie publique",
+            "titre": "Budget de la défense : quelles étapes pour le porter à 5 % du PIB en 2035 ?",
+            "url": "https://www.vie-publique.fr/eclairage/284741-budget-de-la-defense-les-etapes-pour-le-porter-5-du-pib"
+          }
+        },
+        {
+          "id": "defense_lpm_hausse",
+          "libelle": "Hausse de crédits prévue par la LPM actualisée (loi du 16 août 2026)",
+          "valeur": 36,
+          "unite": "Md€ cumulés",
+          "periode": "2026-2030",
+          "statut": "constate",
+          "source": {
+            "organisme": "Vie publique",
+            "titre": "Budget de la défense : quelles étapes pour le porter à 5 % du PIB en 2035 ?",
+            "url": "https://www.vie-publique.fr/eclairage/284741-budget-de-la-defense-les-etapes-pour-le-porter-5-du-pib"
+          }
+        },
+        {
+          "id": "defense_objectif",
+          "libelle": "Engagement OTAN",
+          "valeur": 3.5,
+          "unite": "% du PIB (5 % avec la sécurité au sens large)",
+          "periode": "2035",
+          "statut": "objectif",
+          "source": {
+            "organisme": "Vie publique",
+            "titre": "Budget de la défense : quelles étapes pour le porter à 5 % du PIB en 2035 ?",
+            "url": "https://www.vie-publique.fr/eclairage/284741-budget-de-la-defense-les-etapes-pour-le-porter-5-du-pib"
+          }
+        },
+        {
+          "id": "defense_3_5_en_euros",
+          "libelle": "Ce que représenteraient 3,5 % du PIB en 2026",
+          "valeur": 102,
+          "unite": "Md€",
+          "periode": "2026",
+          "statut": "calcul",
+          "source": {
+            "organisme": "Sénat",
+            "titre": "Séance du 2 juin 2026",
+            "url": "https://www.senat.fr/seances/s202606/s20260602/s20260602006.html"
+          },
+          "note": "Ordre de grandeur cité en séance au Sénat."
+        }
+      ]
+    }
+  ],
+  "contexte": [
+    {
+      "texte": "La réforme des retraites de 2023 est suspendue par la loi de financement de la Sécurité sociale pour 2026 jusqu'en janvier 2028.",
+      "source": {
+        "organisme": "Vie publique",
+        "titre": "Loi de financement de la sécurité sociale 2026",
+        "url": "https://www.vie-publique.fr/loi/300445-loi-de-financement-de-la-securite-sociale-2026-retraites-lfss"
+      }
+    },
+    {
+      "texte": "Le gouvernement chiffrait cette suspension à 100 M€ en 2026 et 1,4 Md€ en 2027.",
+      "source": {
+        "organisme": "Malakoff Humanis",
+        "titre": "Décryptage : suspension de la réforme des retraites",
+        "url": "https://epargne.malakoffhumanis.com/sites/default/files/docs/decryptage-suspension-de-la-reforme-des-retraites-vf.pdf"
+      }
+    },
+    {
+      "texte": "Le PLF 2027 vise un déficit de 5,0 % du PIB, contre 5,4 % attendus en 2026.",
+      "source": {
+        "organisme": "Sénat",
+        "titre": "Projet de loi de finances pour 2027 : la loi en clair",
+        "url": "https://www.senat.fr/travaux-parlementaires/textes-legislatifs/la-loi-en-clair/projet-de-loi-de-finances-pour-2027.html"
+      }
+    },
+    {
+      "texte": "La charge de la dette devient une contrainte majeure : elle progresse de 12 Md€ en 2027 en comptabilité nationale.",
+      "source": {
+        "organisme": "Sénat",
+        "titre": "PLF 2027 : rapport général, tome 1",
+        "url": "https://www.senat.fr/rap/l26-156-1/l26-156-1_mono.html"
+      }
+    }
+  ]
+}

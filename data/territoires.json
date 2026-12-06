@@ -1,0 +1,1299 @@
+{
+  "meta": {
+    "titre": "Territoires et atouts du pays",
+    "date": "2026-12-06",
+    "departements": "101 départements : population municipale de référence 2023 (en vigueur au 1er janvier 2026) et nombre de communes (géographie au 1er janvier 2025), sauf Mayotte (voir sa note). Région = découpage du jeu.",
+    "villes": "Population municipale de référence 2023 ; pour Paris, Marseille et Lyon, somme des arrondissements municipaux du fichier communal (statut calcul). Les maires du jeu sont fictifs.",
+    "atouts": "Chaque atout a un indicateur réel sourcé ; les listes renforce / affaiblit relient des mesures du jeu (réglage de jeu, pas une donnée réelle).",
+    "entreprises": "Les entreprises du jeu sont fictives ; seuls les chiffres de leur secteur sont réels.",
+    "regle_parrainages": {
+      "texte": "500 présentations d’élus d’au moins 30 départements ou collectivités d’outre-mer différents, sans que plus d’un dixième des signataires soient élus d’un même département ou d’une même collectivité : au-delà de 50 dans un département, les présentations sont publiées mais ne comptent pas (loi n° 62-1292 du 6 novembre 1962, article 3).",
+      "source": {
+        "organisme": "Conseil constitutionnel",
+        "titre": "Quels sont les contrôles opérés par le Conseil constitutionnel sur les parrainages ? (présidentielle 2022)",
+        "url": "https://presidentielle2022.conseil-constitutionnel.fr/les-parrainages/parrainages-les-regles/quels-sont-les-controles-operes-par-le-conseil-constitutionnel-sur-les-parrainages.html"
+      }
+    },
+    "source_departements": {
+      "organisme": "Insee",
+      "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+      "url": "https://www.insee.fr/fr/statistiques/8680726"
+    },
+    "source_communes_cog": {
+      "organisme": "Insee",
+      "titre": "Code officiel géographique au 1er janvier 2025",
+      "url": "https://www.insee.fr/fr/information/8377162"
+    },
+    "total_communes": 34875
+  },
+  "departements": [
+    {
+      "code": "01",
+      "nom": "Ain",
+      "region": "ara",
+      "population": 679344,
+      "communes": 391
+    },
+    {
+      "code": "02",
+      "nom": "Aisne",
+      "region": "hdf",
+      "population": 523342,
+      "communes": 797
+    },
+    {
+      "code": "03",
+      "nom": "Allier",
+      "region": "ara",
+      "population": 333298,
+      "communes": 317
+    },
+    {
+      "code": "04",
+      "nom": "Alpes-de-Haute-Provence",
+      "region": "paca",
+      "population": 168054,
+      "communes": 198
+    },
+    {
+      "code": "05",
+      "nom": "Hautes-Alpes",
+      "region": "paca",
+      "population": 143467,
+      "communes": 162
+    },
+    {
+      "code": "06",
+      "nom": "Alpes-Maritimes",
+      "region": "paca",
+      "population": 1128418,
+      "communes": 163
+    },
+    {
+      "code": "07",
+      "nom": "Ardèche",
+      "region": "ara",
+      "population": 334231,
+      "communes": 335
+    },
+    {
+      "code": "08",
+      "nom": "Ardennes",
+      "region": "ge",
+      "population": 265893,
+      "communes": 447
+    },
+    {
+      "code": "09",
+      "nom": "Ariège",
+      "region": "occ",
+      "population": 155722,
+      "communes": 325
+    },
+    {
+      "code": "10",
+      "nom": "Aube",
+      "region": "ge",
+      "population": 310447,
+      "communes": 431
+    },
+    {
+      "code": "11",
+      "nom": "Aude",
+      "region": "occ",
+      "population": 379648,
+      "communes": 433
+    },
+    {
+      "code": "12",
+      "nom": "Aveyron",
+      "region": "occ",
+      "population": 279609,
+      "communes": 285
+    },
+    {
+      "code": "13",
+      "nom": "Bouches-du-Rhône",
+      "region": "paca",
+      "population": 2087658,
+      "communes": 119
+    },
+    {
+      "code": "14",
+      "nom": "Calvados",
+      "region": "nor",
+      "population": 709441,
+      "communes": 526
+    },
+    {
+      "code": "15",
+      "nom": "Cantal",
+      "region": "ara",
+      "population": 144196,
+      "communes": 250
+    },
+    {
+      "code": "16",
+      "nom": "Charente",
+      "region": "na",
+      "population": 352683,
+      "communes": 359
+    },
+    {
+      "code": "17",
+      "nom": "Charente-Maritime",
+      "region": "na",
+      "population": 672279,
+      "communes": 462
+    },
+    {
+      "code": "18",
+      "nom": "Cher",
+      "region": "cvl",
+      "population": 298660,
+      "communes": 286
+    },
+    {
+      "code": "19",
+      "nom": "Corrèze",
+      "region": "na",
+      "population": 240826,
+      "communes": 277
+    },
+    {
+      "code": "21",
+      "nom": "Côte-d’Or",
+      "region": "bfc",
+      "population": 540100,
+      "communes": 698
+    },
+    {
+      "code": "22",
+      "nom": "Côtes-d’Armor",
+      "region": "bre",
+      "population": 611859,
+      "communes": 344
+    },
+    {
+      "code": "23",
+      "nom": "Creuse",
+      "region": "na",
+      "population": 115527,
+      "communes": 255
+    },
+    {
+      "code": "24",
+      "nom": "Dordogne",
+      "region": "na",
+      "population": 417614,
+      "communes": 503
+    },
+    {
+      "code": "25",
+      "nom": "Doubs",
+      "region": "bfc",
+      "population": 547163,
+      "communes": 563
+    },
+    {
+      "code": "26",
+      "nom": "Drôme",
+      "region": "ara",
+      "population": 524207,
+      "communes": 362
+    },
+    {
+      "code": "27",
+      "nom": "Eure",
+      "region": "nor",
+      "population": 602714,
+      "communes": 585
+    },
+    {
+      "code": "28",
+      "nom": "Eure-et-Loir",
+      "region": "cvl",
+      "population": 433129,
+      "communes": 363
+    },
+    {
+      "code": "29",
+      "nom": "Finistère",
+      "region": "bre",
+      "population": 933455,
+      "communes": 277
+    },
+    {
+      "code": "2A",
+      "nom": "Corse-du-Sud",
+      "region": "cor",
+      "population": 168306,
+      "communes": 124
+    },
+    {
+      "code": "2B",
+      "nom": "Haute-Corse",
+      "region": "cor",
+      "population": 187180,
+      "communes": 236
+    },
+    {
+      "code": "30",
+      "nom": "Gard",
+      "region": "occ",
+      "population": 770940,
+      "communes": 350
+    },
+    {
+      "code": "31",
+      "nom": "Haute-Garonne",
+      "region": "occ",
+      "population": 1471468,
+      "communes": 586
+    },
+    {
+      "code": "32",
+      "nom": "Gers",
+      "region": "occ",
+      "population": 192645,
+      "communes": 458
+    },
+    {
+      "code": "33",
+      "nom": "Gironde",
+      "region": "na",
+      "population": 1690493,
+      "communes": 534
+    },
+    {
+      "code": "34",
+      "nom": "Hérault",
+      "region": "occ",
+      "population": 1230289,
+      "communes": 341
+    },
+    {
+      "code": "35",
+      "nom": "Ille-et-Vilaine",
+      "region": "bre",
+      "population": 1120666,
+      "communes": 332
+    },
+    {
+      "code": "36",
+      "nom": "Indre",
+      "region": "cvl",
+      "population": 216069,
+      "communes": 241
+    },
+    {
+      "code": "37",
+      "nom": "Indre-et-Loire",
+      "region": "cvl",
+      "population": 619362,
+      "communes": 272
+    },
+    {
+      "code": "38",
+      "nom": "Isère",
+      "region": "ara",
+      "population": 1298990,
+      "communes": 512
+    },
+    {
+      "code": "39",
+      "nom": "Jura",
+      "region": "bfc",
+      "population": 257973,
+      "communes": 492
+    },
+    {
+      "code": "40",
+      "nom": "Landes",
+      "region": "na",
+      "population": 433570,
+      "communes": 327
+    },
+    {
+      "code": "41",
+      "nom": "Loir-et-Cher",
+      "region": "cvl",
+      "population": 328543,
+      "communes": 267
+    },
+    {
+      "code": "42",
+      "nom": "Loire",
+      "region": "ara",
+      "population": 774133,
+      "communes": 320
+    },
+    {
+      "code": "43",
+      "nom": "Haute-Loire",
+      "region": "ara",
+      "population": 228654,
+      "communes": 257
+    },
+    {
+      "code": "44",
+      "nom": "Loire-Atlantique",
+      "region": "pdl",
+      "population": 1487570,
+      "communes": 207
+    },
+    {
+      "code": "45",
+      "nom": "Loiret",
+      "region": "cvl",
+      "population": 691268,
+      "communes": 325
+    },
+    {
+      "code": "46",
+      "nom": "Lot",
+      "region": "occ",
+      "population": 176473,
+      "communes": 312
+    },
+    {
+      "code": "47",
+      "nom": "Lot-et-Garonne",
+      "region": "na",
+      "population": 333602,
+      "communes": 319
+    },
+    {
+      "code": "48",
+      "nom": "Lozère",
+      "region": "occ",
+      "population": 76486,
+      "communes": 152
+    },
+    {
+      "code": "49",
+      "nom": "Maine-et-Loire",
+      "region": "pdl",
+      "population": 833776,
+      "communes": 176
+    },
+    {
+      "code": "50",
+      "nom": "Manche",
+      "region": "nor",
+      "population": 497522,
+      "communes": 445
+    },
+    {
+      "code": "51",
+      "nom": "Marne",
+      "region": "ge",
+      "population": 563076,
+      "communes": 610
+    },
+    {
+      "code": "52",
+      "nom": "Haute-Marne",
+      "region": "ge",
+      "population": 168331,
+      "communes": 426
+    },
+    {
+      "code": "53",
+      "nom": "Mayenne",
+      "region": "pdl",
+      "population": 305468,
+      "communes": 240
+    },
+    {
+      "code": "54",
+      "nom": "Meurthe-et-Moselle",
+      "region": "ge",
+      "population": 732236,
+      "communes": 591
+    },
+    {
+      "code": "55",
+      "nom": "Meuse",
+      "region": "ge",
+      "population": 180290,
+      "communes": 499
+    },
+    {
+      "code": "56",
+      "nom": "Morbihan",
+      "region": "bre",
+      "population": 783390,
+      "communes": 249
+    },
+    {
+      "code": "57",
+      "nom": "Moselle",
+      "region": "ge",
+      "population": 1051309,
+      "communes": 725
+    },
+    {
+      "code": "58",
+      "nom": "Nièvre",
+      "region": "bfc",
+      "population": 201417,
+      "communes": 309
+    },
+    {
+      "code": "59",
+      "nom": "Nord",
+      "region": "hdf",
+      "population": 2615635,
+      "communes": 647
+    },
+    {
+      "code": "60",
+      "nom": "Oise",
+      "region": "hdf",
+      "population": 829899,
+      "communes": 680
+    },
+    {
+      "code": "61",
+      "nom": "Orne",
+      "region": "nor",
+      "population": 275201,
+      "communes": 381
+    },
+    {
+      "code": "62",
+      "nom": "Pas-de-Calais",
+      "region": "hdf",
+      "population": 1457905,
+      "communes": 887
+    },
+    {
+      "code": "63",
+      "nom": "Puy-de-Dôme",
+      "region": "ara",
+      "population": 664453,
+      "communes": 463
+    },
+    {
+      "code": "64",
+      "nom": "Pyrénées-Atlantiques",
+      "region": "na",
+      "population": 706564,
+      "communes": 545
+    },
+    {
+      "code": "65",
+      "nom": "Hautes-Pyrénées",
+      "region": "occ",
+      "population": 231349,
+      "communes": 469
+    },
+    {
+      "code": "66",
+      "nom": "Pyrénées-Orientales",
+      "region": "occ",
+      "population": 496855,
+      "communes": 226
+    },
+    {
+      "code": "67",
+      "nom": "Bas-Rhin",
+      "region": "ge",
+      "population": 1163810,
+      "communes": 514
+    },
+    {
+      "code": "68",
+      "nom": "Haut-Rhin",
+      "region": "ge",
+      "population": 770738,
+      "communes": 366
+    },
+    {
+      "code": "69",
+      "nom": "Rhône",
+      "region": "ara",
+      "population": 1914667,
+      "communes": 266
+    },
+    {
+      "code": "70",
+      "nom": "Haute-Saône",
+      "region": "bfc",
+      "population": 233185,
+      "communes": 536
+    },
+    {
+      "code": "71",
+      "nom": "Saône-et-Loire",
+      "region": "bfc",
+      "population": 550310,
+      "communes": 563
+    },
+    {
+      "code": "72",
+      "nom": "Sarthe",
+      "region": "pdl",
+      "population": 566733,
+      "communes": 352
+    },
+    {
+      "code": "73",
+      "nom": "Savoie",
+      "region": "ara",
+      "population": 448226,
+      "communes": 273
+    },
+    {
+      "code": "74",
+      "nom": "Haute-Savoie",
+      "region": "ara",
+      "population": 861158,
+      "communes": 279
+    },
+    {
+      "code": "75",
+      "nom": "Paris",
+      "region": "idf",
+      "population": 2103778,
+      "communes": 1
+    },
+    {
+      "code": "76",
+      "nom": "Seine-Maritime",
+      "region": "nor",
+      "population": 1260964,
+      "communes": 707
+    },
+    {
+      "code": "77",
+      "nom": "Seine-et-Marne",
+      "region": "idf",
+      "population": 1468108,
+      "communes": 507
+    },
+    {
+      "code": "78",
+      "nom": "Yvelines",
+      "region": "idf",
+      "population": 1485086,
+      "communes": 259
+    },
+    {
+      "code": "79",
+      "nom": "Deux-Sèvres",
+      "region": "na",
+      "population": 375229,
+      "communes": 252
+    },
+    {
+      "code": "80",
+      "nom": "Somme",
+      "region": "hdf",
+      "population": 565413,
+      "communes": 771
+    },
+    {
+      "code": "81",
+      "nom": "Tarn",
+      "region": "occ",
+      "population": 397352,
+      "communes": 314
+    },
+    {
+      "code": "82",
+      "nom": "Tarn-et-Garonne",
+      "region": "occ",
+      "population": 265817,
+      "communes": 195
+    },
+    {
+      "code": "83",
+      "nom": "Var",
+      "region": "paca",
+      "population": 1119307,
+      "communes": 153
+    },
+    {
+      "code": "84",
+      "nom": "Vaucluse",
+      "region": "paca",
+      "population": 572056,
+      "communes": 151
+    },
+    {
+      "code": "85",
+      "nom": "Vendée",
+      "region": "pdl",
+      "population": 713609,
+      "communes": 253
+    },
+    {
+      "code": "86",
+      "nom": "Vienne",
+      "region": "na",
+      "population": 438897,
+      "communes": 265
+    },
+    {
+      "code": "87",
+      "nom": "Haute-Vienne",
+      "region": "na",
+      "population": 373167,
+      "communes": 195
+    },
+    {
+      "code": "88",
+      "nom": "Vosges",
+      "region": "ge",
+      "population": 357248,
+      "communes": 506
+    },
+    {
+      "code": "89",
+      "nom": "Yonne",
+      "region": "bfc",
+      "population": 332267,
+      "communes": 423
+    },
+    {
+      "code": "90",
+      "nom": "Territoire de Belfort",
+      "region": "bfc",
+      "population": 140255,
+      "communes": 101
+    },
+    {
+      "code": "91",
+      "nom": "Essonne",
+      "region": "idf",
+      "population": 1338485,
+      "communes": 194
+    },
+    {
+      "code": "92",
+      "nom": "Hauts-de-Seine",
+      "region": "idf",
+      "population": 1654712,
+      "communes": 36
+    },
+    {
+      "code": "93",
+      "nom": "Seine-Saint-Denis",
+      "region": "idf",
+      "population": 1704316,
+      "communes": 39
+    },
+    {
+      "code": "94",
+      "nom": "Val-de-Marne",
+      "region": "idf",
+      "population": 1426929,
+      "communes": 47
+    },
+    {
+      "code": "95",
+      "nom": "Val-d’Oise",
+      "region": "idf",
+      "population": 1281653,
+      "communes": 183
+    },
+    {
+      "code": "971",
+      "nom": "Guadeloupe",
+      "region": "om",
+      "population": 384160,
+      "communes": 32
+    },
+    {
+      "code": "972",
+      "nom": "Martinique",
+      "region": "om",
+      "population": 360630,
+      "communes": 34
+    },
+    {
+      "code": "973",
+      "nom": "Guyane",
+      "region": "om",
+      "population": 293996,
+      "communes": 22
+    },
+    {
+      "code": "974",
+      "nom": "La Réunion",
+      "region": "om",
+      "population": 889679,
+      "communes": 24
+    },
+    {
+      "code": "976",
+      "nom": "Mayotte",
+      "region": "om",
+      "population": 323153,
+      "communes": 17,
+      "note": "Population au 1er janvier 2026 issue du recensement exhaustif ; communes : Code officiel géographique au 1er janvier 2025.",
+      "sources_specifiques": [
+        {
+          "organisme": "Insee",
+          "titre": "Au 1er janvier 2026, la population à Mayotte est de 323 153 habitants",
+          "url": "https://www.insee.fr/fr/information/9022279"
+        },
+        {
+          "organisme": "Insee",
+          "titre": "Code officiel géographique au 1er janvier 2025",
+          "url": "https://www.insee.fr/fr/information/8377162"
+        }
+      ]
+    }
+  ],
+  "villes": [
+    {
+      "id": "paris",
+      "nom": "Paris",
+      "dep": "75",
+      "population": 2103778,
+      "code_commune": "75056",
+      "statut": "calcul",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "marseille",
+      "nom": "Marseille",
+      "dep": "13",
+      "population": 886040,
+      "code_commune": "13055",
+      "statut": "calcul",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "lyon",
+      "nom": "Lyon",
+      "dep": "69",
+      "population": 519127,
+      "code_commune": "69123",
+      "statut": "calcul",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "toulouse",
+      "nom": "Toulouse",
+      "dep": "31",
+      "population": 514819,
+      "code_commune": "31555",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "nice",
+      "nom": "Nice",
+      "dep": "06",
+      "population": 357737,
+      "code_commune": "06088",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "nantes",
+      "nom": "Nantes",
+      "dep": "44",
+      "population": 327734,
+      "code_commune": "44109",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "montpellier",
+      "nom": "Montpellier",
+      "dep": "34",
+      "population": 310240,
+      "code_commune": "34172",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "strasbourg",
+      "nom": "Strasbourg",
+      "dep": "67",
+      "population": 293771,
+      "code_commune": "67482",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "bordeaux",
+      "nom": "Bordeaux",
+      "dep": "33",
+      "population": 267991,
+      "code_commune": "33063",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "lille",
+      "nom": "Lille",
+      "dep": "59",
+      "population": 238246,
+      "code_commune": "59350",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "rennes",
+      "nom": "Rennes",
+      "dep": "35",
+      "population": 230890,
+      "code_commune": "35238",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "toulon",
+      "nom": "Toulon",
+      "dep": "83",
+      "population": 179116,
+      "code_commune": "83137",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "reims",
+      "nom": "Reims",
+      "dep": "51",
+      "population": 177674,
+      "code_commune": "51454",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "saint_etienne",
+      "nom": "Saint-Étienne",
+      "dep": "42",
+      "population": 173136,
+      "code_commune": "42218",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "le_havre",
+      "nom": "Le Havre",
+      "dep": "76",
+      "population": 166687,
+      "code_commune": "76351",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "dijon",
+      "nom": "Dijon",
+      "dep": "21",
+      "population": 161830,
+      "code_commune": "21231",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "saint_denis_reunion",
+      "nom": "Saint-Denis (La Réunion)",
+      "dep": "974",
+      "population": 155634,
+      "code_commune": "97411",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "tours",
+      "nom": "Tours",
+      "dep": "37",
+      "population": 139259,
+      "code_commune": "37261",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "orleans",
+      "nom": "Orléans",
+      "dep": "45",
+      "population": 116357,
+      "code_commune": "45234",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    },
+    {
+      "id": "ajaccio",
+      "nom": "Ajaccio",
+      "dep": "2A",
+      "population": 76320,
+      "code_commune": "2A004",
+      "source": {
+        "organisme": "Insee",
+        "titre": "Populations de référence 2023 — régions, départements, arrondissements, cantons et communes (fichier d’ensemble)",
+        "url": "https://www.insee.fr/fr/statistiques/8680726"
+      }
+    }
+  ],
+  "atouts": [
+    {
+      "id": "nucleaire",
+      "nom": "Parc nucléaire",
+      "secteur": "energie",
+      "indicateur": {
+        "valeur": 373,
+        "unite": "TWh produits",
+        "periode": "2025",
+        "statut": "constate",
+        "source": {
+          "organisme": "RTE",
+          "titre": "Bilan électrique 2025 — principaux résultats",
+          "url": "https://assets.rte-france.com/prod/public/2026-02/Bilan-electrique-2025-principaux-resultats.pdf"
+        }
+      },
+      "autre": {
+        "valeur": 92.3,
+        "unite": "TWh d’exportations nettes d’électricité (record)",
+        "periode": "2025",
+        "statut": "constate",
+        "source": {
+          "organisme": "RTE",
+          "titre": "Bilan électrique 2025 — principaux résultats",
+          "url": "https://assets.rte-france.com/prod/public/2026-02/Bilan-electrique-2025-principaux-resultats.pdf"
+        }
+      },
+      "pourquoi": "Une électricité bas carbone abondante, exportée chez nos voisins.",
+      "renforce": [
+        "epr2_six"
+      ],
+      "affaiblit": [
+        "moratoire_eolien"
+      ]
+    },
+    {
+      "id": "tourisme",
+      "nom": "Tourisme",
+      "secteur": null,
+      "indicateur": {
+        "valeur": 102,
+        "unite": "millions de touristes internationaux",
+        "periode": "2025",
+        "statut": "constate",
+        "source": {
+          "organisme": "Atout France / DGE",
+          "titre": "Bilan touristique 2025 : la France confirme sa place de première destination touristique mondiale",
+          "url": "https://www.entreprises.gouv.fr/la-dge/actualites/bilan-touristique-2025-la-france-confirme-sa-place-de-premiere-destination"
+        }
+      },
+      "autre": {
+        "valeur": 77.5,
+        "unite": "Md€ de recettes touristiques internationales",
+        "periode": "2025",
+        "statut": "constate",
+        "source": {
+          "organisme": "Atout France / DGE",
+          "titre": "Bilan touristique 2025",
+          "url": "https://www.entreprises.gouv.fr/la-dge/actualites/bilan-touristique-2025-la-france-confirme-sa-place-de-premiere-destination"
+        }
+      },
+      "pourquoi": "Première destination mondiale : des emplois dans toutes les régions.",
+      "renforce": [
+        "annuler_hausse_taxe_avion"
+      ],
+      "affaiblit": [
+        "taxer_aerien",
+        "supprimer_deux_feries"
+      ]
+    },
+    {
+      "id": "agriculture",
+      "nom": "Agriculture et agroalimentaire",
+      "secteur": "agro",
+      "indicateur": {
+        "valeur": 0.2,
+        "unite": "Md€ d’excédent commercial agricole et agroalimentaire (plus bas depuis au moins 2000)",
+        "periode": "2025",
+        "statut": "constate",
+        "source": {
+          "organisme": "Douane",
+          "titre": "Résultats du commerce extérieur de la France pour l’année 2025",
+          "url": "https://www.douane.gouv.fr/actualites/resultats-du-commerce-exterieur-de-la-france-pour-le-mois-de-decembre-et-pour-lannee"
+        }
+      },
+      "autre": {
+        "valeur": 5.1,
+        "unite": "Md€ d’excédent en 2024",
+        "periode": "2024",
+        "statut": "constate",
+        "source": {
+          "organisme": "Insee",
+          "titre": "Commerce extérieur de produits agroalimentaires — données annuelles de 2000 à 2025",
+          "url": "https://www.insee.fr/fr/statistiques/2015402"
+        }
+      },
+      "pourquoi": "Un excédent historique qui a presque disparu en 2025.",
+      "renforce": [
+        "tva_zero_premiere_necessite"
+      ],
+      "affaiblit": [
+        "baisser_contribution_ue"
+      ]
+    },
+    {
+      "id": "aeronautique",
+      "nom": "Aéronautique et spatial",
+      "secteur": "aero",
+      "indicateur": {
+        "valeur": 85.6,
+        "unite": "Md€ de chiffre d’affaires",
+        "periode": "2025",
+        "statut": "constate",
+        "source": {
+          "organisme": "GIFAS",
+          "titre": "The French aerospace industry remains strongly positioned for the future: 2025 results",
+          "url": "https://gifas.fr/en/news/the-french-aerospace-industry-remains-strongly-positioned-for-the-future-2025-results"
+        }
+      },
+      "autre": {
+        "valeur": 230500,
+        "unite": "salariés",
+        "periode": "2025",
+        "statut": "constate",
+        "source": {
+          "organisme": "GIFAS",
+          "titre": "Résultats 2025 de l’industrie aéronautique et spatiale",
+          "url": "https://gifas.fr/en/news/the-french-aerospace-industry-remains-strongly-positioned-for-the-future-2025-results"
+        }
+      },
+      "pourquoi": "Premier contributeur à l’excédent commercial de la France.",
+      "renforce": [
+        "defense_3",
+        "defense_3_5"
+      ],
+      "affaiblit": [
+        "taxer_aerien",
+        "cir_divise_par_deux"
+      ]
+    },
+    {
+      "id": "cosmetique",
+      "nom": "Parfums et cosmétiques",
+      "secteur": "luxe",
+      "indicateur": {
+        "valeur": 22.4,
+        "unite": "Md€ d’exportations",
+        "periode": "2025",
+        "statut": "constate",
+        "source": {
+          "organisme": "FEBEA",
+          "titre": "Communiqué : exportations 2025 de la filière cosmétique",
+          "url": "https://www.febea.fr/sites/default/files/2026-02/CP%20FEBEA%20Export%202025.pdf"
+        }
+      },
+      "autre": {
+        "valeur": 17,
+        "unite": "Md€ d’excédent commercial (environ)",
+        "periode": "2025",
+        "statut": "constate",
+        "source": {
+          "organisme": "FEBEA",
+          "titre": "Communiqué : exportations 2025 de la filière cosmétique",
+          "url": "https://www.febea.fr/sites/default/files/2026-02/CP%20FEBEA%20Export%202025.pdf"
+        }
+      },
+      "pourquoi": "Une vitrine mondiale, fragilisée par les droits de douane américains.",
+      "renforce": [],
+      "affaiblit": [
+        "taxe_rachats_actions",
+        "surtaxe_is_perenne"
+      ]
+    },
+    {
+      "id": "mer",
+      "nom": "Espace maritime",
+      "secteur": null,
+      "indicateur": {
+        "valeur": 10.2,
+        "unite": "millions de km² d’espaces maritimes (2e domaine mondial)",
+        "periode": "2023",
+        "statut": "constate",
+        "source": {
+          "organisme": "Vie publique",
+          "titre": "La France, une puissance maritime",
+          "url": "https://www.vie-publique.fr/parole-dexpert/281092-la-france-une-puissance-maritime"
+        }
+      },
+      "pourquoi": "97 % de cet espace est outre-mer : pêche, énergies marines, présence stratégique.",
+      "renforce": [
+        "defense_3",
+        "defense_3_5"
+      ],
+      "affaiblit": []
+    }
+  ],
+  "secteurs": [
+    {
+      "id": "energie",
+      "nom": "Énergie",
+      "indicateur": {
+        "valeur": 373,
+        "unite": "TWh produits",
+        "periode": "2025",
+        "statut": "constate",
+        "source": {
+          "organisme": "RTE",
+          "titre": "Bilan électrique 2025 — principaux résultats",
+          "url": "https://assets.rte-france.com/prod/public/2026-02/Bilan-electrique-2025-principaux-resultats.pdf"
+        }
+      }
+    },
+    {
+      "id": "aero",
+      "nom": "Aéronautique",
+      "indicateur": {
+        "valeur": 230500,
+        "unite": "salariés",
+        "periode": "2025",
+        "statut": "constate",
+        "source": {
+          "organisme": "GIFAS",
+          "titre": "Résultats 2025 de l’industrie aéronautique et spatiale",
+          "url": "https://gifas.fr/en/news/the-french-aerospace-industry-remains-strongly-positioned-for-the-future-2025-results"
+        }
+      }
+    },
+    {
+      "id": "luxe",
+      "nom": "Luxe et cosmétiques",
+      "indicateur": {
+        "valeur": 22.4,
+        "unite": "Md€ d’exportations",
+        "periode": "2025",
+        "statut": "constate",
+        "source": {
+          "organisme": "FEBEA",
+          "titre": "Communiqué : exportations 2025 de la filière cosmétique",
+          "url": "https://www.febea.fr/sites/default/files/2026-02/CP%20FEBEA%20Export%202025.pdf"
+        }
+      }
+    },
+    {
+      "id": "auto",
+      "nom": "Automobile",
+      "indicateur": {
+        "valeur": 329000,
+        "unite": "salariés travaillant pour l’automobile",
+        "periode": "fin 2023",
+        "statut": "constate",
+        "source": {
+          "organisme": "Insee",
+          "titre": "Le poids de la filière automobile française : 329 000 salariés (Insee Première n° 2083)",
+          "url": "https://www.insee.fr/fr/statistiques/8676117"
+        }
+      }
+    },
+    {
+      "id": "defense",
+      "nom": "Défense",
+      "indicateur": {
+        "valeur": 21.6,
+        "unite": "Md€ de prises de commandes à l’export",
+        "periode": "2024",
+        "statut": "constate",
+        "source": {
+          "organisme": "Ministère des Armées",
+          "titre": "Rapport au Parlement 2025 sur les exportations d’armement de la France",
+          "url": "https://www.vie-publique.fr/rapport/300296-exportations-darmement-de-la-france-2025-rapport-au-parlement"
+        }
+      }
+    },
+    {
+      "id": "agro",
+      "nom": "Agroalimentaire",
+      "indicateur": {
+        "valeur": 0.2,
+        "unite": "Md€ d’excédent commercial agricole et agroalimentaire (plus bas depuis au moins 2000)",
+        "periode": "2025",
+        "statut": "constate",
+        "source": {
+          "organisme": "Douane",
+          "titre": "Résultats du commerce extérieur de la France pour l’année 2025",
+          "url": "https://www.douane.gouv.fr/actualites/resultats-du-commerce-exterieur-de-la-france-pour-le-mois-de-decembre-et-pour-lannee"
+        }
+      }
+    },
+    {
+      "id": "banque",
+      "nom": "Banque",
+      "indicateur": {
+        "valeur": 373600,
+        "unite": "salariés des banques",
+        "periode": "fin 2024",
+        "statut": "constate",
+        "source": {
+          "organisme": "Fédération bancaire française",
+          "titre": "Mémo : l’emploi dans la banque (septembre 2025)",
+          "url": "https://www.fbf.fr/uploads/2025/09/MEMO-FBF-Emploi-dans-la-banque-sept2025-FR.pdf"
+        }
+      }
+    }
+  ]
+}
