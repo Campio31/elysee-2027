@@ -1,5 +1,6 @@
 // Élysée 2027 · données du jeu (partis, électorat, régions, thèmes). Tout est fictif, inspiré de la vie politique française.
-const SEGS=[
+// Six familles d’électeurs (le découpage d’avant le lot I) : clés des réglages anciens (socles, effets des mesures, bonus).
+const FAM=[
  {id:'jeu',l:'Jeunes (18-29 ans)',s:'Jeunes',w:.14,t:.55},
  {id:'pop',l:'Ouvriers et employés',s:'Ouvriers-employés',w:.26,t:.65},
  {id:'int',l:'Professions intermédiaires',s:'Prof. intermédiaires',w:.14,t:.75},
@@ -7,6 +8,22 @@ const SEGS=[
  {id:'ind',l:'Indépendants et agriculteurs',s:'Indépendants',w:.08,t:.78},
  {id:'ret',l:'Retraités',s:'Retraités',w:.26,t:.85}
 ];
+// Électorat (lot I) : 11 catégories. Poids régionaux et participation calculés à partir de data/electorat.json (Insee) ;
+// le rattachement de chaque catégorie aux six familles (p) est un réglage de jeu.
+const EL=typeof ELECTORAT!=='undefined'?ELECTORAT:null;
+const SEGS=EL.categories.map(c=>({id:c.id,l:c.l,s:c.s,p:c.famille,w:0,t:0}));
+// Valeur d'un réglage pour une catégorie : clé propre à la catégorie, sinon moyenne de ses familles pondérée par p (déf. pour une famille absente).
+const fx=(d,g,def=0)=>{if(d[g.id]!=null)return d[g.id];let v=0;for(const f in g.p)v+=g.p[f]*(d[f]??def);return v};
+const famOf=id=>{const g=SEGS.find(x=>x.id===id);if(!g)return id;let b=null;for(const f in g.p)if(b==null||g.p[f]>g.p[b])b=f;return b};
+// Ajoute aux réglages indexés par famille la valeur de chaque catégorie (les clés de famille restent).
+const xIn=(d,def=0)=>{SEGS.forEach(g=>{if(d[g.id]==null)d[g.id]=fx(d,g,def)});return d};
+// Effets propres à une catégorie (lot I, réglage de jeu) : remplacent, pour cette catégorie, la valeur tirée des familles (parametres_jeu.effet_segments).
+const ES_X={
+ abroger_retraites_2023:{fp:2},retraite_65_ans:{fp:-1},enseignants_plus_10:{fp:2},point_indice_enseignants:{fp:2},policiers_10000:{fp:1},privatiser_audiovisuel:{fp:-1},
+ smic_1600_net:{ce:-2,ag:-1},exonerer_hausses_salaires:{ce:1},surtaxe_is_perenne:{ce:-2},cvae_2028:{ce:2},cir_divise_par_deux:{ce:-2},taxe_rachats_actions:{ce:-1},
+ heures_sup_totales:{ce:1},supprimer_deux_feries:{ce:1},semaine_32h:{ce:-2,ag:-2},
+ rsa_des_18_ans:{etu:2,ch:2},durcir_assurance_chomage:{ch:-2},allocation_sociale_unifiee:{ch:-1},cheque_energie_double:{ch:2},cantine_gratuite:{ch:1},
+ supprimer_zfe:{ag:2},moratoire_eolien:{ag:1},tva_energie_5_5:{ag:2},annuler_hausse_taxe_avion:{etu:-1}};
 const THEMES=[
  {id:'pa',l:'Pouvoir d’achat',a:'Hausse du SMIC et blocage des prix',b:'Baisse des impôts et des charges'},
  {id:'rtr',l:'Retraites',a:'Retour de l’âge légal à 62 ans',b:'Report de l’âge légal à 65 ans'},
@@ -40,7 +57,17 @@ const PARTIES=[
  {id:'fs',diff:'Facile',name:'Front souverain',fam:'Droite nationale',x:.9,col:'#5b4fc0',cand:'Victor Delmas',cash:3.6,mil:16,parr:170,not:85,img:47,aggr:.55,
   pos:{pa:-1,rtr:-1,secu:2,imm:2,eco:2,eur:2,san:0,inst:1},S0:{jeu:.22,pop:.42,int:.23,cad:.10,ind:.33,ret:.25}}
 ];
-const DIVS0={jeu:.12,pop:.15,int:.12,cad:.10,ind:.13,ret:.10};
+// Socle par catégorie (lot I) : moyenne des familles, ajustée par S0X (réglage de jeu, multiplicatif).
+const S0X={
+ fp:{rip:1.15,tc:1.2,pps:1.3,cap:.9,soc:.85,fs:.75},
+ ce:{rip:.4,tc:.6,pps:.7,cap:1.4,soc:1.4,fs:.6},
+ ag:{rip:.5,tc:.7,pps:.8,cap:.8,soc:1.4,fs:1.2},
+ ch:{rip:1.3,tc:.9,pps:.9,cap:.6,soc:.6,fs:1.15},
+ etu:{rip:1.15,tc:1.4,cap:.9,soc:.7,fs:.6},
+ ouv:{rip:.95,cap:.85,fs:1.1},
+ ac:{soc:1.1,fs:1.05}};
+PARTIES.forEach(P=>{xIn(P.S0);for(const g in S0X)if(S0X[g][P.id])P.S0[g]*=S0X[g][P.id]});
+const DIVS0=xIn({jeu:.12,pop:.15,int:.12,cad:.10,ind:.13,ret:.10});
 const MOVCOL='#0f9d9a',DIVCOL='#8a8fa8';
 // populations arrondies (millions), composition sociale relative, tropismes partisans, position sur la carte schématique
 const REGS=[
@@ -59,19 +86,44 @@ const REGS=[
  {id:'cor',l:'Corse',c:'COR',pop:.35,m:[.9,1,.95,.8,1.3,1.2],lean:{fs:.1,soc:.15},xy:[4.85,4.5]},
  {id:'om',l:'Outre-mer',c:'OM',pop:2.2,m:[1.2,1.2,.9,.6,1,.8],lean:{rip:.35,fs:.05,cap:-.15},xy:[0,4.3]}
 ];
+// Calcul de l'électorat (lot I) : effectifs de 18 ans ou plus par région du jeu et par catégorie, poids nationaux, participation.
+// Méthodes détaillées dans data/electorat.json (statut « calcul »).
+function elCalc(){
+ const R=EL.regions,FP=EL.fonction_publique,PA=EL.participation,A=PA.abstention_systematique_pct,G=['agriculteurs','artisans_commercants_chefs','cadres','prof_intermediaires','employes','ouvriers'];
+ const occ={};G.forEach(g=>occ[g]=0);for(const k in R)G.forEach(g=>occ[g]+=R[k].actifs_15_64_par_groupe[g].dont_emploi);
+ const fpN={cadres:FP.effectif*FP.parts_pct.cadres/100,prof_intermediaires:FP.effectif*FP.parts_pct.prof_intermediaires/100},eo=FP.effectif*FP.parts_pct.employes_ouvriers/100;
+ fpN.employes=eo*occ.employes/(occ.employes+occ.ouvriers);fpN.ouvriers=eo*occ.ouvriers/(occ.employes+occ.ouvriers);
+ const comp={},nat={};SEGS.forEach(g=>nat[g.id]=0);
+ for(const k in R){const r=R[k],p=r.pop15_par_groupe,a=r.actifs_15_64_par_groupe,sc=r.scolarisation;
+  const cho=g=>a[g].actifs-a[g].dont_emploi,fp=g=>fpN[g]?a[g].dont_emploi*fpN[g]/occ[g]:0;
+  let occT=0,choT=0;G.forEach(g=>{occT+=a[g].dont_emploi;choT+=cho(g)});
+  const ce=occT*EL.chefs_entreprise.part_actifs_occupes_pct/100,etu=sc['18_24'].scolarises+sc['25_29'].scolarises+sc['30_plus'].scolarises;
+  const v={etu,ouv:p.ouvriers-cho('ouvriers')-fp('ouvriers'),emp:p.employes-cho('employes')-fp('employes'),
+   pi:p.prof_intermediaires-cho('prof_intermediaires')-fp('prof_intermediaires'),cs:p.cadres-cho('cadres')-fp('cadres'),
+   fp:fp('cadres')+fp('prof_intermediaires')+fp('employes')+fp('ouvriers'),ac:p.artisans_commercants_chefs-cho('artisans_commercants_chefs')-ce,ce,
+   ag:p.agriculteurs-cho('agriculteurs'),ch:p.autres_inactifs-sc['15_17'].ensemble-etu+choT,re:p.retraites};
+  const j=r.region_jeu;comp[j]=comp[j]||{n:0};SEGS.forEach(g=>{const x=Math.max(0,v[g.id]||0);comp[j][g.id]=(comp[j][g.id]||0)+x;comp[j].n+=x;nat[g.id]+=x})}
+ let tot=0;SEGS.forEach(g=>tot+=nat[g.id]);
+ for(const j in comp)SEGS.forEach(g=>comp[j][g.id]/=comp[j].n);
+ const ab=x=>Array.isArray(x)?x.reduce((s,y)=>s+A[y],0)/x.length:typeof x==='object'?Object.keys(x).reduce((s,y)=>s+x[y]*A[y],0)/100:A[x];
+ SEGS.forEach(g=>{const c=EL.categories.find(x=>x.id===g.id);g.w=nat[g.id]/tot;g.n=nat[g.id];g.ab=ab(c.abst);g.t=PA.presidentielle_t1_pct/100*(100-g.ab)/(100-A.ensemble)});
+ REGS.forEach(r=>{if(comp[r.id])r.el=comp[r.id].n/1e6});
+ return {comp,n:tot};
+}
+const ELC=elCalc();
 const PROFILES=[
  {id:'min',name:'Ministre sortant·e',d:'Connu·e de tous, solide chez les retraités, usé·e par le pouvoir.',not:72,img:42,cash:.5,parr:40,interne:48,tw:{ret:1.2,cad:1.1}},
  {id:'dep',name:'Député·e frondeur·se',d:'Franc-tireur apprécié des actifs, notoriété à construire.',not:44,img:62,cash:0,parr:0,interne:42,tw:{pop:1.1,int:1.1}},
  {id:'mai',name:'Maire de grande ville',d:'Réseau d’élus et fief régional, peu connu·e ailleurs.',not:40,img:60,cash:.3,parr:140,interne:46,tw:{}},
  {id:'civ',name:'Figure de la société civile',d:'Neuf·ve, populaire chez les jeunes, sans réseau politique.',not:58,img:68,cash:.6,parr:-100,interne:36,tw:{jeu:1.3,cad:1.15}}
-];
+];PROFILES.forEach(p=>xIn(p.tw,1));
 // niveau de difficulté, indépendant du parti choisi : me = bonus d'attractivité du joueur, ai = vigueur des adversaires
 const LEVELS=[
  {id:'fac',l:'Découverte',d:'Adversaires moins mordants, trésorerie plus confortable, moins de gaffes.',me:.06,ai:.8,cash:1,gaffe:-.06},
  {id:'nor',l:'Classique',d:'Le jeu tel qu’il a été équilibré.',me:0,ai:1,cash:0,gaffe:0},
  {id:'dif',l:'Chevronné',d:'Adversaires offensifs, caisses plus vides, la moindre erreur se paie.',me:-.06,ai:1.25,cash:-.5,gaffe:.05}
 ];
-const ORIS=[{x:-.5,l:'Plutôt à gauche',tw:{jeu:.05,int:.04}},{x:0,l:'Au centre',tw:{cad:.05,int:.04}},{x:.5,l:'Plutôt à droite',tw:{ind:.05,ret:.04}}];
+const ORIS=[{x:-.5,l:'Plutôt à gauche',tw:{jeu:.05,int:.04}},{x:0,l:'Au centre',tw:{cad:.05,int:.04}},{x:.5,l:'Plutôt à droite',tw:{ind:.05,ret:.04}}];ORIS.forEach(o=>xIn(o.tw));
 const ROLES=[
  {id:'dir',l:'Direction de campagne',h:'Amplifie l’effet de toutes vos actions'},
  {id:'pp',l:'Porte-parole',h:'Réduit les gaffes, gagne les ripostes et les débats'},
@@ -101,9 +153,10 @@ const RECRUITS=[
 ];
 const STY={rip:[.55,.15,.3],fs:[.55,.2,.25],soc:[.35,.45,.2],cap:[.2,.55,.25],pps:[.2,.3,.5],tc:[.25,.25,.5],mov:[.33,.33,.34]};
 const STYL={atk:'Attaquer',exp:'Expliquer votre projet',ras:'Rassembler'},SK=['atk','exp','ras'],BEATS={atk:'ras',exp:'atk',ras:'exp'};
-const VISITS={jeu:'Rencontre sur un campus',pop:'Visite d’une usine et d’un entrepôt',int:'Journée dans un hôpital et une école',cad:'Débat dans un incubateur de start-up',ind:'Visite d’exploitations et d’artisans',ret:'Après-midi dans un club du troisième âge'};
+const VISITS={etu:'Rencontre sur un campus',ouv:'Visite d’une usine',emp:'Journée dans un entrepôt et un supermarché',pi:'Rencontre avec des techniciens et des infirmiers',cs:'Débat dans un incubateur de start-up',fp:'Journée dans un hôpital et une école',ac:'Tournée des artisans et des commerces',ce:'Petit-déjeuner avec des patrons de PME',ag:'Visite d’exploitations agricoles',ch:'Rencontre dans une agence pour l’emploi',re:'Après-midi dans un club du troisième âge'};
 // calendrier : premier tour le dimanche 18 avril 2027, second tour le dimanche 2 mai 2027
-const START=[2026,11,14],TURNS=18,PRIM_END=2,DEADLINE=12,OFFICIAL=16,TREVE=[1,2];
+// Lot H : 52 semaines, du lundi 20 avril 2026 au 1er tour (18 avril 2027). Semaine 46 = clôture des parrainages (vendredi 12 mars 2027), 50 = campagne officielle (5 avril).
+const START=[2026,3,20],TURNS=52,PRIM_END=6,DEADLINE=46,OFFICIAL=50,TREVE=[14,15,16,17,35,36],ETE=[14,15,16,17],PARR_OPEN=20,PRECAMP=20,W_VOEUX=36,W_DEBAT=48;
 const CEIL1=16.851,CEIL2=22.509;
 const PAPER='L’Écho national';
 
@@ -137,12 +190,24 @@ const MEDIAS=[
  {id:'flux',l:'Flux',d:'Média en ligne des jeunes',th:['education_jeunesse','ecologie_energie','europe'],seg:['jeu']}
 ];
 const ESQUIVES=['« Ce n’est pas le sujet qui préoccupe les Français ce matin. »','« Nous présenterons le détail en temps utile. »','« Je ne vais pas entrer dans ce jeu-là. »','« Laissez-moi d’abord finir de consulter. »'];
+// ===== Lot M : médias. Réglages de jeu (fiction) : audience relative, minutes de politique par semaine, ligne éditoriale (bonus d’accueil par parti fictif) =====
+const MED_X={aff:{aud:.5,min:60,lig:{cap:.2,soc:.2,rip:-.2}},aube:{aud:.4,min:60,lig:{pps:.2,tc:.15,rip:.15,fs:-.2,cap:-.1}},direct:{aud:.9,min:180,tv:1,lig:{fs:.15,soc:.1,tc:-.1}},clocher:{aud:.7,min:90,lig:{}},flux:{aud:.6,min:90,lig:{tc:.15,rip:.15,mov:.2,soc:-.1}}};
+MEDIAS.forEach(M=>Object.assign(M,MED_X[M.id]||{}));
+// Règles réelles du temps de parole pour l’élection présidentielle de 2027 (Arcom) ; w = première semaine de jeu concernée
+const ARCOM={src:{organisme:'Arcom',titre:'Protéger le pluralisme politique',url:'https://www.arcom.fr/nous-connaitre-nos-missions/garantir-le-pluralisme-et-la-cohesion-sociale/proteger-le-pluralisme-politique'},per:[
+ {id:'lib',w:0,l:'Avant la période électorale',d:'Avant le 4 janvier 2027, pas encore de décompte par candidat : les médias invitent qui ils veulent, dans le respect du pluralisme.'},
+ {id:'eq',w:37,l:'Équité',d:'Du 4 janvier au 15 mars 2027 : temps de parole équitable, selon la représentativité de chaque candidat (résultats aux élections, nombre d’élus, sondages, contribution au débat).'},
+ {id:'eqr',w:47,l:'Équité renforcée',d:'Du 16 mars au 4 avril 2027 : temps de parole et temps d’antenne équitables, dans des conditions de programmation comparables.'},
+ {id:'ega',w:50,l:'Égalité',d:'À partir du 5 avril 2027, campagne officielle : temps de parole et temps d’antenne égaux pour tous les candidats.'}]};
+// Débats télévisés (fiction) : de plus en plus fréquents à l’approche du vote
+const TVD_W={38:'Premier débat télévisé',42:'Débat sur l’économie et le travail',45:'Débat des régions',48:'Le grand débat',50:'Débat de la campagne officielle',51:'Dernier débat avant le vote'};
 // Instituts de sondage fictifs : la méthode sur- ou sous-représente certains segments (b), le bruit (sd) change chaque semaine.
 const SONDEURS=[
  {id:'mer',l:'Institut Méridienne',m:'Enquête téléphonique',b:{ret:1.15,ind:1.05,jeu:.85},sd:.035},
  {id:'hex',l:'Baromètre Hexagone',m:'Quotas en face à face',b:{},sd:.025},
  {id:'qv',l:'Panel Quatre-Vents',m:'Panel en ligne',b:{jeu:1.2,cad:1.1,ret:.9},sd:.04},
  {id:'sdn',l:'Sondo-Net',m:'Questionnaire sur mobile',b:{pop:1.12,jeu:1.1,cad:.9,ret:.92},sd:.055}];
+SONDEURS.forEach(I=>xIn(I.b,1));
 // Carte de France simplifiée (Lot 5) : tracé dessiné pour le jeu à partir de coordonnées approximatives (longitude, latitude),
 // sans données cartographiques tierces ; il suit la licence du jeu. Les frontières communes utilisent les mêmes points nommés.
 const CPTS={
@@ -203,6 +268,36 @@ const GOUV0=[['pm','Premier ministre','Delphine Aubrac'],['eco','Économie et Fi
 const GOUV_POOL=['Bastien Lormeau','Hélène Crozatier','Yasmina Delorge','Jean-Baptiste Ravier','Clémence Aubertin','Olivier Mazerand','Nadia Fourcadier','Grégoire Saumel','Anne-Lise Pradinot','Frédéric Ombredane','Laure Ventadour','Samir Hautecœur'];
 const AN_SEATS={rip:75,tc:38,pps:66,cap:160,div:36,soc:62,fs:140}; // total 577
 const SEN_SEATS={rip:18,tc:16,pps:64,cap:40,div:62,soc:140,fs:8};  // total 348
+// ===== Lot L : projets de loi (regroupement des mesures en textes ; réglage de jeu) =====
+const PROJETS=[
+ {id:'pl_age',th:'retraites',t:'Projet de loi sur l’âge de la retraite',mes:['abroger_retraites_2023','retraite_65_ans','perenniser_suspension_retraites']},
+ {id:'pl_pens',th:'retraites',t:'Projet de loi sur les pensions et le minimum vieillesse',mes:['gel_pensions_un_an','gel_prestations_et_pensions','aspa_seuil_pauvrete']},
+ {id:'pl_patr',th:'fiscalite',t:'Projet de loi sur l’imposition du patrimoine',mes:['taxe_zucman','retablir_isf','supprimer_ifi','taxe_holdings_tresorerie','annuler_csg_capital_2026']},
+ {id:'pl_entr',th:'fiscalite',t:'Projet de loi sur la fiscalité des entreprises',mes:['surtaxe_is_perenne','cir_divise_par_deux','cvae_2028','taxe_rachats_actions']},
+ {id:'pl_ir',th:'fiscalite',t:'Projet de loi sur l’impôt sur le revenu',mes:['ir_14_tranches','baisser_plafond_qf','plafonner_quotient_conjugal','rabot_niches','fin_abattement_retraites']},
+ {id:'pl_sal',th:'pouvoir_achat',t:'Projet de loi sur les salaires',mes:['smic_1600_net','exonerer_hausses_salaires','heures_sup_totales','heures_sup_csg']},
+ {id:'pl_prix',th:'pouvoir_achat',t:'Projet de loi sur les prix et l’énergie',mes:['tva_energie_5_5','cheque_energie_double','tva_zero_premiere_necessite']},
+ {id:'pl_trav',th:'travail_social',t:'Projet de loi sur le travail et l’emploi',mes:['semaine_32h','supprimer_deux_feries','durcir_assurance_chomage']},
+ {id:'pl_soli',th:'travail_social',t:'Projet de loi sur les solidarités et la santé',mes:['rsa_des_18_ans','allocation_sociale_unifiee','franchises_doublees','supprimer_franchises']},
+ {id:'pl_immi',th:'immigration',t:'Projet de loi sur l’immigration',mes:['ame_vers_amu','fin_droit_du_sol','cra_3000_places']},
+ {id:'pl_ecole',th:'education_jeunesse',t:'Projet de loi sur l’école',mes:['enseignants_plus_10','point_indice_enseignants','cantine_gratuite','uniforme_generalise']},
+ {id:'pl_def',th:'defense',t:'Projet de loi de programmation militaire',mes:['defense_3_5','defense_3','service_militaire','snu_generalise']},
+ {id:'pl_secu',th:'securite_justice',t:'Projet de loi sur la sécurité et la justice',mes:['places_prison','policiers_10000']},
+ {id:'pl_transp',th:'ecologie_energie',t:'Projet de loi sur les transports',mes:['annuler_hausse_taxe_avion','taxer_aerien','supprimer_zfe','leasing_social_double']},
+ {id:'pl_ener',th:'ecologie_energie',t:'Projet de loi sur l’énergie et le logement',mes:['epr2_six','moratoire_eolien','maprimerenov_doubler']},
+ {id:'pl_ue',th:'europe',t:'Projet de loi sur la contribution européenne',mes:['baisser_contribution_ue']},
+ {id:'pl_inst',th:'institutions',t:'Projet de loi sur les institutions',mes:['proportionnelle','ric','reduire_parlementaires','vote_obligatoire']},
+ {id:'pl_av',th:'institutions',t:'Projet de loi sur l’audiovisuel public',mes:['privatiser_audiovisuel']}];
+// ===== Lot K : le parti en personnes (noms inventés, tirés au hasard ; toute ressemblance serait fortuite) =====
+const PREN_F=['Anne','Claire','Sophie','Isabelle','Nathalie','Sandrine','Céline','Valérie','Hélène','Laure','Camille','Julie','Émilie','Agnès','Marion','Pauline','Delphine','Florence','Karine','Muriel','Aurélie','Élodie','Mathilde','Sabine','Corinne','Inès','Leïla','Nadia','Yasmina','Maëlle','Gaëlle','Solène','Bérénice','Odile','Josiane','Mireille','Christelle','Lucie','Margaux','Chloé'];
+const PREN_M=['Pierre','Jean','Michel','Philippe','Alain','Bruno','Thierry','Laurent','Olivier','Stéphane','Nicolas','Julien','Sébastien','Antoine','François','Hervé','Pascal','Didier','Arnaud','Benoît','Guillaume','Mathieu','Yannick','Gilles','Damien','Rémi','Karim','Mehdi','Rachid','Hugo','Loïc','Erwan','Bastien','Cyril','Fabrice','Gérard','Serge','Thibault','Vincent','Xavier'];
+const NOMS_F=['Arnoult','Bachelier','Bertin','Blanchard','Boisselier','Bonnefoy','Bouvier','Brunel','Castel','Chabert','Charpentier','Chevalier','Collin','Cordier','Courtois','Delorme','Desmarais','Dufresne','Duval','Escoffier','Faure','Ferrier','Fleury','Fournel','Gaillard','Garnier','Gauthier','Gilbert','Guérin','Hamel','Hébert','Jacquet','Joly','Lacroix','Laffont','Lambert','Langlois','Lebrun','Leclerc','Lefèvre','Legrand','Lemaire','Marchand','Martel','Masson','Mercier','Meunier','Michaud','Moulin','Navarro','Noël','Olivier','Paris','Pelletier','Perrin','Picard','Poirier','Prévost','Raynaud','Renard','Rivière','Roche','Rolland','Rousset','Roux','Sabatier','Sauvage','Simonet','Tessier','Thibault','Tournier','Vallet','Vasseur','Vidal','Vincent','Weber','Bensaïd','Haddouche','Kerbrat','Le Bihan','Etcheverry','Agostini','Nguyen','Diallo','Ferreira','Ortega'];
+// rôles des cadres du parti
+const CADRES_R=[{r:'sg',l:'Secrétaire général·e'},{r:'tre',l:'Trésorier·e'},{r:'pp',l:'Porte-parole'},{r:'jeu',l:'Responsable des jeunes'}];
+// Lot J : voix fictives prises en compte aux dernières législatives et écart de parité des candidatures (réglages de jeu, pour l’aide publique)
+const LEG={rip:{voix:4.6e6,par:.01},tc:{voix:1.9e6,par:0},pps:{voix:3.4e6,par:.02},cap:{voix:6.2e6,par:.03},soc:{voix:2.4e6,par:.09},fs:{voix:9.0e6,par:.05}};
+// part de l’aide absorbée par la structure du parti, frais fixes hebdomadaires (M€), taux annuel de l’emprunt du parti (réglages)
+const PT_CHARGE=.7,PT_FIXE=.02,PT_TAUX=.04;
 const HEMI_ORD=['rip','tc','pps','div','cap','soc','fs'];
 const N_DEP=577,N_SEN=348,MAJ_ABS=289;
 // décisions hebdomadaires de l'exécutif : c = effet sur la cote, m = effet sur le candidat de la majorité sortante, ten = tension parlementaire
@@ -247,3 +342,21 @@ const ENTREPRISES=[
  {id:'egide',nom:'Égide Systèmes',secteur:'defense',patron:'Alain Roche',att:{defense_3_5:2,defense_3:1,service_militaire:1,cir_divise_par_deux:-1}},
  {id:'granges',nom:'Granges de France',secteur:'agro',patron:'Sylvie Mercadier',att:{baisser_contribution_ue:-2,tva_zero_premiere_necessite:1,supprimer_deux_feries:1,smic_1600_net:-1}},
  {id:'hexabanque',nom:'Banque Hexagonale',secteur:'banque',patron:'Édouard Lemaire',att:{taxe_zucman:-2,taxe_rachats_actions:-2,retablir_isf:-1,taxe_holdings_tresorerie:-1,annuler_csg_capital_2026:1}}];
+// Lot F : pays réels, dirigeants fictifs. att = accueil de chaque mesure par le partenaire (réglage de jeu, pas une donnée réelle).
+const PARTENAIRES=[
+ {id:'de',pays:'Allemagne',chef:'Katrin Hollweg',f:1,titre:'chancelière fédérale',att:{baisser_contribution_ue:-2,defense_3:1,defense_3_5:.5,moratoire_eolien:-.5,taxer_aerien:.5}},
+ {id:'it',pays:'Italie',chef:'Marco Benedetti',titre:'président du Conseil',att:{baisser_contribution_ue:-.5,cra_3000_places:1,ame_vers_amu:.5,defense_3:.5}},
+ {id:'es',pays:'Espagne',chef:'Javier Montalbán',titre:'président du gouvernement',att:{baisser_contribution_ue:-1.5,taxer_aerien:-1,defense_3_5:-.5,semaine_32h:.5}},
+ {id:'pl',pays:'Pologne',chef:'Tomasz Wierzbicki',titre:'Premier ministre',att:{defense_3_5:2,defense_3:1,service_militaire:1,baisser_contribution_ue:-1,epr2_six:.5}},
+ {id:'uk',pays:'Royaume-Uni',chef:'Eleanor Whitcombe',f:1,titre:'Première ministre',att:{defense_3_5:1,defense_3:.5,epr2_six:.5,cra_3000_places:.5}},
+ {id:'us',pays:'États-Unis',chef:'Richard Callahan',titre:'président',att:{defense_3_5:2,defense_3:.5,taxe_zucman:-1,surtaxe_is_perenne:-.5,taxer_aerien:-.5}}];
+// Dépêches internationales (fiction) : ten = effet sur la tension, th = thème rendu saillant.
+const DEPECHES=[
+ {ten:6,th:'defense',t:p=>`${p.pays} : ${p.chef} réunit son gouvernement en urgence après des incidents à une frontière de l’Union.`},
+ {ten:2,th:'europe',t:p=>`${p.pays} : ${p.chef} propose un emprunt européen commun pour l’industrie de défense.`},
+ {ten:2,th:'europe',t:p=>`Commerce : ${p.chef} (${p.pays}) réclame une « réciprocité stricte » dans les échanges avec l’Union.`},
+ {ten:3,th:'ecologie_energie',t:p=>`Gaz : les cours européens repartent à la hausse, ${p.pays} annonce des stocks renforcés.`},
+ {ten:-3,t:p=>`Coopération : ${p.chef} (${p.pays}) et Paris signent une déclaration commune sur la recherche spatiale.`},
+ {ten:1,th:'immigration',t:p=>`Méditerranée : ${p.chef} (${p.pays}) demande une répartition européenne des demandeurs d’asile.`},
+ {ten:-8,t:p=>`Désescalade : un cessez-le-feu fragile est annoncé dans une zone de crise, selon la diplomatie de ${p.pays}.`},
+ {ten:3,th:'defense',t:p=>`${p.pays} : ${p.chef} annonce une hausse de son budget militaire.`}];

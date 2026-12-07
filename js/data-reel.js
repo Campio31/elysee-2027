@@ -1,5 +1,5 @@
 // Généré par tools/build-data.js — ne pas éditer à la main
-// Sources : data/mesures.json, data/fiche-pays.json et data/territoires.json (chiffres réels sourcés ; parametres_jeu = réglages de jeu)
+// Sources : data/mesures.json, data/fiche-pays.json, data/territoires.json, data/europe.json, data/electorat.json, data/financement.json et data/programme.json (chiffres réels sourcés ; parametres_jeu = réglages de jeu)
 const MESURES_REEL = {
  "meta": {
   "titre": "Catalogue des mesures chiffrées",
@@ -7099,6 +7099,5655 @@ const TERRITOIRES = {
      "titre": "Mémo : l’emploi dans la banque (septembre 2025)",
      "url": "https://www.fbf.fr/uploads/2025/09/MEMO-FBF-Emploi-dans-la-banque-sept2025-FR.pdf"
     }
+   }
+  }
+ ]
+};
+const EUROPE = {
+ "meta": {
+  "titre": "L’Union européenne en chiffres",
+  "date": "2026-12-06",
+  "note": "Solde public (négatif = déficit) et dette publique au sens de Maastricht, en % du PIB ; croissance du PIB en volume. « provisoire » = valeur marquée p par Eurostat. Les pays et ces chiffres sont réels ; les dirigeants étrangers du jeu sont fictifs.",
+  "maj_deficit_dette": "2026-10-21T11:00:00+0200",
+  "maj_croissance": "2026-12-02T23:00:00+0100",
+  "unites": {
+   "deficit": "% du PIB (solde public)",
+   "dette": "% du PIB",
+   "croissance": "% par an, en volume"
+  },
+  "sources": {
+   "deficit_dette": {
+    "organisme": "Eurostat",
+    "titre": "Déficit/surplus, dette et données associées du gouvernement (gov_10dd_edpt1), notification d’octobre 2026",
+    "url": "https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=fr"
+   },
+   "croissance": {
+    "organisme": "Eurostat",
+    "titre": "PIB et principales composantes, volumes chaînés, variation annuelle (nama_10_gdp)",
+    "url": "https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table?lang=fr"
+   }
+  },
+  "regles": {
+   "texte": "Valeurs de référence du traité : déficit public de 3 % du PIB, dette publique de 60 % du PIB.",
+   "source": {
+    "organisme": "EUR-Lex",
+    "titre": "Protocole n° 12 sur la procédure concernant les déficits excessifs",
+    "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:12008M/PRO/12"
+   }
+  }
+ },
+ "pays": [
+  {
+   "geo": "FR",
+   "nom": "France",
+   "deficit_2025": {
+    "valeur": -5.1
+   },
+   "dette_2025": {
+    "valeur": 115.7
+   },
+   "croissance_2025": {
+    "valeur": 0.8,
+    "provisoire": true
+   },
+   "deficit_2024": {
+    "valeur": -5.8
+   },
+   "dette_2024": {
+    "valeur": 112.6
+   },
+   "croissance_2024": {
+    "valeur": 1.5,
+    "provisoire": true
+   }
+  },
+  {
+   "geo": "DE",
+   "nom": "Allemagne",
+   "deficit_2025": {
+    "valeur": -2.9
+   },
+   "dette_2025": {
+    "valeur": 62.8
+   },
+   "croissance_2025": {
+    "valeur": 0.2,
+    "provisoire": true
+   },
+   "deficit_2024": {
+    "valeur": -2.7
+   },
+   "dette_2024": {
+    "valeur": 61.4
+   },
+   "croissance_2024": {
+    "valeur": 0,
+    "provisoire": true
+   }
+  },
+  {
+   "geo": "IT",
+   "nom": "Italie",
+   "deficit_2025": {
+    "valeur": -3.1
+   },
+   "dette_2025": {
+    "valeur": 136.7
+   },
+   "croissance_2025": {
+    "valeur": 0.6
+   },
+   "deficit_2024": {
+    "valeur": -3.4
+   },
+   "dette_2024": {
+    "valeur": 134.3
+   },
+   "croissance_2024": {
+    "valeur": 1.1
+   }
+  },
+  {
+   "geo": "ES",
+   "nom": "Espagne",
+   "deficit_2025": {
+    "valeur": -2.4
+   },
+   "dette_2025": {
+    "valeur": 100.5
+   },
+   "croissance_2025": {
+    "valeur": 2.6,
+    "provisoire": true
+   },
+   "deficit_2024": {
+    "valeur": -3.2
+   },
+   "dette_2024": {
+    "valeur": 101.4
+   },
+   "croissance_2024": {
+    "valeur": 3.7,
+    "provisoire": true
+   }
+  },
+  {
+   "geo": "NL",
+   "nom": "Pays-Bas",
+   "deficit_2025": {
+    "valeur": -1.6
+   },
+   "dette_2025": {
+    "valeur": 44.7
+   },
+   "croissance_2025": {
+    "valeur": 1.6
+   },
+   "deficit_2024": {
+    "valeur": -0.7
+   },
+   "dette_2024": {
+    "valeur": 44
+   },
+   "croissance_2024": {
+    "valeur": 1.1
+   }
+  },
+  {
+   "geo": "BE",
+   "nom": "Belgique",
+   "deficit_2025": {
+    "valeur": -5.2
+   },
+   "dette_2025": {
+    "valeur": 108.1
+   },
+   "croissance_2025": {
+    "valeur": 0.9,
+    "provisoire": true
+   },
+   "deficit_2024": {
+    "valeur": -4.4
+   },
+   "dette_2024": {
+    "valeur": 104
+   },
+   "croissance_2024": {
+    "valeur": 0.9
+   }
+  },
+  {
+   "geo": "PL",
+   "nom": "Pologne",
+   "deficit_2025": {
+    "valeur": -7.2
+   },
+   "dette_2025": {
+    "valeur": 59.6
+   },
+   "croissance_2025": {
+    "valeur": 3.8
+   },
+   "deficit_2024": {
+    "valeur": -6.4
+   },
+   "dette_2024": {
+    "valeur": 54.8
+   },
+   "croissance_2024": {
+    "valeur": 3.2
+   }
+  },
+  {
+   "geo": "EA20",
+   "nom": "Zone euro (20 pays)",
+   "deficit_2025": {
+    "valeur": -3
+   },
+   "dette_2025": {
+    "valeur": 87.7
+   },
+   "croissance_2025": {
+    "valeur": 1.2
+   },
+   "deficit_2024": {
+    "valeur": -3
+   },
+   "dette_2024": {
+    "valeur": 86.6
+   },
+   "croissance_2024": {
+    "valeur": 1.3
+   }
+  },
+  {
+   "geo": "EU27_2020",
+   "nom": "Union européenne (27 pays)",
+   "deficit_2025": {
+    "valeur": -3.1
+   },
+   "dette_2025": {
+    "valeur": 81.5
+   },
+   "croissance_2025": {
+    "valeur": 1.4
+   },
+   "deficit_2024": {
+    "valeur": -3.1
+   },
+   "dette_2024": {
+    "valeur": 80.3
+   },
+   "croissance_2024": {
+    "valeur": 1.4
+   }
+  }
+ ]
+};
+const ELECTORAT = {
+ "meta": {
+  "titre": "Électorat du jeu : onze catégories",
+  "date": "2026-12-06",
+  "note": "Chiffres réels de l’Insee. Le découpage en onze catégories, leur rattachement aux six familles du jeu (famille) et les réglages de vote ne sont pas des données réelles.",
+  "champ": "Recensement de la population 2023 (exploitation principale, géographie au 1er janvier 2025), 17 régions. Mayotte n’a pas de dossier complet au recensement 2023 : elle n’entre pas dans la composition de l’outre-mer."
+ },
+ "sources": {
+  "rp2023": {
+   "organisme": "Insee",
+   "titre": "Dossier complet — Région (recensement de la population 2023) : tableaux POP T7, FOR T1, EMP T3 et EMP T4",
+   "url": "https://www.insee.fr/fr/statistiques/2011101",
+   "periode": "2023"
+  },
+  "fonction_publique": {
+   "organisme": "Insee",
+   "titre": "Évolution de l’emploi public depuis 2011, Insee Références, figure 1",
+   "url": "https://www.insee.fr/fr/statistiques/9032178",
+   "date": "2026-11-18",
+   "periode": "fin 2024"
+  },
+  "chefs_entreprise": {
+   "organisme": "Insee",
+   "titre": "Chefs d’entreprise en Île-de-France : une population peu féminisée, plutôt âgée et diplômée, Insee Analyses Île-de-France n° 161",
+   "url": "https://www.insee.fr/fr/statistiques/6655650",
+   "date": "2022-11-10",
+   "periode": "2018"
+  },
+  "participation": {
+   "organisme": "Insee",
+   "titre": "Élections présidentielle et législatives de 2022 : seul un tiers des électeurs a voté à tous les tours, Insee Première n° 1928, figures 2 et 4",
+   "url": "https://www.insee.fr/fr/statistiques/6658145",
+   "date": "2022-11-17",
+   "periode": "2022"
+  }
+ },
+ "fonction_publique": {
+  "effectif": 5848300,
+  "unite": "agents",
+  "statut": "constate",
+  "parts_pct": {
+   "cadres": 21,
+   "prof_intermediaires": 31,
+   "employes_ouvriers": 48
+  },
+  "source": "fonction_publique"
+ },
+ "chefs_entreprise": {
+  "part_actifs_occupes_pct": 0.8,
+  "ile_de_france": 44900,
+  "province": 157000,
+  "statut": "constate",
+  "note": "Chefs d’au moins une entreprise de dix salariés ou plus : 0,8 % des actifs occupés en Île-de-France, « proportion comparable » en province.",
+  "source": "chefs_entreprise"
+ },
+ "participation": {
+  "presidentielle_t1_pct": 77,
+  "abstention_systematique_pct": {
+   "ensemble": 16.3,
+   "agriculteurs": 18.6,
+   "artisans_commercants_chefs": 13.1,
+   "cadres": 7.4,
+   "prof_intermediaires": 11.4,
+   "employes_qualifies": 15.3,
+   "employes_non_qualifies": 20.3,
+   "ouvriers_qualifies": 17.8,
+   "ouvriers_non_qualifies": 23.6,
+   "jamais_travaille": 27.9,
+   "age_18_24": 23.8,
+   "age_65_69": 9,
+   "age_70_74": 11.1,
+   "age_75_79": 13.2
+  },
+  "note": "Abstention systématique = n’avoir voté à aucun tour de la présidentielle ni des législatives de 2022 (inscrits de 25 ans ou plus pour les groupes socioprofessionnels). 77 % des inscrits ont voté au 1er tour de la présidentielle.",
+  "source": "participation"
+ },
+ "categories": [
+  {
+   "id": "etu",
+   "l": "Étudiants",
+   "s": "Étudiants",
+   "famille": {
+    "jeu": 1
+   },
+   "methode": "Personnes scolarisées de 18 ans ou plus (FOR T1 : 18-24, 25-29, 30 ans ou plus).",
+   "abst": "age_18_24"
+  },
+  {
+   "id": "ouv",
+   "l": "Ouvriers",
+   "s": "Ouvriers",
+   "famille": {
+    "pop": 1
+   },
+   "methode": "Ouvriers (POP T7) moins les ouvriers au chômage (EMP T3 : actifs − actifs ayant un emploi), moins les agents publics rattachés.",
+   "abst": [
+    "ouvriers_qualifies",
+    "ouvriers_non_qualifies"
+   ]
+  },
+  {
+   "id": "emp",
+   "l": "Employés",
+   "s": "Employés",
+   "famille": {
+    "pop": 1
+   },
+   "methode": "Employés (POP T7) moins les employés au chômage, moins les agents publics rattachés.",
+   "abst": [
+    "employes_qualifies",
+    "employes_non_qualifies"
+   ]
+  },
+  {
+   "id": "pi",
+   "l": "Professions intermédiaires",
+   "s": "Prof. intermédiaires",
+   "famille": {
+    "int": 1
+   },
+   "methode": "Professions intermédiaires (POP T7) moins le chômage du groupe, moins les agents publics rattachés.",
+   "abst": "prof_intermediaires"
+  },
+  {
+   "id": "cs",
+   "l": "Cadres et professions libérales",
+   "s": "Cadres",
+   "famille": {
+    "cad": 1
+   },
+   "methode": "Cadres et professions intellectuelles supérieures (POP T7) moins le chômage du groupe, moins les agents publics rattachés.",
+   "abst": "cadres"
+  },
+  {
+   "id": "fp",
+   "l": "Agents publics",
+   "s": "Agents publics",
+   "famille": {
+    "int": 0.6,
+    "cad": 0.2,
+    "pop": 0.2
+   },
+   "methode": "Effectif de la fonction publique réparti par groupe (21 % cadres, 31 % prof. intermédiaires, 48 % employés et ouvriers, ces derniers au prorata des actifs occupés), puis entre régions au prorata des actifs occupés de chaque groupe.",
+   "abst": {
+    "cadres": 21,
+    "prof_intermediaires": 31,
+    "employes_qualifies": 12,
+    "employes_non_qualifies": 12,
+    "ouvriers_qualifies": 12,
+    "ouvriers_non_qualifies": 12
+   },
+   "abst_note": "Moyenne des groupes pondérée par la composition de la fonction publique (21 / 31 / 48 %, la dernière part répartie à égalité entre employés et ouvriers, qualifiés ou non)."
+  },
+  {
+   "id": "ac",
+   "l": "Artisans et commerçants",
+   "s": "Artisans-commerçants",
+   "famille": {
+    "ind": 1
+   },
+   "methode": "Artisans, commerçants et chefs d’entreprise (POP T7) moins le chômage du groupe, moins les chefs d’entreprise de dix salariés ou plus.",
+   "abst": "artisans_commercants_chefs"
+  },
+  {
+   "id": "ce",
+   "l": "Chefs d’entreprise",
+   "s": "Chefs d’entreprise",
+   "famille": {
+    "ind": 0.5,
+    "cad": 0.5
+   },
+   "methode": "0,8 % des actifs occupés de la région (chefs d’au moins une entreprise de dix salariés ou plus, Insee 2018), pris dans le groupe des artisans, commerçants et chefs d’entreprise.",
+   "abst": "artisans_commercants_chefs"
+  },
+  {
+   "id": "ag",
+   "l": "Agriculteurs",
+   "s": "Agriculteurs",
+   "famille": {
+    "ind": 1
+   },
+   "methode": "Agriculteurs exploitants (POP T7) moins le chômage du groupe.",
+   "abst": "agriculteurs"
+  },
+  {
+   "id": "ch",
+   "l": "Chômeurs et autres inactifs",
+   "s": "Chômeurs, inactifs",
+   "famille": {
+    "pop": 0.6,
+    "jeu": 0.4
+   },
+   "methode": "Autres personnes sans activité professionnelle (POP T7) moins les 15-17 ans et les étudiants de 18 ans ou plus, plus les chômeurs ayant déjà travaillé (EMP T3).",
+   "abst": "jamais_travaille"
+  },
+  {
+   "id": "re",
+   "l": "Retraités",
+   "s": "Retraités",
+   "famille": {
+    "ret": 1
+   },
+   "methode": "Retraités (POP T7).",
+   "abst": [
+    "age_65_69",
+    "age_70_74",
+    "age_75_79"
+   ]
+  }
+ ],
+ "regions": {
+  "idf": {
+   "code_insee": "11",
+   "region_jeu": "idf",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-11",
+   "pop15_par_groupe": {
+    "agriculteurs": 5570,
+    "artisans_commercants_chefs": 339089,
+    "cadres": 2091908,
+    "prof_intermediaires": 1540054,
+    "employes": 1544557,
+    "ouvriers": 810136,
+    "retraites": 1991737,
+    "autres_inactifs": 1831304,
+    "ensemble": 10154355
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 456701,
+     "ensemble": 472162
+    },
+    "18_24": {
+     "scolarises": 713621,
+     "ensemble": 1160049
+    },
+    "25_29": {
+     "scolarises": 110193,
+     "ensemble": 902135
+    },
+    "30_plus": {
+     "scolarises": 115616,
+     "ensemble": 7602856
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 4846,
+     "dont_emploi": 4674
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 321769,
+     "dont_emploi": 300337
+    },
+    "cadres": {
+     "actifs": 2041372,
+     "dont_emploi": 1951657
+    },
+    "prof_intermediaires": {
+     "actifs": 1517351,
+     "dont_emploi": 1397134
+    },
+    "employes": {
+     "actifs": 1516065,
+     "dont_emploi": 1310064
+    },
+    "ouvriers": {
+     "actifs": 793626,
+     "dont_emploi": 668786
+    }
+   },
+   "chomeurs_15_64": 704352
+  },
+  "hdf": {
+   "code_insee": "32",
+   "region_jeu": "hdf",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-32",
+   "pop15_par_groupe": {
+    "agriculteurs": 23604,
+    "artisans_commercants_chefs": 139907,
+    "cadres": 408692,
+    "prof_intermediaires": 680727,
+    "employes": 771279,
+    "ouvriers": 691696,
+    "retraites": 1312726,
+    "autres_inactifs": 874979,
+    "ensemble": 4903609
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 227667,
+     "ensemble": 240418
+    },
+    "18_24": {
+     "scolarises": 254287,
+     "ensemble": 524951
+    },
+    "25_29": {
+     "scolarises": 23501,
+     "ensemble": 336068
+    },
+    "30_plus": {
+     "scolarises": 29011,
+     "ensemble": 3796692
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 21728,
+     "dont_emploi": 21483
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 135142,
+     "dont_emploi": 126176
+    },
+    "cadres": {
+     "actifs": 401434,
+     "dont_emploi": 387198
+    },
+    "prof_intermediaires": {
+     "actifs": 675814,
+     "dont_emploi": 630639
+    },
+    "employes": {
+     "actifs": 763667,
+     "dont_emploi": 648126
+    },
+    "ouvriers": {
+     "actifs": 686422,
+     "dont_emploi": 563028
+    }
+   },
+   "chomeurs_15_64": 379180
+  },
+  "ge": {
+   "code_insee": "44",
+   "region_jeu": "ge",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-44",
+   "pop15_par_groupe": {
+    "agriculteurs": 32888,
+    "artisans_commercants_chefs": 147612,
+    "cadres": 391936,
+    "prof_intermediaires": 659263,
+    "employes": 727111,
+    "ouvriers": 647555,
+    "retraites": 1335066,
+    "autres_inactifs": 719406,
+    "ensemble": 4660837
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 193060,
+     "ensemble": 202985
+    },
+    "18_24": {
+     "scolarises": 221373,
+     "ensemble": 456079
+    },
+    "25_29": {
+     "scolarises": 23873,
+     "ensemble": 308746
+    },
+    "30_plus": {
+     "scolarises": 32917,
+     "ensemble": 3691548
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 30627,
+     "dont_emploi": 30309
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 141244,
+     "dont_emploi": 133425
+    },
+    "cadres": {
+     "actifs": 382888,
+     "dont_emploi": 369170
+    },
+    "prof_intermediaires": {
+     "actifs": 652058,
+     "dont_emploi": 614023
+    },
+    "employes": {
+     "actifs": 718047,
+     "dont_emploi": 625756
+    },
+    "ouvriers": {
+     "actifs": 640081,
+     "dont_emploi": 546698
+    }
+   },
+   "chomeurs_15_64": 293040
+  },
+  "nor": {
+   "code_insee": "28",
+   "region_jeu": "nor",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-28",
+   "pop15_par_groupe": {
+    "agriculteurs": 24898,
+    "artisans_commercants_chefs": 94313,
+    "cadres": 210075,
+    "prof_intermediaires": 380138,
+    "employes": 421326,
+    "ouvriers": 383187,
+    "retraites": 873322,
+    "autres_inactifs": 395247,
+    "ensemble": 2782506
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 121445,
+     "ensemble": 127484
+    },
+    "18_24": {
+     "scolarises": 121969,
+     "ensemble": 261562
+    },
+    "25_29": {
+     "scolarises": 12387,
+     "ensemble": 172434
+    },
+    "30_plus": {
+     "scolarises": 17524,
+     "ensemble": 2220830
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 23108,
+     "dont_emploi": 22865
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 90326,
+     "dont_emploi": 85550
+    },
+    "cadres": {
+     "actifs": 205016,
+     "dont_emploi": 197603
+    },
+    "prof_intermediaires": {
+     "actifs": 377375,
+     "dont_emploi": 354832
+    },
+    "employes": {
+     "actifs": 416231,
+     "dont_emploi": 361894
+    },
+    "ouvriers": {
+     "actifs": 379774,
+     "dont_emploi": 327421
+    }
+   },
+   "chomeurs_15_64": 167523
+  },
+  "bre": {
+   "code_insee": "53",
+   "region_jeu": "bre",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-53",
+   "pop15_par_groupe": {
+    "agriculteurs": 30038,
+    "artisans_commercants_chefs": 107222,
+    "cadres": 263034,
+    "prof_intermediaires": 406213,
+    "employes": 414032,
+    "ouvriers": 359073,
+    "retraites": 935295,
+    "autres_inactifs": 380647,
+    "ensemble": 2895555
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 126688,
+     "ensemble": 131212
+    },
+    "18_24": {
+     "scolarises": 135548,
+     "ensemble": 265368
+    },
+    "25_29": {
+     "scolarises": 13504,
+     "ensemble": 171535
+    },
+    "30_plus": {
+     "scolarises": 18881,
+     "ensemble": 2325980
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 28980,
+     "dont_emploi": 28563
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 103375,
+     "dont_emploi": 98899
+    },
+    "cadres": {
+     "actifs": 257936,
+     "dont_emploi": 247641
+    },
+    "prof_intermediaires": {
+     "actifs": 403491,
+     "dont_emploi": 378225
+    },
+    "employes": {
+     "actifs": 409574,
+     "dont_emploi": 363083
+    },
+    "ouvriers": {
+     "actifs": 355924,
+     "dont_emploi": 313455
+    }
+   },
+   "chomeurs_15_64": 146490
+  },
+  "pdl": {
+   "code_insee": "52",
+   "region_jeu": "pdl",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-52",
+   "pop15_par_groupe": {
+    "agriculteurs": 32072,
+    "artisans_commercants_chefs": 114410,
+    "cadres": 310836,
+    "prof_intermediaires": 469709,
+    "employes": 469246,
+    "ouvriers": 452228,
+    "retraites": 978751,
+    "autres_inactifs": 404646,
+    "ensemble": 3231898
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 149683,
+     "ensemble": 155430
+    },
+    "18_24": {
+     "scolarises": 151446,
+     "ensemble": 313106
+    },
+    "25_29": {
+     "scolarises": 13967,
+     "ensemble": 204231
+    },
+    "30_plus": {
+     "scolarises": 19652,
+     "ensemble": 2555972
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 31097,
+     "dont_emploi": 30672
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 111250,
+     "dont_emploi": 107034
+    },
+    "cadres": {
+     "actifs": 305989,
+     "dont_emploi": 294439
+    },
+    "prof_intermediaires": {
+     "actifs": 466533,
+     "dont_emploi": 440190
+    },
+    "employes": {
+     "actifs": 464832,
+     "dont_emploi": 414177
+    },
+    "ouvriers": {
+     "actifs": 449089,
+     "dont_emploi": 398584
+    }
+   },
+   "chomeurs_15_64": 166933
+  },
+  "cvl": {
+   "code_insee": "24",
+   "region_jeu": "cvl",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-24",
+   "pop15_par_groupe": {
+    "agriculteurs": 17656,
+    "artisans_commercants_chefs": 73763,
+    "cadres": 179857,
+    "prof_intermediaires": 300536,
+    "employes": 323595,
+    "ouvriers": 282735,
+    "retraites": 688495,
+    "autres_inactifs": 288526,
+    "ensemble": 2155164
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 93984,
+     "ensemble": 98783
+    },
+    "18_24": {
+     "scolarises": 83720,
+     "ensemble": 188396
+    },
+    "25_29": {
+     "scolarises": 8323,
+     "ensemble": 128815
+    },
+    "30_plus": {
+     "scolarises": 13506,
+     "ensemble": 1737227
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 16289,
+     "dont_emploi": 16082
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 70592,
+     "dont_emploi": 67143
+    },
+    "cadres": {
+     "actifs": 175211,
+     "dont_emploi": 168984
+    },
+    "prof_intermediaires": {
+     "actifs": 297982,
+     "dont_emploi": 279976
+    },
+    "employes": {
+     "actifs": 319723,
+     "dont_emploi": 279933
+    },
+    "ouvriers": {
+     "actifs": 279538,
+     "dont_emploi": 238155
+    }
+   },
+   "chomeurs_15_64": 126758
+  },
+  "bfc": {
+   "code_insee": "27",
+   "region_jeu": "bfc",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-27",
+   "pop15_par_groupe": {
+    "agriculteurs": 26351,
+    "artisans_commercants_chefs": 86103,
+    "cadres": 171551,
+    "prof_intermediaires": 316656,
+    "employes": 340321,
+    "ouvriers": 332389,
+    "retraites": 763899,
+    "autres_inactifs": 319046,
+    "ensemble": 2356316
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 98937,
+     "ensemble": 103545
+    },
+    "18_24": {
+     "scolarises": 93517,
+     "ensemble": 209249
+    },
+    "25_29": {
+     "scolarises": 9142,
+     "ensemble": 140161
+    },
+    "30_plus": {
+     "scolarises": 14632,
+     "ensemble": 1902942
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 25122,
+     "dont_emploi": 24933
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 82048,
+     "dont_emploi": 78190
+    },
+    "cadres": {
+     "actifs": 166879,
+     "dont_emploi": 161014
+    },
+    "prof_intermediaires": {
+     "actifs": 313353,
+     "dont_emploi": 296128
+    },
+    "employes": {
+     "actifs": 335405,
+     "dont_emploi": 294586
+    },
+    "ouvriers": {
+     "actifs": 328752,
+     "dont_emploi": 284661
+    }
+   },
+   "chomeurs_15_64": 129718
+  },
+  "na": {
+   "code_insee": "75",
+   "region_jeu": "na",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-75",
+   "pop15_par_groupe": {
+    "agriculteurs": 56149,
+    "artisans_commercants_chefs": 229304,
+    "cadres": 447408,
+    "prof_intermediaires": 707239,
+    "employes": 787623,
+    "ouvriers": 594507,
+    "retraites": 1716474,
+    "autres_inactifs": 684771,
+    "ensemble": 5223476
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 206904,
+     "ensemble": 216960
+    },
+    "18_24": {
+     "scolarises": 218334,
+     "ensemble": 453451
+    },
+    "25_29": {
+     "scolarises": 23925,
+     "ensemble": 300759
+    },
+    "30_plus": {
+     "scolarises": 34702,
+     "ensemble": 4251553
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 52189,
+     "dont_emploi": 51679
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 218869,
+     "dont_emploi": 209073
+    },
+    "cadres": {
+     "actifs": 436171,
+     "dont_emploi": 418127
+    },
+    "prof_intermediaires": {
+     "actifs": 700517,
+     "dont_emploi": 654611
+    },
+    "employes": {
+     "actifs": 775979,
+     "dont_emploi": 678314
+    },
+    "ouvriers": {
+     "actifs": 587116,
+     "dont_emploi": 504985
+    }
+   },
+   "chomeurs_15_64": 291630
+  },
+  "ara": {
+   "code_insee": "84",
+   "region_jeu": "ara",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-84",
+   "pop15_par_groupe": {
+    "agriculteurs": 50269,
+    "artisans_commercants_chefs": 280914,
+    "cadres": 762921,
+    "prof_intermediaires": 1039975,
+    "employes": 998251,
+    "ouvriers": 792397,
+    "retraites": 1879601,
+    "autres_inactifs": 986105,
+    "ensemble": 6790433
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 297321,
+     "ensemble": 309384
+    },
+    "18_24": {
+     "scolarises": 344150,
+     "ensemble": 667542
+    },
+    "25_29": {
+     "scolarises": 37890,
+     "ensemble": 461902
+    },
+    "30_plus": {
+     "scolarises": 50055,
+     "ensemble": 5345439
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 47441,
+     "dont_emploi": 47054
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 270024,
+     "dont_emploi": 258366
+    },
+    "cadres": {
+     "actifs": 749077,
+     "dont_emploi": 721496
+    },
+    "prof_intermediaires": {
+     "actifs": 1030753,
+     "dont_emploi": 968057
+    },
+    "employes": {
+     "actifs": 984126,
+     "dont_emploi": 865120
+    },
+    "ouvriers": {
+     "actifs": 783271,
+     "dont_emploi": 679473
+    }
+   },
+   "chomeurs_15_64": 381188
+  },
+  "occ": {
+   "code_insee": "76",
+   "region_jeu": "occ",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-76",
+   "pop15_par_groupe": {
+    "agriculteurs": 54282,
+    "artisans_commercants_chefs": 231752,
+    "cadres": 507817,
+    "prof_intermediaires": 715657,
+    "employes": 768268,
+    "ouvriers": 499160,
+    "retraites": 1575202,
+    "autres_inactifs": 810991,
+    "ensemble": 5163128
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 207554,
+     "ensemble": 218391
+    },
+    "18_24": {
+     "scolarises": 260971,
+     "ensemble": 492027
+    },
+    "25_29": {
+     "scolarises": 30903,
+     "ensemble": 321664
+    },
+    "30_plus": {
+     "scolarises": 38933,
+     "ensemble": 4128646
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 50060,
+     "dont_emploi": 49326
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 221935,
+     "dont_emploi": 209793
+    },
+    "cadres": {
+     "actifs": 494511,
+     "dont_emploi": 471517
+    },
+    "prof_intermediaires": {
+     "actifs": 706895,
+     "dont_emploi": 652235
+    },
+    "employes": {
+     "actifs": 757124,
+     "dont_emploi": 640223
+    },
+    "ouvriers": {
+     "actifs": 492059,
+     "dont_emploi": 403153
+    }
+   },
+   "chomeurs_15_64": 346218
+  },
+  "paca": {
+   "code_insee": "93",
+   "region_jeu": "paca",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-93",
+   "pop15_par_groupe": {
+    "agriculteurs": 16564,
+    "artisans_commercants_chefs": 213105,
+    "cadres": 437157,
+    "prof_intermediaires": 603646,
+    "employes": 681273,
+    "ouvriers": 396479,
+    "retraites": 1310269,
+    "autres_inactifs": 722345,
+    "ensemble": 4380838
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 171674,
+     "ensemble": 180055
+    },
+    "18_24": {
+     "scolarises": 193639,
+     "ensemble": 380973
+    },
+    "25_29": {
+     "scolarises": 23680,
+     "ensemble": 269102
+    },
+    "30_plus": {
+     "scolarises": 33551,
+     "ensemble": 3551264
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 14917,
+     "dont_emploi": 14607
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 202126,
+     "dont_emploi": 192391
+    },
+    "cadres": {
+     "actifs": 422381,
+     "dont_emploi": 403582
+    },
+    "prof_intermediaires": {
+     "actifs": 593641,
+     "dont_emploi": 552086
+    },
+    "employes": {
+     "actifs": 667675,
+     "dont_emploi": 575919
+    },
+    "ouvriers": {
+     "actifs": 388940,
+     "dont_emploi": 328503
+    }
+   },
+   "chomeurs_15_64": 267657
+  },
+  "cor": {
+   "code_insee": "94",
+   "region_jeu": "cor",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-94",
+   "pop15_par_groupe": {
+    "agriculteurs": 2644,
+    "artisans_commercants_chefs": 18445,
+    "cadres": 18681,
+    "prof_intermediaires": 37423,
+    "employes": 52630,
+    "ouvriers": 29479,
+    "retraites": 90511,
+    "autres_inactifs": 52073,
+    "ensemble": 301885
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 10040,
+     "ensemble": 10582
+    },
+    "18_24": {
+     "scolarises": 9450,
+     "ensemble": 22323
+    },
+    "25_29": {
+     "scolarises": 776,
+     "ensemble": 17764
+    },
+    "30_plus": {
+     "scolarises": 1367,
+     "ensemble": 251377
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 2364,
+     "dont_emploi": 2342
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 17372,
+     "dont_emploi": 16841
+    },
+    "cadres": {
+     "actifs": 17722,
+     "dont_emploi": 17086
+    },
+    "prof_intermediaires": {
+     "actifs": 36683,
+     "dont_emploi": 34811
+    },
+    "employes": {
+     "actifs": 51621,
+     "dont_emploi": 45323
+    },
+    "ouvriers": {
+     "actifs": 28843,
+     "dont_emploi": 25894
+    }
+   },
+   "chomeurs_15_64": 14290
+  },
+  "gp": {
+   "code_insee": "01",
+   "region_jeu": "om",
+   "nom": "Guadeloupe",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-01",
+   "pop15_par_groupe": {
+    "agriculteurs": 2328,
+    "artisans_commercants_chefs": 17222,
+    "cadres": 17951,
+    "prof_intermediaires": 39870,
+    "employes": 55873,
+    "ouvriers": 30311,
+    "retraites": 83867,
+    "autres_inactifs": 74843,
+    "ensemble": 322264
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 15265,
+     "ensemble": 15985
+    },
+    "18_24": {
+     "scolarises": 13018,
+     "ensemble": 28305
+    },
+    "25_29": {
+     "scolarises": 1079,
+     "ensemble": 16914
+    },
+    "30_plus": {
+     "scolarises": 1841,
+     "ensemble": 259976
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 2076,
+     "dont_emploi": 1920
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 15778,
+     "dont_emploi": 14160
+    },
+    "cadres": {
+     "actifs": 17281,
+     "dont_emploi": 16426
+    },
+    "prof_intermediaires": {
+     "actifs": 38851,
+     "dont_emploi": 33980
+    },
+    "employes": {
+     "actifs": 54114,
+     "dont_emploi": 41793
+    },
+    "ouvriers": {
+     "actifs": 29269,
+     "dont_emploi": 20828
+    }
+   },
+   "chomeurs_15_64": 40192
+  },
+  "mq": {
+   "code_insee": "02",
+   "region_jeu": "om",
+   "nom": "Martinique",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-02",
+   "pop15_par_groupe": {
+    "agriculteurs": 1718,
+    "artisans_commercants_chefs": 12564,
+    "cadres": 17982,
+    "prof_intermediaires": 40431,
+    "employes": 54591,
+    "ouvriers": 30849,
+    "retraites": 84939,
+    "autres_inactifs": 63708,
+    "ensemble": 306781
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 12688,
+     "ensemble": 13291
+    },
+    "18_24": {
+     "scolarises": 10901,
+     "ensemble": 24903
+    },
+    "25_29": {
+     "scolarises": 981,
+     "ensemble": 15734
+    },
+    "30_plus": {
+     "scolarises": 1666,
+     "ensemble": 252315
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 1523,
+     "dont_emploi": 1471
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 11459,
+     "dont_emploi": 10517
+    },
+    "cadres": {
+     "actifs": 17213,
+     "dont_emploi": 16503
+    },
+    "prof_intermediaires": {
+     "actifs": 39528,
+     "dont_emploi": 35575
+    },
+    "employes": {
+     "actifs": 53039,
+     "dont_emploi": 43351
+    },
+    "ouvriers": {
+     "actifs": 29900,
+     "dont_emploi": 23330
+    }
+   },
+   "chomeurs_15_64": 30145
+  },
+  "gf": {
+   "code_insee": "03",
+   "region_jeu": "om",
+   "nom": "Guyane",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-03",
+   "pop15_par_groupe": {
+    "agriculteurs": 1435,
+    "artisans_commercants_chefs": 6071,
+    "cadres": 10971,
+    "prof_intermediaires": 22436,
+    "employes": 29359,
+    "ouvriers": 23960,
+    "retraites": 16805,
+    "autres_inactifs": 89402,
+    "ensemble": 200438
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 15840,
+     "ensemble": 18080
+    },
+    "18_24": {
+     "scolarises": 10080,
+     "ensemble": 30959
+    },
+    "25_29": {
+     "scolarises": 1105,
+     "ensemble": 18802
+    },
+    "30_plus": {
+     "scolarises": 1829,
+     "ensemble": 132075
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 1286,
+     "dont_emploi": 1196
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 5727,
+     "dont_emploi": 4950
+    },
+    "cadres": {
+     "actifs": 10594,
+     "dont_emploi": 10286
+    },
+    "prof_intermediaires": {
+     "actifs": 22133,
+     "dont_emploi": 20550
+    },
+    "employes": {
+     "actifs": 28904,
+     "dont_emploi": 23390
+    },
+    "ouvriers": {
+     "actifs": 23427,
+     "dont_emploi": 18885
+    }
+   },
+   "chomeurs_15_64": 34248
+  },
+  "re": {
+   "code_insee": "04",
+   "region_jeu": "om",
+   "nom": "La Réunion",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-04",
+   "pop15_par_groupe": {
+    "agriculteurs": 5680,
+    "artisans_commercants_chefs": 26664,
+    "cadres": 41740,
+    "prof_intermediaires": 92013,
+    "employes": 136068,
+    "ouvriers": 81226,
+    "retraites": 125233,
+    "autres_inactifs": 191049,
+    "ensemble": 699674
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 39403,
+     "ensemble": 42287
+    },
+    "18_24": {
+     "scolarises": 31677,
+     "ensemble": 78035
+    },
+    "25_29": {
+     "scolarises": 2777,
+     "ensemble": 48469
+    },
+    "30_plus": {
+     "scolarises": 4718,
+     "ensemble": 529176
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 5385,
+     "dont_emploi": 5139
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 25049,
+     "dont_emploi": 22252
+    },
+    "cadres": {
+     "actifs": 40615,
+     "dont_emploi": 38402
+    },
+    "prof_intermediaires": {
+     "actifs": 91034,
+     "dont_emploi": 80345
+    },
+    "employes": {
+     "actifs": 133751,
+     "dont_emploi": 98144
+    },
+    "ouvriers": {
+     "actifs": 80201,
+     "dont_emploi": 51759
+    }
+   },
+   "chomeurs_15_64": 111213
+  }
+ }
+};
+const FINANCEMENT = {
+ "meta": {
+  "titre": "Financement des partis et des campagnes",
+  "date": "2026-12-06",
+  "note": "Règles et montants réels. Les voix, les parlementaires et les écarts de parité des partis fictifs sont des réglages de jeu (data.js)."
+ },
+ "sources": {
+  "decret_aide_2026": {
+   "organisme": "Légifrance",
+   "titre": "Décret n° 2026-149 du 3 mars 2026 pris pour l’application des articles 8, 9 et 9-1 de la loi n° 88-227 du 11 mars 1988 (aide publique 2026, annexes I et II)",
+   "url": "https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000053613045",
+   "date": "2026-03-04"
+  },
+  "loi_1988": {
+   "organisme": "Légifrance",
+   "titre": "Loi n° 88-227 du 11 mars 1988 relative à la transparence financière de la vie politique (articles 8, 9, 9-1 et 11-4)",
+   "url": "https://www.legifrance.gouv.fr/loda/id/JORFTEXT000000321646"
+  },
+  "bofip_dons": {
+   "organisme": "BOFiP-Impôts",
+   "titre": "IR — Réduction d’impôt au titre des dons et cotisations versés aux partis et aux candidats (BOI-IR-RICI-250)",
+   "url": "https://bofip.impots.gouv.fr/bofip/5869-PGP"
+  },
+  "senat_financement": {
+   "organisme": "Sénat",
+   "titre": "Financement et plafonnement des dépenses électorales",
+   "url": "https://www.senat.fr/reglement/pouvoirs_publics34.html"
+  }
+ },
+ "aide_publique": {
+  "annee": 2026,
+  "total": {
+   "valeur": 64262871.05,
+   "unite": "€",
+   "statut": "constate",
+   "source": "decret_aide_2026"
+  },
+  "fraction1": {
+   "valeur": 30077144.37,
+   "unite": "€",
+   "statut": "constate",
+   "source": "decret_aide_2026"
+  },
+  "fraction2": {
+   "valeur": 34185726.68,
+   "unite": "€",
+   "statut": "constate",
+   "source": "decret_aide_2026"
+  },
+  "parlementaires_rattaches": {
+   "valeur": 914,
+   "unite": "parlementaires",
+   "statut": "constate",
+   "note": "568 députés et 346 sénateurs rattachés (annexe II)",
+   "source": "decret_aide_2026"
+  },
+  "par_voix": {
+   "valeur": 1.1554,
+   "unite": "€ par voix",
+   "statut": "calcul",
+   "methode": "Montant de la première fraction avant modulation (montant versé + modulation parité) divisé par les voix prises en compte : 10 828 928,77 € pour 9 372 399 voix (annexe I, premier parti) ; même taux pour les autres lignes.",
+   "source": "decret_aide_2026"
+  },
+  "par_parlementaire": {
+   "valeur": 37402.33,
+   "unite": "€ par parlementaire",
+   "statut": "calcul",
+   "methode": "Seconde fraction (34 185 726,68 €) divisée par les 914 parlementaires rattachés.",
+   "source": "decret_aide_2026"
+  },
+  "seuil_fraction1": {
+   "texte": "Avoir présenté des candidats ayant obtenu au moins 1 % des suffrages exprimés dans au moins 50 circonscriptions aux dernières législatives (règles particulières outre-mer).",
+   "statut": "constate",
+   "source": "loi_1988"
+  },
+  "modulation_parite": {
+   "valeur": 150,
+   "unite": "% de l’écart",
+   "statut": "calcul",
+   "methode": "La première fraction est diminuée d’un pourcentage égal à 150 % de l’écart entre candidats hommes et femmes rapporté au nombre total de candidats (article 9-1) ; vérifié sur l’annexe I : 7,46 % de minoration pour 4,97 % d’écart.",
+   "source": "loi_1988"
+  }
+ },
+ "dons": {
+  "parti_par_an": {
+   "valeur": 7500,
+   "unite": "€ par personne et par an",
+   "statut": "constate",
+   "texte": "Dons d’une personne physique à un même parti (article 11-4 de la loi de 1988).",
+   "source": "bofip_dons"
+  },
+  "campagne_par_election": {
+   "valeur": 4600,
+   "unite": "€ par personne et par élection",
+   "statut": "constate",
+   "texte": "Dons d’une personne physique à un ou plusieurs candidats lors des mêmes élections (article L52-8 du code électoral).",
+   "source": "senat_financement"
+  },
+  "personnes_morales": {
+   "texte": "Les personnes morales, sauf les partis, ne peuvent pas financer une campagne ni un parti.",
+   "statut": "constate",
+   "source": "senat_financement"
+  },
+  "reduction_impot": {
+   "valeur": 66,
+   "unite": "% du don",
+   "statut": "constate",
+   "texte": "Réduction d’impôt sur le revenu de 66 % ; dons et cotisations aux partis retenus dans la limite de 15 000 € par foyer fiscal.",
+   "source": "bofip_dons"
+  }
+ }
+};
+const PROGRAMME = {
+ "meta": {
+  "version": 1,
+  "date": "2026-12-07",
+  "note": "Grands dossiers du programme et projets de loi. Chaque mesure est une échelle de crans. « actuel » = cran en vigueur (null si la mesure n’existe pas) ; « z » = cran de référence (soldes et effets comptés à partir de lui). sol = effet sur le solde public en Md€ par an (+ = recette ou économie). est = croissance (point de PIB), chômage (point), prix (point d’inflation), climat (Mt CO2e par an) : estimations du jeu. Statut « calcul » : dérivé de chiffrages sourcés (méthode écrite) ; statut « jeu » : estimation du jeu. pref (cran préféré par famille ou catégorie d’électeurs), w (importance) et ideal (cran préféré par parti fictif) : réglages du jeu."
+ },
+ "dossiers": [
+  {
+   "id": "retraites",
+   "titre": "Retraites",
+   "ic": "🧓",
+   "theme": "retraites",
+   "lois": [
+    "ret_age",
+    "ret_pens",
+    "ret_fin"
+   ]
+  },
+  {
+   "id": "fiscalite",
+   "titre": "Impôts et patrimoine",
+   "ic": "💎",
+   "theme": "fiscalite",
+   "lois": [
+    "fis_pat",
+    "fis_rev",
+    "fis_cons"
+   ]
+  },
+  {
+   "id": "travail",
+   "titre": "Travail et salaires",
+   "ic": "⏱️",
+   "theme": "travail_social",
+   "lois": [
+    "trv_temps",
+    "trv_sal",
+    "trv_chom"
+   ]
+  },
+  {
+   "id": "energie",
+   "titre": "Énergie et climat",
+   "ic": "⚡",
+   "theme": "ecologie_energie",
+   "lois": [
+    "ene_prod",
+    "ene_fact",
+    "ene_clim"
+   ]
+  },
+  {
+   "id": "defense",
+   "titre": "Défense",
+   "ic": "🛡️",
+   "theme": "defense",
+   "lois": [
+    "def_budget",
+    "def_serv",
+    "def_alli"
+   ]
+  }
+ ],
+ "lois": [
+  {
+   "id": "ret_age",
+   "dos": "retraites",
+   "titre": "Âge et durée de travail",
+   "mes": [
+    "ret_age_legal",
+    "ret_duree",
+    "ret_penib"
+   ]
+  },
+  {
+   "id": "ret_pens",
+   "dos": "retraites",
+   "titre": "Montant des pensions",
+   "mes": [
+    "ret_reval",
+    "ret_aspa",
+    "ret_abatt"
+   ]
+  },
+  {
+   "id": "ret_fin",
+   "dos": "retraites",
+   "titre": "Financement et régime",
+   "mes": [
+    "ret_capi",
+    "ret_cotis",
+    "ret_regsp"
+   ]
+  },
+  {
+   "id": "fis_pat",
+   "dos": "fiscalite",
+   "titre": "Patrimoine",
+   "mes": [
+    "fis_fortune",
+    "fis_plancher",
+    "fis_succ"
+   ]
+  },
+  {
+   "id": "fis_rev",
+   "dos": "fiscalite",
+   "titre": "Revenus et capital",
+   "mes": [
+    "fis_tmi",
+    "fis_pfu",
+    "fis_niches"
+   ]
+  },
+  {
+   "id": "fis_cons",
+   "dos": "fiscalite",
+   "titre": "Consommation et entreprises",
+   "mes": [
+    "fis_tva",
+    "fis_is",
+    "fis_cir"
+   ]
+  },
+  {
+   "id": "trv_temps",
+   "dos": "travail",
+   "titre": "Temps de travail",
+   "mes": [
+    "trv_duree",
+    "trv_feries",
+    "trv_hsup"
+   ]
+  },
+  {
+   "id": "trv_sal",
+   "dos": "travail",
+   "titre": "Salaires",
+   "mes": [
+    "trv_smic",
+    "trv_allege",
+    "trv_hausse"
+   ]
+  },
+  {
+   "id": "trv_chom",
+   "dos": "travail",
+   "titre": "Chômage et solidarité",
+   "mes": [
+    "trv_chomage",
+    "trv_rsa_age",
+    "trv_rsa_act"
+   ]
+  },
+  {
+   "id": "ene_prod",
+   "dos": "energie",
+   "titre": "Production d’électricité",
+   "mes": [
+    "ene_nucleaire",
+    "ene_eolien",
+    "ene_solaire"
+   ]
+  },
+  {
+   "id": "ene_fact",
+   "dos": "energie",
+   "titre": "Factures d’énergie",
+   "mes": [
+    "ene_tva",
+    "ene_cheque",
+    "ene_tarif"
+   ]
+  },
+  {
+   "id": "ene_clim",
+   "dos": "energie",
+   "titre": "Climat et rénovation",
+   "mes": [
+    "ene_renov",
+    "ene_carbone",
+    "ene_thermique"
+   ]
+  },
+  {
+   "id": "def_budget",
+   "dos": "defense",
+   "titre": "Budget des armées",
+   "mes": [
+    "def_effort",
+    "def_effectifs",
+    "def_ukraine"
+   ]
+  },
+  {
+   "id": "def_serv",
+   "dos": "defense",
+   "titre": "Service national et résilience",
+   "mes": [
+    "def_service",
+    "def_reserve",
+    "def_civile"
+   ]
+  },
+  {
+   "id": "def_alli",
+   "dos": "defense",
+   "titre": "Alliances et industrie",
+   "mes": [
+    "def_otan",
+    "def_europe",
+    "def_export"
+   ]
+  }
+ ],
+ "mesures": [
+  {
+   "id": "ret_age_legal",
+   "l": "Âge légal de départ à la retraite",
+   "loi": "ret_age",
+   "dos": "retraites",
+   "theme": "retraites",
+   "crans": [
+    "58 ans",
+    "59 ans",
+    "60 ans",
+    "61 ans",
+    "62 ans",
+    "62 ans et 9 mois",
+    "63 ans",
+    "64 ans",
+    "65 ans",
+    "66 ans",
+    "67 ans",
+    "68 ans",
+    "69 ans",
+    "70 ans"
+   ],
+   "actuel": 5,
+   "z": 5,
+   "sol": [
+    -46.4,
+    -37.4,
+    -28.4,
+    -19.4,
+    -10.4,
+    0,
+    0.93,
+    4.66,
+    8.4,
+    12.1,
+    15.8,
+    19.5,
+    23.2,
+    26.9
+   ],
+   "statut": "calcul",
+   "methode": "62 ans et 65 ans : chiffrages sourcés des mesures « abroger la réforme de 2023 » et « reporter l’âge à 65 ans », à partir de l’âge gelé à 62 ans et 9 mois. Entre les deux : interpolation linéaire. De 65 à 70 ans : prolongement linéaire. Sous 62 ans : estimation du jeu de 9 Md€ par année.",
+   "sources": [
+    {
+     "mes": "abroger_retraites_2023"
+    },
+    {
+     "mes": "retraite_65_ans"
+    },
+    {
+     "ind": "retraites_suspension_age"
+    }
+   ],
+   "est": {
+    "croissance": [
+     -0.2,
+     -0.16,
+     -0.12,
+     -0.08,
+     -0.04,
+     0,
+     0.04,
+     0.08,
+     0.12,
+     0.16,
+     0.2,
+     0.24,
+     0.28,
+     0.32
+    ],
+    "chomage": [
+     -0.2,
+     -0.16,
+     -0.12,
+     -0.08,
+     -0.04,
+     0,
+     0.04,
+     0.08,
+     0.12,
+     0.16,
+     0.2,
+     0.24,
+     0.28,
+     0.32
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 2,
+    "ouv": 2,
+    "emp": 2.5,
+    "int": 4,
+    "cad": 7,
+    "ce": 8,
+    "ind": 6,
+    "jeu": 4.5,
+    "ret": 5,
+    "ch": 3
+   },
+   "w": {
+    "pop": 1.5,
+    "int": 1,
+    "cad": 0.9,
+    "ind": 0.9,
+    "jeu": 0.7,
+    "ret": 0.5
+   },
+   "ideal": {
+    "rip": 2,
+    "pps": 4,
+    "tc": 4,
+    "cap": 7,
+    "soc": 8,
+    "fs": 4
+   }
+  },
+  {
+   "id": "ret_duree",
+   "l": "Durée de cotisation pour une retraite à taux plein",
+   "loi": "ret_age",
+   "dos": "retraites",
+   "theme": "retraites",
+   "crans": [
+    "40 ans",
+    "41 ans",
+    "42 ans",
+    "42 ans et demi",
+    "43 ans",
+    "44 ans",
+    "45 ans"
+   ],
+   "actuel": 3,
+   "z": 3,
+   "sol": [
+    -7.5,
+    -4.5,
+    -1.5,
+    0,
+    1.5,
+    4.5,
+    7.5
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu : environ 3 Md€ par an et par année de cotisation, à partir de la durée gelée à 170 trimestres par la suspension.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     -0.06,
+     -0.04,
+     -0.02,
+     0,
+     0.02,
+     0.04,
+     0.06
+    ],
+    "chomage": [
+     -0.06,
+     -0.04,
+     -0.02,
+     0,
+     0.02,
+     0.04,
+     0.06
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 1,
+    "int": 2,
+    "cad": 4,
+    "ind": 3,
+    "jeu": 3,
+    "ret": 3
+   },
+   "w": {
+    "pop": 1.1,
+    "int": 0.8,
+    "cad": 0.7,
+    "ind": 0.7,
+    "jeu": 0.7,
+    "ret": 0.3
+   },
+   "ideal": {
+    "rip": 0,
+    "pps": 2,
+    "tc": 2,
+    "cap": 4,
+    "soc": 5,
+    "fs": 2
+   }
+  },
+  {
+   "id": "ret_penib",
+   "l": "Départ anticipé des métiers pénibles",
+   "loi": "ret_age",
+   "dos": "retraites",
+   "theme": "retraites",
+   "crans": [
+    "Aucun",
+    "1 an avant l’âge légal",
+    "2 ans avant",
+    "3 ans avant",
+    "4 ans avant",
+    "5 ans avant"
+   ],
+   "actuel": 2,
+   "z": 2,
+   "sol": [
+    1.2,
+    0.6,
+    0,
+    -0.8,
+    -1.6,
+    -2.4
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu : environ 0,8 Md€ par an pour chaque année de départ anticipé au-delà des deux ans permis par le compte pénibilité.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 4,
+    "ouv": 4.5,
+    "ag": 4,
+    "int": 3,
+    "cad": 1,
+    "ce": 1,
+    "ind": 2,
+    "jeu": 3,
+    "ret": 2.5
+   },
+   "w": {
+    "pop": 1.3,
+    "int": 0.7,
+    "cad": 0.6,
+    "ind": 0.7,
+    "jeu": 0.6,
+    "ret": 0.4
+   },
+   "ideal": {
+    "rip": 5,
+    "pps": 4,
+    "tc": 3.5,
+    "cap": 2,
+    "soc": 1,
+    "fs": 3
+   }
+  },
+  {
+   "id": "ret_reval",
+   "l": "Revalorisation annuelle des pensions",
+   "loi": "ret_pens",
+   "dos": "retraites",
+   "theme": "retraites",
+   "crans": [
+    "Inflation − 2 points",
+    "Inflation − 1,5 point",
+    "Inflation − 1 point",
+    "Inflation − 0,5 point",
+    "Sur l’inflation",
+    "Inflation + 0,5 point",
+    "Inflation + 1 point",
+    "Inflation + 1,5 point",
+    "Inflation + 2 points"
+   ],
+   "actuel": 4,
+   "z": 4,
+   "sol": [
+    5.6,
+    4.2,
+    2.8,
+    1.4,
+    0,
+    -1.4,
+    -2.8,
+    -4.2,
+    -5.6
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu à partir du gel des pensions pendant un an (3 Md€, mesure sourcée) : environ 1,4 Md€ par demi-point de revalorisation.",
+   "sources": [
+    {
+     "mes": "gel_pensions_un_an"
+    }
+   ],
+   "est": {
+    "croissance": [
+     -0.04,
+     -0.03,
+     -0.02,
+     -0.01,
+     0,
+     0.01,
+     0.02,
+     0.03,
+     0.04
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "ret": 8,
+    "pop": 5,
+    "int": 4,
+    "cad": 3,
+    "ind": 3,
+    "jeu": 3
+   },
+   "w": {
+    "ret": 1.6,
+    "pop": 0.6,
+    "int": 0.4,
+    "cad": 0.4,
+    "ind": 0.4,
+    "jeu": 0.3
+   },
+   "ideal": {
+    "rip": 7,
+    "pps": 6,
+    "tc": 5,
+    "cap": 3,
+    "soc": 3,
+    "fs": 6
+   }
+  },
+  {
+   "id": "ret_aspa",
+   "l": "Minimum vieillesse (personne seule, par mois)",
+   "loi": "ret_pens",
+   "dos": "retraites",
+   "theme": "retraites",
+   "crans": [
+    "950 €",
+    "1 034 €",
+    "1 100 €",
+    "1 150 €",
+    "1 200 €",
+    "1 288 € (seuil de pauvreté)"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    0.56,
+    0,
+    -0.44,
+    -0.78,
+    -1.11,
+    -1.7
+   ],
+   "statut": "calcul",
+   "methode": "1 288 € : chiffrage sourcé de la mesure « minimum vieillesse au seuil de pauvreté » (1,7 Md€). Autres crans : proportionnels à l’écart avec 1 034,28 €.",
+   "sources": [
+    {
+     "mes": "aspa_seuil_pauvrete"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "ret": 5,
+    "pop": 4,
+    "ch": 4,
+    "int": 2,
+    "cad": 1,
+    "ind": 2,
+    "jeu": 2
+   },
+   "w": {
+    "ret": 1,
+    "pop": 0.7,
+    "int": 0.3,
+    "cad": 0.3,
+    "ind": 0.3,
+    "jeu": 0.3
+   },
+   "ideal": {
+    "rip": 5,
+    "pps": 5,
+    "tc": 4,
+    "cap": 1,
+    "soc": 1,
+    "fs": 3
+   }
+  },
+  {
+   "id": "ret_abatt",
+   "l": "Abattement fiscal de 10 % sur les pensions",
+   "loi": "ret_pens",
+   "dos": "retraites",
+   "theme": "retraites",
+   "crans": [
+    "Supprimé",
+    "Divisé par deux",
+    "Maintenu",
+    "Porté à 15 %"
+   ],
+   "actuel": 2,
+   "z": 2,
+   "sol": [
+    4.5,
+    2.25,
+    0,
+    -2.5
+   ],
+   "statut": "calcul",
+   "methode": "Suppression : chiffrage sourcé (4,5 Md€). Moitié : la moitié. Abattement porté à 15 % : estimation du jeu (la moitié du coût actuel de 4,96 Md€).",
+   "sources": [
+    {
+     "mes": "fin_abattement_retraites"
+    },
+    {
+     "ind": "abattement_retraites_2025"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "ret": 3,
+    "pop": 1.5,
+    "int": 1.5,
+    "cad": 1.5,
+    "ind": 1.5,
+    "jeu": 0.8
+   },
+   "w": {
+    "ret": 1.2,
+    "pop": 0.4,
+    "int": 0.4,
+    "cad": 0.4,
+    "ind": 0.4,
+    "jeu": 0.4
+   },
+   "ideal": {
+    "rip": 1,
+    "pps": 1,
+    "tc": 1,
+    "cap": 1,
+    "soc": 2,
+    "fs": 3
+   }
+  },
+  {
+   "id": "ret_capi",
+   "l": "Part de capitalisation dans les retraites",
+   "loi": "ret_fin",
+   "dos": "retraites",
+   "theme": "retraites",
+   "crans": [
+    "Répartition seule",
+    "Répartition et épargne retraite facultative",
+    "Pilier de capitalisation de 2 % du salaire",
+    "Pilier de capitalisation de 5 %",
+    "Pilier de capitalisation de 10 %"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    1,
+    0,
+    -4,
+    -10,
+    -20
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu : supprimer les avantages de l’épargne retraite rapporte environ 1 Md€ ; un pilier obligatoire détourne une partie des cotisations du régime par répartition pendant la transition.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     -0.02,
+     0,
+     0.02,
+     0.04,
+     0.06
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "cad": 3,
+    "ce": 3.5,
+    "ind": 3,
+    "jeu": 2.5,
+    "pop": 1,
+    "int": 1.2,
+    "ret": 1,
+    "fp": 0.5
+   },
+   "w": {
+    "cad": 0.9,
+    "ind": 0.9,
+    "jeu": 0.8,
+    "pop": 0.8,
+    "int": 0.6,
+    "ret": 0.8
+   },
+   "ideal": {
+    "rip": 0,
+    "pps": 0,
+    "tc": 1,
+    "cap": 2,
+    "soc": 3,
+    "fs": 1
+   }
+  },
+  {
+   "id": "ret_cotis",
+   "l": "Cotisations retraite des employeurs",
+   "loi": "ret_fin",
+   "dos": "retraites",
+   "theme": "retraites",
+   "crans": [
+    "− 2 points",
+    "− 1 point",
+    "Inchangées",
+    "+ 1 point",
+    "+ 2 points"
+   ],
+   "actuel": 2,
+   "z": 2,
+   "sol": [
+    -13,
+    -6.5,
+    0,
+    6.5,
+    13
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu : environ 6,5 Md€ par point de cotisation patronale.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0.06,
+     0.03,
+     0,
+     -0.03,
+     -0.06
+    ],
+    "chomage": [
+     -0.1,
+     -0.05,
+     0,
+     0.05,
+     0.1
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 3,
+    "int": 3,
+    "cad": 2,
+    "ind": 0,
+    "ce": 0,
+    "jeu": 2,
+    "ret": 3
+   },
+   "w": {
+    "pop": 0.7,
+    "int": 0.6,
+    "cad": 0.6,
+    "ind": 1.2,
+    "jeu": 0.5,
+    "ret": 0.5
+   },
+   "ideal": {
+    "rip": 4,
+    "pps": 3,
+    "tc": 3,
+    "cap": 2,
+    "soc": 1,
+    "fs": 2
+   }
+  },
+  {
+   "id": "ret_regsp",
+   "l": "Régimes spéciaux de retraite",
+   "loi": "ret_fin",
+   "dos": "retraites",
+   "theme": "retraites",
+   "crans": [
+    "Rétablis pour les nouveaux entrants",
+    "Fermés aux nouveaux entrants",
+    "Alignés sur le régime général pour tous"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    -0.5,
+    0,
+    1
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 1,
+    "int": 1,
+    "fp": 0.5,
+    "cad": 1.8,
+    "ind": 2,
+    "jeu": 1,
+    "ret": 1
+   },
+   "w": {
+    "pop": 0.5,
+    "int": 0.5,
+    "cad": 0.5,
+    "ind": 0.6,
+    "jeu": 0.4,
+    "ret": 0.4
+   },
+   "ideal": {
+    "rip": 0,
+    "pps": 1,
+    "tc": 1,
+    "cap": 2,
+    "soc": 2,
+    "fs": 1
+   }
+  },
+  {
+   "id": "fis_fortune",
+   "l": "Impôt sur la fortune",
+   "loi": "fis_pat",
+   "dos": "fiscalite",
+   "theme": "fiscalite",
+   "crans": [
+    "Aucun",
+    "Sur l’immobilier (IFI)",
+    "ISF rétabli",
+    "ISF renforcé"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    -2.3,
+    0,
+    3.5,
+    5.5
+   ],
+   "statut": "calcul",
+   "methode": "Suppression de l’IFI et rétablissement de l’ISF : chiffrages sourcés. ISF renforcé : estimation du jeu.",
+   "sources": [
+    {
+     "mes": "supprimer_ifi"
+    },
+    {
+     "mes": "retablir_isf"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0.01,
+     0,
+     -0.01,
+     -0.02
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "cad": 1,
+    "ce": 0.5,
+    "ind": 1,
+    "pop": 3,
+    "int": 2,
+    "jeu": 2,
+    "ret": 1.5
+   },
+   "w": {
+    "cad": 1.1,
+    "ind": 0.9,
+    "pop": 0.6,
+    "int": 0.5,
+    "jeu": 0.5,
+    "ret": 0.5
+   },
+   "ideal": {
+    "rip": 3,
+    "pps": 2,
+    "tc": 2,
+    "cap": 1,
+    "soc": 0,
+    "fs": 1.5
+   }
+  },
+  {
+   "id": "fis_plancher",
+   "l": "Impôt plancher sur les patrimoines de plus de 100 M€",
+   "loi": "fis_pat",
+   "dos": "fiscalite",
+   "theme": "fiscalite",
+   "crans": [
+    "Aucun",
+    "1 %",
+    "2 %",
+    "3 %"
+   ],
+   "actuel": null,
+   "z": 0,
+   "sol": [
+    0,
+    5,
+    10,
+    13
+   ],
+   "statut": "calcul",
+   "methode": "2 % : chiffrage sourcé (10 Md€, fourchette de 5 à 20). 1 % : la moitié. 3 % : estimation du jeu, l’exil fiscal réduisant le rendement.",
+   "sources": [
+    {
+     "mes": "taxe_zucman"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0,
+     -0.02,
+     -0.04,
+     -0.06
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 3,
+    "int": 2,
+    "jeu": 2,
+    "cad": 1,
+    "ce": 0,
+    "ind": 0.5,
+    "ret": 1.5
+   },
+   "w": {
+    "pop": 0.7,
+    "int": 0.5,
+    "jeu": 0.5,
+    "cad": 0.6,
+    "ind": 0.6,
+    "ret": 0.4
+   },
+   "ideal": {
+    "rip": 3,
+    "pps": 2,
+    "tc": 2,
+    "cap": 0,
+    "soc": 0,
+    "fs": 0.5
+   }
+  },
+  {
+   "id": "fis_succ",
+   "l": "Abattement sur les successions en ligne directe",
+   "loi": "fis_pat",
+   "dos": "fiscalite",
+   "theme": "fiscalite",
+   "crans": [
+    "50 000 €",
+    "100 000 €",
+    "150 000 €",
+    "200 000 €",
+    "300 000 €"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    1.5,
+    0,
+    -1.2,
+    -2.2,
+    -3.8
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu à partir du barème en vigueur (100 000 € par enfant).",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "ret": 3,
+    "ind": 3,
+    "cad": 3,
+    "pop": 2.5,
+    "int": 2.5,
+    "jeu": 1
+   },
+   "w": {
+    "ret": 1,
+    "ind": 0.8,
+    "cad": 0.8,
+    "pop": 0.6,
+    "int": 0.6,
+    "jeu": 0.4
+   },
+   "ideal": {
+    "rip": 0,
+    "pps": 0,
+    "tc": 0,
+    "cap": 1,
+    "soc": 3,
+    "fs": 3
+   }
+  },
+  {
+   "id": "fis_tmi",
+   "l": "Taux de la tranche supérieure de l’impôt sur le revenu",
+   "loi": "fis_rev",
+   "dos": "fiscalite",
+   "theme": "fiscalite",
+   "crans": [
+    "40 %",
+    "45 %",
+    "50 %",
+    "55 %",
+    "60 %"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    -1,
+    0,
+    1,
+    1.8,
+    2.4
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu : rendement décroissant (environ 1 Md€ pour 5 points au début).",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0.01,
+     0,
+     -0.01,
+     -0.02,
+     -0.03
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "cad": 0.8,
+    "ce": 0.5,
+    "pop": 3,
+    "int": 2,
+    "jeu": 2,
+    "ind": 1,
+    "ret": 2
+   },
+   "w": {
+    "cad": 1.1,
+    "ind": 0.6,
+    "pop": 0.6,
+    "int": 0.5,
+    "jeu": 0.5,
+    "ret": 0.4
+   },
+   "ideal": {
+    "rip": 4,
+    "pps": 3,
+    "tc": 3,
+    "cap": 1,
+    "soc": 0,
+    "fs": 1
+   }
+  },
+  {
+   "id": "fis_pfu",
+   "l": "Prélèvement forfaitaire sur les revenus du capital (« flat tax »)",
+   "loi": "fis_rev",
+   "dos": "fiscalite",
+   "theme": "fiscalite",
+   "crans": [
+    "25 %",
+    "30 %",
+    "31,4 %",
+    "35 %",
+    "Supprimé : imposition au barème"
+   ],
+   "actuel": 2,
+   "z": 2,
+   "sol": [
+    -5.5,
+    -1.2,
+    0,
+    2.5,
+    4
+   ],
+   "statut": "calcul",
+   "methode": "30 % : chiffrage sourcé de l’annulation de la hausse de CSG de 2026 (1,2 Md€). Autres crans : estimation du jeu, environ 0,8 Md€ par point.",
+   "sources": [
+    {
+     "mes": "annuler_csg_capital_2026"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0.02,
+     0.01,
+     0,
+     -0.01,
+     -0.02
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "cad": 1,
+    "ce": 0.5,
+    "ind": 1,
+    "ret": 2,
+    "pop": 3,
+    "int": 2.5,
+    "jeu": 2.5
+   },
+   "w": {
+    "cad": 1,
+    "ind": 0.7,
+    "ret": 0.6,
+    "pop": 0.5,
+    "int": 0.5,
+    "jeu": 0.4
+   },
+   "ideal": {
+    "rip": 4,
+    "pps": 3,
+    "tc": 3,
+    "cap": 2,
+    "soc": 0,
+    "fs": 1
+   }
+  },
+  {
+   "id": "fis_niches",
+   "l": "Niches fiscales et sociales",
+   "loi": "fis_rev",
+   "dos": "fiscalite",
+   "theme": "fiscalite",
+   "crans": [
+    "Élargies de 5 Md€",
+    "Inchangées",
+    "Rabot de 5 Md€",
+    "Rabot de 10 Md€",
+    "Rabot de 20 Md€"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    -5,
+    0,
+    5,
+    10,
+    20
+   ],
+   "statut": "calcul",
+   "methode": "Rabot de 5 Md€ : mesure sourcée. 10 et 20 Md€ : multiples du même rabot ; l’effet sur les ménages est une estimation du jeu.",
+   "sources": [
+    {
+     "mes": "rabot_niches"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0.02,
+     0,
+     -0.02,
+     -0.04,
+     -0.06
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 2,
+    "int": 2,
+    "cad": 1,
+    "ind": 1,
+    "jeu": 2,
+    "ret": 1.5
+   },
+   "w": {
+    "pop": 0.5,
+    "int": 0.5,
+    "cad": 0.6,
+    "ind": 0.6,
+    "jeu": 0.4,
+    "ret": 0.5
+   },
+   "ideal": {
+    "rip": 3,
+    "pps": 3,
+    "tc": 3,
+    "cap": 2,
+    "soc": 1,
+    "fs": 2
+   }
+  },
+  {
+   "id": "fis_tva",
+   "l": "Taux normal de TVA",
+   "loi": "fis_cons",
+   "dos": "fiscalite",
+   "theme": "fiscalite",
+   "crans": [
+    "15 %",
+    "17 %",
+    "19 %",
+    "20 %",
+    "21 %",
+    "22 %",
+    "23 %",
+    "25 %"
+   ],
+   "actuel": 3,
+   "z": 3,
+   "sol": [
+    -35,
+    -21,
+    -7,
+    0,
+    7,
+    14,
+    21,
+    35
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu : environ 7 Md€ par point de taux normal (recettes de TVA de l’État : 100,7 Md€ en 2026, hors part affectée à la Sécurité sociale).",
+   "sources": [
+    {
+     "ind": "recette_tva_2026"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0.25,
+     0.15,
+     0.05,
+     0,
+     -0.05,
+     -0.1,
+     -0.15,
+     -0.25
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     -2,
+     -1.2,
+     -0.4,
+     0,
+     0.4,
+     0.8,
+     1.2,
+     2
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 0,
+    "ouv": 0,
+    "emp": 0,
+    "ret": 1,
+    "int": 1,
+    "jeu": 1,
+    "cad": 3,
+    "ind": 2
+   },
+   "w": {
+    "pop": 1.2,
+    "ret": 0.7,
+    "int": 0.6,
+    "jeu": 0.7,
+    "cad": 0.4,
+    "ind": 0.5
+   },
+   "ideal": {
+    "rip": 1,
+    "pps": 2,
+    "tc": 3,
+    "cap": 3,
+    "soc": 3.5,
+    "fs": 1
+   }
+  },
+  {
+   "id": "fis_is",
+   "l": "Taux de l’impôt sur les sociétés",
+   "loi": "fis_cons",
+   "dos": "fiscalite",
+   "theme": "fiscalite",
+   "crans": [
+    "15 %",
+    "20 %",
+    "25 %",
+    "28 %",
+    "30 %",
+    "33 %",
+    "35 %"
+   ],
+   "actuel": 2,
+   "z": 2,
+   "sol": [
+    -23,
+    -11.5,
+    0,
+    6.9,
+    11.5,
+    18.4,
+    23
+   ],
+   "statut": "calcul",
+   "methode": "Règle de trois statique : recettes d’impôt sur les sociétés de 57,4 Md€ en 2026 au taux de 25 %, soit 2,3 Md€ par point, sans effet de comportement.",
+   "sources": [
+    {
+     "ind": "recette_is_2026"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0.2,
+     0.1,
+     0,
+     -0.06,
+     -0.1,
+     -0.16,
+     -0.2
+    ],
+    "chomage": [
+     -0.1,
+     -0.05,
+     0,
+     0.03,
+     0.05,
+     0.08,
+     0.1
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "ind": 0.5,
+    "ce": 0,
+    "cad": 1.5,
+    "pop": 4,
+    "int": 3,
+    "jeu": 3,
+    "ret": 3
+   },
+   "w": {
+    "ind": 1.2,
+    "cad": 0.7,
+    "pop": 0.5,
+    "int": 0.5,
+    "jeu": 0.4,
+    "ret": 0.4
+   },
+   "ideal": {
+    "rip": 6,
+    "pps": 4,
+    "tc": 4,
+    "cap": 2,
+    "soc": 1,
+    "fs": 2
+   }
+  },
+  {
+   "id": "fis_cir",
+   "l": "Crédit d’impôt recherche",
+   "loi": "fis_cons",
+   "dos": "fiscalite",
+   "theme": "fiscalite",
+   "crans": [
+    "Doublé",
+    "Maintenu",
+    "Réduit de moitié",
+    "Supprimé"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    -8,
+    0,
+    4,
+    7.5
+   ],
+   "statut": "calcul",
+   "methode": "Moitié : chiffrage sourcé (4 Md€). Doublement et suppression : estimation du jeu, à partir de son coût de 8 Md€ en 2025.",
+   "sources": [
+    {
+     "mes": "cir_divise_par_deux"
+    },
+    {
+     "ind": "cir_2025"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0.03,
+     0,
+     -0.03,
+     -0.06
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "cad": 1,
+    "ce": 0,
+    "ind": 1.5,
+    "pop": 2.5,
+    "int": 2,
+    "jeu": 2,
+    "ret": 2
+   },
+   "w": {
+    "cad": 0.8,
+    "ind": 0.8,
+    "pop": 0.4,
+    "int": 0.4,
+    "jeu": 0.4,
+    "ret": 0.3
+   },
+   "ideal": {
+    "rip": 3,
+    "pps": 2,
+    "tc": 2,
+    "cap": 1,
+    "soc": 1,
+    "fs": 1.5
+   }
+  },
+  {
+   "id": "trv_duree",
+   "l": "Durée légale du travail par semaine",
+   "loi": "trv_temps",
+   "dos": "travail",
+   "theme": "travail_social",
+   "crans": [
+    "32 heures",
+    "33 heures",
+    "34 heures",
+    "35 heures",
+    "36 heures",
+    "37 heures",
+    "38 heures",
+    "39 heures"
+   ],
+   "actuel": 3,
+   "z": 3,
+   "sol": [
+    -6.21,
+    -4.14,
+    -2.07,
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "statut": "calcul",
+   "methode": "32 heures : chiffrage sourcé (6,2 Md€), réparti par heure. Au-delà de 35 heures : estimation du jeu (moins d’heures supplémentaires exonérées).",
+   "sources": [
+    {
+     "mes": "semaine_32h"
+    }
+   ],
+   "est": {
+    "croissance": [
+     -0.21,
+     -0.14,
+     -0.07,
+     0,
+     0.07,
+     0.14,
+     0.21,
+     0.28
+    ],
+    "chomage": [
+     -0.12,
+     -0.08,
+     -0.04,
+     0,
+     0.04,
+     0.08,
+     0.12,
+     0.16
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 2,
+    "int": 2,
+    "jeu": 1.5,
+    "etu": 1,
+    "cad": 3,
+    "ind": 5,
+    "ce": 6,
+    "ret": 3
+   },
+   "w": {
+    "pop": 1,
+    "ind": 1.2,
+    "cad": 0.7,
+    "int": 0.8,
+    "jeu": 0.8,
+    "ret": 0.3
+   },
+   "ideal": {
+    "rip": 0,
+    "pps": 2,
+    "tc": 0.5,
+    "cap": 3,
+    "soc": 4.5,
+    "fs": 3
+   }
+  },
+  {
+   "id": "trv_feries",
+   "l": "Jours fériés par an",
+   "loi": "trv_temps",
+   "dos": "travail",
+   "theme": "travail_social",
+   "crans": [
+    "9 jours",
+    "10 jours",
+    "11 jours",
+    "12 jours",
+    "13 jours"
+   ],
+   "actuel": 2,
+   "z": 2,
+   "sol": [
+    4.2,
+    2.1,
+    0,
+    -2.1,
+    -4.2
+   ],
+   "statut": "calcul",
+   "methode": "Supprimer deux jours fériés : chiffrage sourcé (4,2 Md€), soit 2,1 Md€ par jour.",
+   "sources": [
+    {
+     "mes": "supprimer_deux_feries"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0.12,
+     0.06,
+     0,
+     -0.06,
+     -0.12
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 3,
+    "int": 3,
+    "jeu": 3,
+    "cad": 2,
+    "ind": 1,
+    "ret": 2.5
+   },
+   "w": {
+    "pop": 0.7,
+    "int": 0.6,
+    "jeu": 0.6,
+    "cad": 0.5,
+    "ind": 0.7,
+    "ret": 0.3
+   },
+   "ideal": {
+    "rip": 3,
+    "pps": 2.5,
+    "tc": 3,
+    "cap": 1.5,
+    "soc": 0.5,
+    "fs": 2
+   }
+  },
+  {
+   "id": "trv_hsup",
+   "l": "Heures supplémentaires",
+   "loi": "trv_temps",
+   "dos": "travail",
+   "theme": "travail_social",
+   "crans": [
+    "Ni exonérées ni défiscalisées",
+    "Défiscalisées jusqu’à 7 500 € par an",
+    "Défiscalisées sans plafond, sans cotisations",
+    "Sans plafond, sans cotisations ni CSG"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    4,
+    0,
+    -3.2,
+    -8.4
+   ],
+   "statut": "calcul",
+   "methode": "Sans plafond : chiffrage sourcé (3,2 Md€) ; sans CSG : 5,2 Md€ de plus (mesure sourcée). Supprimer l’exonération : estimation du jeu.",
+   "sources": [
+    {
+     "mes": "heures_sup_totales"
+    },
+    {
+     "mes": "heures_sup_csg"
+    }
+   ],
+   "est": {
+    "croissance": [
+     -0.03,
+     0,
+     0.03,
+     0.06
+    ],
+    "chomage": [
+     -0.02,
+     0,
+     0.02,
+     0.04
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 2.5,
+    "int": 2,
+    "jeu": 2,
+    "cad": 1.5,
+    "ind": 2,
+    "ret": 1
+   },
+   "w": {
+    "pop": 0.9,
+    "int": 0.6,
+    "jeu": 0.6,
+    "cad": 0.5,
+    "ind": 0.6,
+    "ret": 0.2
+   },
+   "ideal": {
+    "rip": 0,
+    "pps": 0.5,
+    "tc": 0.5,
+    "cap": 1.5,
+    "soc": 2.5,
+    "fs": 2.5
+   }
+  },
+  {
+   "id": "trv_smic",
+   "l": "SMIC net mensuel",
+   "loi": "trv_sal",
+   "dos": "travail",
+   "theme": "travail_social",
+   "crans": [
+    "1 478 €",
+    "1 500 €",
+    "1 550 €",
+    "1 600 €",
+    "1 700 €",
+    "1 800 €"
+   ],
+   "actuel": 0,
+   "z": 0,
+   "sol": [
+    0,
+    -3.43,
+    -11.21,
+    -19,
+    -34.57,
+    -50.15
+   ],
+   "statut": "calcul",
+   "methode": "1 600 € : chiffrage sourcé (19 Md€ par an). Autres crans : proportionnels à la hausse depuis 1 478 € (SMIC net de juin 2026).",
+   "sources": [
+    {
+     "mes": "smic_1600_net"
+    },
+    {
+     "ind": "smic_mensuel_net"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0,
+     -0.01,
+     -0.03,
+     -0.05,
+     -0.09,
+     -0.13
+    ],
+    "chomage": [
+     0,
+     0.04,
+     0.14,
+     0.24,
+     0.44,
+     0.64
+    ],
+    "prix": [
+     0,
+     0.04,
+     0.14,
+     0.24,
+     0.44,
+     0.64
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 4,
+    "ouv": 4,
+    "emp": 4,
+    "jeu": 3,
+    "ch": 3,
+    "int": 2,
+    "cad": 1,
+    "ind": 0,
+    "ce": 0,
+    "ret": 1
+   },
+   "w": {
+    "pop": 1.5,
+    "jeu": 0.8,
+    "int": 0.6,
+    "cad": 0.4,
+    "ind": 1.2,
+    "ret": 0.3
+   },
+   "ideal": {
+    "rip": 4,
+    "pps": 3,
+    "tc": 3,
+    "cap": 0.5,
+    "soc": 0,
+    "fs": 1
+   }
+  },
+  {
+   "id": "trv_allege",
+   "l": "Allègements de cotisations sur les bas salaires",
+   "loi": "trv_sal",
+   "dos": "travail",
+   "theme": "travail_social",
+   "crans": [
+    "Réduits de 20 Md€",
+    "Réduits de 10 Md€",
+    "Réduits de 5 Md€",
+    "Inchangés",
+    "Élargis de 5 Md€",
+    "Élargis de 10 Md€"
+   ],
+   "actuel": 3,
+   "z": 3,
+   "sol": [
+    20,
+    10,
+    5,
+    0,
+    -5,
+    -10
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu : montant brut, sans effet de comportement.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     -0.06,
+     -0.04,
+     -0.02,
+     0,
+     0.02,
+     0.04
+    ],
+    "chomage": [
+     0.18,
+     0.12,
+     0.06,
+     0,
+     -0.06,
+     -0.12
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "ind": 5,
+    "ce": 5,
+    "cad": 3.5,
+    "pop": 2,
+    "int": 2,
+    "jeu": 3,
+    "ret": 2.5
+   },
+   "w": {
+    "ind": 1.2,
+    "cad": 0.6,
+    "pop": 0.6,
+    "int": 0.5,
+    "jeu": 0.5,
+    "ret": 0.3
+   },
+   "ideal": {
+    "rip": 0,
+    "pps": 1,
+    "tc": 1.5,
+    "cap": 3.5,
+    "soc": 4.5,
+    "fs": 3
+   }
+  },
+  {
+   "id": "trv_hausse",
+   "l": "Hausses de salaire exonérées de cotisations patronales",
+   "loi": "trv_sal",
+   "dos": "travail",
+   "theme": "travail_social",
+   "crans": [
+    "Aucune exonération",
+    "Hausses jusqu’à 5 %",
+    "Hausses jusqu’à 10 %"
+   ],
+   "actuel": null,
+   "z": 0,
+   "sol": [
+    0,
+    -5.25,
+    -10.5
+   ],
+   "statut": "calcul",
+   "methode": "10 % : chiffrage sourcé (10,5 Md€). 5 % : la moitié.",
+   "sources": [
+    {
+     "mes": "exonerer_hausses_salaires"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0,
+     0.03,
+     0.06
+    ],
+    "chomage": [
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 2,
+    "int": 2,
+    "jeu": 2,
+    "cad": 1.5,
+    "ind": 1.5,
+    "ret": 0
+   },
+   "w": {
+    "pop": 0.8,
+    "int": 0.6,
+    "jeu": 0.6,
+    "cad": 0.5,
+    "ind": 0.6,
+    "ret": 0.2
+   },
+   "ideal": {
+    "rip": 0.5,
+    "pps": 1,
+    "tc": 1,
+    "cap": 1,
+    "soc": 1.5,
+    "fs": 2
+   }
+  },
+  {
+   "id": "trv_chomage",
+   "l": "Durée maximale d’indemnisation du chômage (moins de 55 ans)",
+   "loi": "trv_chom",
+   "dos": "travail",
+   "theme": "travail_social",
+   "crans": [
+    "9 mois",
+    "12 mois",
+    "15 mois",
+    "18 mois",
+    "24 mois",
+    "30 mois",
+    "36 mois"
+   ],
+   "actuel": 3,
+   "z": 3,
+   "sol": [
+    3.6,
+    2.4,
+    1.2,
+    0,
+    -1.8,
+    -3.6,
+    -5.4
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu : environ 1,2 Md€ par trimestre d’indemnisation en moins (le durcissement sourcé des règles rapporte 3,6 Md€).",
+   "sources": [
+    {
+     "mes": "durcir_assurance_chomage"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     -0.18,
+     -0.12,
+     -0.06,
+     0,
+     0.12,
+     0.24,
+     0.36
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 4,
+    "jeu": 4,
+    "ch": 6,
+    "int": 3,
+    "cad": 2.5,
+    "ind": 1,
+    "ret": 2
+   },
+   "w": {
+    "pop": 1.1,
+    "jeu": 0.8,
+    "int": 0.6,
+    "cad": 0.5,
+    "ind": 0.6,
+    "ret": 0.3
+   },
+   "ideal": {
+    "rip": 6,
+    "pps": 4.5,
+    "tc": 4,
+    "cap": 2.5,
+    "soc": 1,
+    "fs": 3
+   }
+  },
+  {
+   "id": "trv_rsa_age",
+   "l": "Âge d’ouverture du RSA",
+   "loi": "trv_chom",
+   "dos": "travail",
+   "theme": "travail_social",
+   "crans": [
+    "18 ans",
+    "21 ans",
+    "25 ans"
+   ],
+   "actuel": 2,
+   "z": 2,
+   "sol": [
+    -10,
+    -5,
+    0
+   ],
+   "statut": "calcul",
+   "methode": "18 ans : chiffrage sourcé (10 Md€). 21 ans : la moitié.",
+   "sources": [
+    {
+     "mes": "rsa_des_18_ans"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "jeu": 0,
+    "etu": 0,
+    "pop": 1,
+    "ch": 0.5,
+    "int": 1.5,
+    "cad": 2,
+    "ind": 2,
+    "ret": 2
+   },
+   "w": {
+    "jeu": 1.2,
+    "pop": 0.5,
+    "int": 0.4,
+    "cad": 0.4,
+    "ind": 0.5,
+    "ret": 0.3
+   },
+   "ideal": {
+    "rip": 0,
+    "pps": 0.5,
+    "tc": 0.5,
+    "cap": 2,
+    "soc": 2,
+    "fs": 2
+   }
+  },
+  {
+   "id": "trv_rsa_act",
+   "l": "Activité exigée des allocataires du RSA",
+   "loi": "trv_chom",
+   "dos": "travail",
+   "theme": "travail_social",
+   "crans": [
+    "Aucune",
+    "15 heures par semaine",
+    "20 heures",
+    "35 heures"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    -0.3,
+    0,
+    0.4,
+    0.6
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0.03,
+     0,
+     -0.03,
+     -0.06
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 1.5,
+    "ch": 0,
+    "int": 1.5,
+    "cad": 2,
+    "ind": 2.5,
+    "ret": 2,
+    "jeu": 1
+   },
+   "w": {
+    "pop": 0.6,
+    "int": 0.5,
+    "cad": 0.5,
+    "ind": 0.6,
+    "ret": 0.5,
+    "jeu": 0.5
+   },
+   "ideal": {
+    "rip": 0,
+    "pps": 0.5,
+    "tc": 0.5,
+    "cap": 1.5,
+    "soc": 2.5,
+    "fs": 2.5
+   }
+  },
+  {
+   "id": "ene_nucleaire",
+   "l": "Nouveaux réacteurs nucléaires",
+   "loi": "ene_prod",
+   "dos": "energie",
+   "theme": "ecologie_energie",
+   "crans": [
+    "Sortie progressive du nucléaire",
+    "Aucun nouveau réacteur",
+    "6 EPR2",
+    "14 EPR2",
+    "20 nouveaux réacteurs"
+   ],
+   "actuel": 2,
+   "z": 2,
+   "sol": [
+    3,
+    7.3,
+    0,
+    -9.7,
+    -17
+   ],
+   "statut": "calcul",
+   "methode": "Devis de 72,8 Md€ (euros 2020) pour six EPR2, étalé sur 10 ans : 1,2 Md€ par an et par réacteur. Sortie du nucléaire : estimation du jeu (moyens de remplacement).",
+   "sources": [
+    {
+     "mes": "epr2_six"
+    },
+    {
+     "ind": "epr2_devis"
+    }
+   ],
+   "est": {
+    "croissance": [
+     -0.04,
+     -0.02,
+     0,
+     0.02,
+     0.04
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     8,
+     1,
+     0,
+     -1,
+     -2
+    ]
+   },
+   "pref": {
+    "jeu": 1.5,
+    "pop": 2.5,
+    "int": 2,
+    "cad": 2.5,
+    "ind": 2.5,
+    "ret": 3
+   },
+   "w": {
+    "jeu": 0.6,
+    "pop": 0.5,
+    "int": 0.5,
+    "cad": 0.6,
+    "ind": 0.5,
+    "ret": 0.6
+   },
+   "ideal": {
+    "rip": 0.5,
+    "pps": 1.5,
+    "tc": 0,
+    "cap": 3,
+    "soc": 3.5,
+    "fs": 4
+   }
+  },
+  {
+   "id": "ene_eolien",
+   "l": "Éolien terrestre",
+   "loi": "ene_prod",
+   "dos": "energie",
+   "theme": "ecologie_energie",
+   "crans": [
+    "Démantèlement progressif",
+    "Moratoire",
+    "Rythme ralenti",
+    "Rythme actuel",
+    "Rythme accéléré",
+    "Rythme doublé"
+   ],
+   "actuel": 3,
+   "z": 3,
+   "sol": [
+    -1,
+    0,
+    0,
+    0,
+    -0.3,
+    -0.6
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     3,
+     2,
+     1,
+     0,
+     -1,
+     -2
+    ]
+   },
+   "pref": {
+    "jeu": 4,
+    "pop": 2.5,
+    "int": 3.5,
+    "cad": 3.5,
+    "ind": 2,
+    "ag": 1.5,
+    "ret": 2
+   },
+   "w": {
+    "jeu": 0.7,
+    "pop": 0.5,
+    "int": 0.5,
+    "cad": 0.5,
+    "ind": 0.6,
+    "ret": 0.6
+   },
+   "ideal": {
+    "rip": 4,
+    "pps": 4,
+    "tc": 5,
+    "cap": 3,
+    "soc": 1.5,
+    "fs": 0.5
+   }
+  },
+  {
+   "id": "ene_solaire",
+   "l": "Objectif de capacité solaire en 2035",
+   "loi": "ene_prod",
+   "dos": "energie",
+   "theme": "ecologie_energie",
+   "crans": [
+    "50 GW",
+    "65 GW",
+    "75 GW",
+    "100 GW",
+    "130 GW"
+   ],
+   "actuel": null,
+   "z": 1,
+   "sol": [
+    0.3,
+    0,
+    -0.3,
+    -0.6,
+    -0.9
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0.5,
+     0,
+     -0.5,
+     -1,
+     -1.5
+    ]
+   },
+   "pref": {
+    "jeu": 4,
+    "pop": 2,
+    "int": 3,
+    "cad": 3,
+    "ind": 2,
+    "ag": 3,
+    "ret": 2
+   },
+   "w": {
+    "jeu": 0.6,
+    "pop": 0.3,
+    "int": 0.4,
+    "cad": 0.4,
+    "ind": 0.4,
+    "ret": 0.3
+   },
+   "ideal": {
+    "rip": 3.5,
+    "pps": 3,
+    "tc": 4,
+    "cap": 2,
+    "soc": 1,
+    "fs": 1
+   }
+  },
+  {
+   "id": "ene_tva",
+   "l": "TVA sur l’énergie (carburants, électricité, gaz)",
+   "loi": "ene_fact",
+   "dos": "energie",
+   "theme": "ecologie_energie",
+   "crans": [
+    "5,5 %",
+    "10 %",
+    "20 %"
+   ],
+   "actuel": 2,
+   "z": 2,
+   "sol": [
+    -11.3,
+    -7.4,
+    0
+   ],
+   "statut": "calcul",
+   "methode": "5,5 % : chiffrage sourcé (11,3 Md€). 10 % : interpolation linéaire.",
+   "sources": [
+    {
+     "mes": "tva_energie_5_5"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     -0.9,
+     -0.6,
+     0
+    ],
+    "climat": [
+     2,
+     1.3,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 0,
+    "ret": 0.5,
+    "int": 1,
+    "cad": 2,
+    "ind": 0.5,
+    "ag": 0,
+    "jeu": 1
+   },
+   "w": {
+    "pop": 1.4,
+    "ret": 0.8,
+    "int": 0.7,
+    "cad": 0.4,
+    "ind": 0.8,
+    "jeu": 0.6
+   },
+   "ideal": {
+    "rip": 0,
+    "pps": 1,
+    "tc": 2,
+    "cap": 2,
+    "soc": 1.5,
+    "fs": 0
+   }
+  },
+  {
+   "id": "ene_cheque",
+   "l": "Chèque énergie (montant moyen par an)",
+   "loi": "ene_fact",
+   "dos": "energie",
+   "theme": "ecologie_energie",
+   "crans": [
+    "Supprimé",
+    "153 €",
+    "230 €",
+    "306 €",
+    "460 €"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    0.7,
+    0,
+    -0.3,
+    -0.6,
+    -1.2
+   ],
+   "statut": "calcul",
+   "methode": "Doublement : chiffrage sourcé (0,6 Md€) ; autres crans proportionnels au montant moyen de 153 € en 2026. Suppression : estimation du jeu.",
+   "sources": [
+    {
+     "mes": "cheque_energie_double"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 3.5,
+    "ret": 3,
+    "ch": 4,
+    "int": 2,
+    "cad": 1,
+    "ind": 1.5,
+    "jeu": 2.5
+   },
+   "w": {
+    "pop": 0.6,
+    "ret": 0.5,
+    "int": 0.3,
+    "cad": 0.3,
+    "ind": 0.3,
+    "jeu": 0.4
+   },
+   "ideal": {
+    "rip": 4,
+    "pps": 3,
+    "tc": 3,
+    "cap": 1,
+    "soc": 1,
+    "fs": 2.5
+   }
+  },
+  {
+   "id": "ene_tarif",
+   "l": "Tarif réglementé de l’électricité",
+   "loi": "ene_fact",
+   "dos": "energie",
+   "theme": "ecologie_energie",
+   "crans": [
+    "Supprimé : prix de marché",
+    "Maintenu",
+    "Bloqué pendant deux ans",
+    "Baissé de 10 %"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    0,
+    0,
+    -3,
+    -6
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu (compensation versée aux fournisseurs).",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0.2,
+     0,
+     -0.3,
+     -0.6
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 3,
+    "ret": 3,
+    "int": 2,
+    "cad": 1,
+    "ind": 2,
+    "jeu": 2
+   },
+   "w": {
+    "pop": 0.8,
+    "ret": 0.7,
+    "int": 0.5,
+    "cad": 0.4,
+    "ind": 0.5,
+    "jeu": 0.4
+   },
+   "ideal": {
+    "rip": 3,
+    "pps": 2,
+    "tc": 1.5,
+    "cap": 1,
+    "soc": 1,
+    "fs": 3
+   }
+  },
+  {
+   "id": "ene_renov",
+   "l": "Budget de MaPrimeRénov’",
+   "loi": "ene_clim",
+   "dos": "energie",
+   "theme": "ecologie_energie",
+   "crans": [
+    "1,8 Md€",
+    "3,6 Md€",
+    "5,4 Md€",
+    "7,2 Md€"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    1.8,
+    0,
+    -1.8,
+    -3.6
+   ],
+   "statut": "calcul",
+   "methode": "Doublement : chiffrage sourcé (3,6 Md€) ; autres crans par tranche de 1,8 Md€.",
+   "sources": [
+    {
+     "mes": "maprimerenov_doubler"
+    },
+    {
+     "ind": "maprimerenov_2026"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0.03,
+     0,
+     -0.03,
+     -0.06
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0.6,
+     0,
+     -0.6,
+     -1.2
+    ]
+   },
+   "pref": {
+    "pop": 2,
+    "int": 2.5,
+    "cad": 2,
+    "ind": 2.5,
+    "ac": 3,
+    "ret": 2,
+    "jeu": 2.5
+   },
+   "w": {
+    "pop": 0.4,
+    "int": 0.5,
+    "cad": 0.4,
+    "ind": 0.6,
+    "ret": 0.4,
+    "jeu": 0.5
+   },
+   "ideal": {
+    "rip": 3,
+    "pps": 3,
+    "tc": 3,
+    "cap": 1.5,
+    "soc": 1,
+    "fs": 1
+   }
+  },
+  {
+   "id": "ene_carbone",
+   "l": "Taxe carbone (par tonne de CO2)",
+   "loi": "ene_clim",
+   "dos": "energie",
+   "theme": "ecologie_energie",
+   "crans": [
+    "0 €",
+    "44,6 €",
+    "65 €",
+    "100 €",
+    "150 €"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    -8.9,
+    0,
+    4.1,
+    11.2,
+    21.4
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu : environ 0,2 Md€ par euro et par tonne, sans effet de comportement (taux gelé à 44,6 € depuis 2018).",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     -0.5,
+     0,
+     0.2,
+     0.6,
+     1.1
+    ],
+    "climat": [
+     3,
+     0,
+     -2,
+     -5,
+     -9
+    ]
+   },
+   "pref": {
+    "pop": 0.5,
+    "ret": 1,
+    "int": 1.5,
+    "cad": 2,
+    "ind": 0.5,
+    "ag": 0,
+    "jeu": 2.5
+   },
+   "w": {
+    "pop": 1.2,
+    "ret": 0.6,
+    "int": 0.6,
+    "cad": 0.5,
+    "ind": 0.9,
+    "jeu": 0.6
+   },
+   "ideal": {
+    "rip": 1,
+    "pps": 1.5,
+    "tc": 3.5,
+    "cap": 1.5,
+    "soc": 0.5,
+    "fs": 0
+   }
+  },
+  {
+   "id": "ene_thermique",
+   "l": "Fin de la vente des voitures neuves thermiques",
+   "loi": "ene_clim",
+   "dos": "energie",
+   "theme": "ecologie_energie",
+   "crans": [
+    "Jamais",
+    "2040",
+    "2035",
+    "2030"
+   ],
+   "actuel": 2,
+   "z": 2,
+   "sol": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "statut": "jeu",
+   "methode": "Sans effet budgétaire direct ; effet sur le climat : estimation du jeu.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     3,
+     1.5,
+     0,
+     -2
+    ]
+   },
+   "pref": {
+    "jeu": 2.5,
+    "pop": 1,
+    "int": 1.5,
+    "cad": 2,
+    "ind": 1,
+    "ret": 1
+   },
+   "w": {
+    "jeu": 0.5,
+    "pop": 0.6,
+    "int": 0.4,
+    "cad": 0.4,
+    "ind": 0.5,
+    "ret": 0.4
+   },
+   "ideal": {
+    "rip": 2.5,
+    "pps": 2.5,
+    "tc": 3,
+    "cap": 2,
+    "soc": 0.5,
+    "fs": 0
+   }
+  },
+  {
+   "id": "def_effort",
+   "l": "Effort de défense en 2030 (part du PIB)",
+   "loi": "def_budget",
+   "dos": "defense",
+   "theme": "defense",
+   "crans": [
+    "1,5 %",
+    "2 %",
+    "2,5 %",
+    "3 %",
+    "3,5 %",
+    "4 %",
+    "5 %"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    15,
+    0,
+    -12,
+    -24,
+    -45,
+    -60,
+    -90
+   ],
+   "statut": "calcul",
+   "methode": "3 % et 3,5 % : chiffrages sourcés (24 et 45 Md€ par an). Autres crans : 1 point de PIB ≈ 30 Md€ (PIB 2025 de 2 991 Md€). 2 % = niveau de 2025.",
+   "sources": [
+    {
+     "mes": "defense_3"
+    },
+    {
+     "mes": "defense_3_5"
+    },
+    {
+     "ind": "defense_effort_2025"
+    }
+   ],
+   "est": {
+    "croissance": [
+     -0.03,
+     0,
+     0.03,
+     0.06,
+     0.09,
+     0.12,
+     0.15
+    ],
+    "chomage": [
+     0.02,
+     0,
+     -0.02,
+     -0.04,
+     -0.06,
+     -0.08,
+     -0.1
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "ret": 4,
+    "cad": 4,
+    "pop": 2.5,
+    "int": 3,
+    "ind": 3,
+    "jeu": 2
+   },
+   "w": {
+    "ret": 0.8,
+    "cad": 0.6,
+    "pop": 0.5,
+    "int": 0.5,
+    "ind": 0.5,
+    "jeu": 0.4
+   },
+   "ideal": {
+    "rip": 1,
+    "pps": 3,
+    "tc": 2,
+    "cap": 4.5,
+    "soc": 5,
+    "fs": 4
+   }
+  },
+  {
+   "id": "def_effectifs",
+   "l": "Effectifs militaires d’active",
+   "loi": "def_budget",
+   "dos": "defense",
+   "theme": "defense",
+   "crans": [
+    "10 000 de moins",
+    "Stables",
+    "10 000 de plus",
+    "25 000 de plus",
+    "50 000 de plus"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    0.6,
+    0,
+    -0.7,
+    -1.75,
+    -3.5
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu : environ 70 000 € par an et par militaire.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0.02,
+     0,
+     -0.02,
+     -0.04,
+     -0.06
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "ret": 3,
+    "cad": 2.5,
+    "pop": 2,
+    "int": 2,
+    "ind": 2,
+    "jeu": 1.5
+   },
+   "w": {
+    "ret": 0.5,
+    "cad": 0.4,
+    "pop": 0.4,
+    "int": 0.4,
+    "ind": 0.4,
+    "jeu": 0.3
+   },
+   "ideal": {
+    "rip": 1,
+    "pps": 2,
+    "tc": 1.5,
+    "cap": 2.5,
+    "soc": 3,
+    "fs": 3.5
+   }
+  },
+  {
+   "id": "def_ukraine",
+   "l": "Aide militaire à l’Ukraine",
+   "loi": "def_budget",
+   "dos": "defense",
+   "theme": "defense",
+   "crans": [
+    "Arrêtée",
+    "Réduite de moitié",
+    "Maintenue",
+    "Doublée"
+   ],
+   "actuel": 2,
+   "z": 2,
+   "sol": [
+    2,
+    1,
+    0,
+    -2
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "ret": 2.5,
+    "cad": 2.5,
+    "int": 2,
+    "pop": 1.5,
+    "ind": 1.5,
+    "jeu": 2
+   },
+   "w": {
+    "ret": 0.5,
+    "cad": 0.5,
+    "int": 0.4,
+    "pop": 0.4,
+    "ind": 0.3,
+    "jeu": 0.3
+   },
+   "ideal": {
+    "rip": 0.5,
+    "pps": 2.5,
+    "tc": 2.5,
+    "cap": 2.5,
+    "soc": 2.5,
+    "fs": 1
+   }
+  },
+  {
+   "id": "def_service",
+   "l": "Service national",
+   "loi": "def_serv",
+   "dos": "defense",
+   "theme": "defense",
+   "crans": [
+    "Aucun",
+    "Service volontaire",
+    "SNU généralisé (un mois)",
+    "Service militaire obligatoire de 3 mois",
+    "Service militaire obligatoire de 6 mois",
+    "Service militaire obligatoire de 12 mois"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    0.1,
+    0,
+    -4.25,
+    -6,
+    -10,
+    -15
+   ],
+   "statut": "calcul",
+   "methode": "SNU généralisé et service militaire obligatoire : chiffrages sourcés (4,25 et 15 Md€, ce dernier pris pour 12 mois). 3 et 6 mois : estimation du jeu.",
+   "sources": [
+    {
+     "mes": "snu_generalise"
+    },
+    {
+     "mes": "service_militaire"
+    }
+   ],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "jeu": 0,
+    "etu": 0,
+    "pop": 2.5,
+    "int": 2,
+    "cad": 2,
+    "ind": 2.5,
+    "ret": 3.5
+   },
+   "w": {
+    "jeu": 1.4,
+    "pop": 0.5,
+    "int": 0.4,
+    "cad": 0.4,
+    "ind": 0.5,
+    "ret": 0.9
+   },
+   "ideal": {
+    "rip": 1,
+    "pps": 1.5,
+    "tc": 1,
+    "cap": 2,
+    "soc": 3,
+    "fs": 4
+   }
+  },
+  {
+   "id": "def_reserve",
+   "l": "Objectif de réservistes opérationnels",
+   "loi": "def_serv",
+   "dos": "defense",
+   "theme": "defense",
+   "crans": [
+    "Réduit de moitié",
+    "Objectif de la loi de programmation",
+    "Doublé",
+    "Triplé"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    0.3,
+    0,
+    -0.5,
+    -1
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "ret": 2,
+    "cad": 2,
+    "pop": 1.5,
+    "int": 1.5,
+    "ind": 1.5,
+    "jeu": 1
+   },
+   "w": {
+    "ret": 0.4,
+    "cad": 0.3,
+    "pop": 0.3,
+    "int": 0.3,
+    "ind": 0.3,
+    "jeu": 0.3
+   },
+   "ideal": {
+    "rip": 1,
+    "pps": 1,
+    "tc": 1,
+    "cap": 1.5,
+    "soc": 2,
+    "fs": 2.5
+   }
+  },
+  {
+   "id": "def_civile",
+   "l": "Préparation de la population aux crises",
+   "loi": "def_serv",
+   "dos": "defense",
+   "theme": "defense",
+   "crans": [
+    "Aucune",
+    "Guide de résilience",
+    "Plan national (exercices, stocks)",
+    "Plan renforcé (abris, réserves)"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    0,
+    0,
+    -0.5,
+    -1.5
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "ret": 2,
+    "cad": 2,
+    "pop": 1.5,
+    "int": 2,
+    "ind": 1.5,
+    "jeu": 1.5
+   },
+   "w": {
+    "ret": 0.3,
+    "cad": 0.3,
+    "pop": 0.2,
+    "int": 0.3,
+    "ind": 0.2,
+    "jeu": 0.2
+   },
+   "ideal": {
+    "rip": 1,
+    "pps": 2,
+    "tc": 2,
+    "cap": 2,
+    "soc": 2,
+    "fs": 2
+   }
+  },
+  {
+   "id": "def_otan",
+   "l": "Place de la France dans l’OTAN",
+   "loi": "def_alli",
+   "dos": "defense",
+   "theme": "defense",
+   "crans": [
+    "Sortie de l’OTAN",
+    "Sortie du commandement intégré",
+    "Membre du commandement intégré"
+   ],
+   "actuel": 2,
+   "z": 2,
+   "sol": [
+    1,
+    0.3,
+    0
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 1.5,
+    "jeu": 1.5,
+    "int": 1.8,
+    "cad": 2,
+    "ind": 1.5,
+    "ret": 1.8
+   },
+   "w": {
+    "pop": 0.4,
+    "jeu": 0.4,
+    "int": 0.3,
+    "cad": 0.4,
+    "ind": 0.3,
+    "ret": 0.4
+   },
+   "ideal": {
+    "rip": 0,
+    "pps": 2,
+    "tc": 1.5,
+    "cap": 2,
+    "soc": 2,
+    "fs": 1
+   }
+  },
+  {
+   "id": "def_europe",
+   "l": "Défense européenne",
+   "loi": "def_alli",
+   "dos": "defense",
+   "theme": "defense",
+   "crans": [
+    "Coopération limitée",
+    "Coopération renforcée",
+    "Emprunt européen pour la défense",
+    "Armée européenne"
+   ],
+   "actuel": 1,
+   "z": 1,
+   "sol": [
+    0,
+    0,
+    1,
+    2
+   ],
+   "statut": "jeu",
+   "methode": "Estimation du jeu : un emprunt commun allège une partie de la dépense nationale.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "chomage": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "cad": 2.5,
+    "int": 2,
+    "pop": 1,
+    "ind": 1,
+    "jeu": 2,
+    "ret": 1.5
+   },
+   "w": {
+    "cad": 0.5,
+    "int": 0.4,
+    "pop": 0.4,
+    "ind": 0.3,
+    "jeu": 0.4,
+    "ret": 0.3
+   },
+   "ideal": {
+    "rip": 0.5,
+    "pps": 2,
+    "tc": 2.5,
+    "cap": 2.5,
+    "soc": 1,
+    "fs": 0
+   }
+  },
+  {
+   "id": "def_export",
+   "l": "Exportations d’armes",
+   "loi": "def_alli",
+   "dos": "defense",
+   "theme": "defense",
+   "crans": [
+    "Suspendues hors d’Europe",
+    "Contrôle parlementaire renforcé",
+    "Règles actuelles",
+    "Facilitées"
+   ],
+   "actuel": 2,
+   "z": 2,
+   "sol": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "statut": "jeu",
+   "methode": "Sans effet budgétaire direct ; croissance et emploi : estimation du jeu.",
+   "sources": [],
+   "est": {
+    "croissance": [
+     -0.05,
+     -0.01,
+     0,
+     0.02
+    ],
+    "chomage": [
+     0.05,
+     0.01,
+     0,
+     -0.01
+    ],
+    "prix": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "climat": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "pref": {
+    "pop": 2,
+    "int": 2,
+    "cad": 2,
+    "ind": 2,
+    "jeu": 1.5,
+    "ret": 2
+   },
+   "w": {
+    "pop": 0.3,
+    "int": 0.3,
+    "cad": 0.3,
+    "ind": 0.3,
+    "jeu": 0.3,
+    "ret": 0.3
+   },
+   "ideal": {
+    "rip": 0.5,
+    "pps": 1.5,
+    "tc": 0.5,
+    "cap": 2.5,
+    "soc": 3,
+    "fs": 2.5
    }
   }
  ]

@@ -1,0 +1,241 @@
+{
+  "meta": {
+    "titre": "L’Union européenne en chiffres",
+    "date": "2026-12-06",
+    "note": "Solde public (négatif = déficit) et dette publique au sens de Maastricht, en % du PIB ; croissance du PIB en volume. « provisoire » = valeur marquée p par Eurostat. Les pays et ces chiffres sont réels ; les dirigeants étrangers du jeu sont fictifs.",
+    "maj_deficit_dette": "2026-10-21T11:00:00+0200",
+    "maj_croissance": "2026-12-02T23:00:00+0100",
+    "unites": {
+      "deficit": "% du PIB (solde public)",
+      "dette": "% du PIB",
+      "croissance": "% par an, en volume"
+    },
+    "sources": {
+      "deficit_dette": {
+        "organisme": "Eurostat",
+        "titre": "Déficit/surplus, dette et données associées du gouvernement (gov_10dd_edpt1), notification d’octobre 2026",
+        "url": "https://ec.europa.eu/eurostat/databrowser/view/gov_10dd_edpt1/default/table?lang=fr"
+      },
+      "croissance": {
+        "organisme": "Eurostat",
+        "titre": "PIB et principales composantes, volumes chaînés, variation annuelle (nama_10_gdp)",
+        "url": "https://ec.europa.eu/eurostat/databrowser/view/nama_10_gdp/default/table?lang=fr"
+      }
+    },
+    "regles": {
+      "texte": "Valeurs de référence du traité : déficit public de 3 % du PIB, dette publique de 60 % du PIB.",
+      "source": {
+        "organisme": "EUR-Lex",
+        "titre": "Protocole n° 12 sur la procédure concernant les déficits excessifs",
+        "url": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:12008M/PRO/12"
+      }
+    }
+  },
+  "pays": [
+    {
+      "geo": "FR",
+      "nom": "France",
+      "deficit_2025": {
+        "valeur": -5.1
+      },
+      "dette_2025": {
+        "valeur": 115.7
+      },
+      "croissance_2025": {
+        "valeur": 0.8,
+        "provisoire": true
+      },
+      "deficit_2024": {
+        "valeur": -5.8
+      },
+      "dette_2024": {
+        "valeur": 112.6
+      },
+      "croissance_2024": {
+        "valeur": 1.5,
+        "provisoire": true
+      }
+    },
+    {
+      "geo": "DE",
+      "nom": "Allemagne",
+      "deficit_2025": {
+        "valeur": -2.9
+      },
+      "dette_2025": {
+        "valeur": 62.8
+      },
+      "croissance_2025": {
+        "valeur": 0.2,
+        "provisoire": true
+      },
+      "deficit_2024": {
+        "valeur": -2.7
+      },
+      "dette_2024": {
+        "valeur": 61.4
+      },
+      "croissance_2024": {
+        "valeur": 0,
+        "provisoire": true
+      }
+    },
+    {
+      "geo": "IT",
+      "nom": "Italie",
+      "deficit_2025": {
+        "valeur": -3.1
+      },
+      "dette_2025": {
+        "valeur": 136.7
+      },
+      "croissance_2025": {
+        "valeur": 0.6
+      },
+      "deficit_2024": {
+        "valeur": -3.4
+      },
+      "dette_2024": {
+        "valeur": 134.3
+      },
+      "croissance_2024": {
+        "valeur": 1.1
+      }
+    },
+    {
+      "geo": "ES",
+      "nom": "Espagne",
+      "deficit_2025": {
+        "valeur": -2.4
+      },
+      "dette_2025": {
+        "valeur": 100.5
+      },
+      "croissance_2025": {
+        "valeur": 2.6,
+        "provisoire": true
+      },
+      "deficit_2024": {
+        "valeur": -3.2
+      },
+      "dette_2024": {
+        "valeur": 101.4
+      },
+      "croissance_2024": {
+        "valeur": 3.7,
+        "provisoire": true
+      }
+    },
+    {
+      "geo": "NL",
+      "nom": "Pays-Bas",
+      "deficit_2025": {
+        "valeur": -1.6
+      },
+      "dette_2025": {
+        "valeur": 44.7
+      },
+      "croissance_2025": {
+        "valeur": 1.6
+      },
+      "deficit_2024": {
+        "valeur": -0.7
+      },
+      "dette_2024": {
+        "valeur": 44
+      },
+      "croissance_2024": {
+        "valeur": 1.1
+      }
+    },
+    {
+      "geo": "BE",
+      "nom": "Belgique",
+      "deficit_2025": {
+        "valeur": -5.2
+      },
+      "dette_2025": {
+        "valeur": 108.1
+      },
+      "croissance_2025": {
+        "valeur": 0.9,
+        "provisoire": true
+      },
+      "deficit_2024": {
+        "valeur": -4.4
+      },
+      "dette_2024": {
+        "valeur": 104
+      },
+      "croissance_2024": {
+        "valeur": 0.9
+      }
+    },
+    {
+      "geo": "PL",
+      "nom": "Pologne",
+      "deficit_2025": {
+        "valeur": -7.2
+      },
+      "dette_2025": {
+        "valeur": 59.6
+      },
+      "croissance_2025": {
+        "valeur": 3.8
+      },
+      "deficit_2024": {
+        "valeur": -6.4
+      },
+      "dette_2024": {
+        "valeur": 54.8
+      },
+      "croissance_2024": {
+        "valeur": 3.2
+      }
+    },
+    {
+      "geo": "EA20",
+      "nom": "Zone euro (20 pays)",
+      "deficit_2025": {
+        "valeur": -3
+      },
+      "dette_2025": {
+        "valeur": 87.7
+      },
+      "croissance_2025": {
+        "valeur": 1.2
+      },
+      "deficit_2024": {
+        "valeur": -3
+      },
+      "dette_2024": {
+        "valeur": 86.6
+      },
+      "croissance_2024": {
+        "valeur": 1.3
+      }
+    },
+    {
+      "geo": "EU27_2020",
+      "nom": "Union européenne (27 pays)",
+      "deficit_2025": {
+        "valeur": -3.1
+      },
+      "dette_2025": {
+        "valeur": 81.5
+      },
+      "croissance_2025": {
+        "valeur": 1.4
+      },
+      "deficit_2024": {
+        "valeur": -3.1
+      },
+      "dette_2024": {
+        "valeur": 80.3
+      },
+      "croissance_2024": {
+        "valeur": 1.4
+      }
+    }
+  ]
+}

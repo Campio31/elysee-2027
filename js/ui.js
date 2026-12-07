@@ -10,7 +10,7 @@ const fresh=()=>({phase:'setup',setup:{name:'Alex Morel',prof:'dep',party:'cap',
 const KS='elysee2027-saves',NSLOT=3;
 function getSlots(){let a=null;try{a=JSON.parse(localStorage.getItem(KS)||'null')}catch(e){a=null}a=Array.isArray(a)?a:[];while(a.length<NSLOT)a.push(null);return a.slice(0,NSLOT)}
 function putSlots(a){try{localStorage.setItem(KS,JSON.stringify(a));return true}catch(e){return false}}
-const validSave=st=>!!(st&&st.phase&&st.setup&&(st.phase==='setup'||st.v===3));
+const validSave=st=>!!(st&&st.phase&&st.setup&&(st.phase==='setup'||st.v===4));
 function slotLabel(st){
  if(!st.me)return 'Partie pas encore lancée';
  const ph={play:`Semaine du ${wk(st.week)}`,out:'Campagne terminée',r1:'Soirée du 1er tour',r2:'Entre-deux-tours',fin:'Soirée du 2nd tour'}[st.phase]||'';
@@ -21,7 +21,7 @@ function slotLabel(st){
 function saveSlot(i){const a=getSlots(),st=JSON.parse(JSON.stringify(s));st.modal=null;a[i]={at:Date.now(),st};return putSlots(a)}
 function loadSlot(i){const x=getSlots()[i];if(!x||!validSave(x.st))return false;s=JSON.parse(JSON.stringify(x.st));s.modal=null;return true}
 function delSlot(i){const a=getSlots();a[i]=null;putSlots(a)}
-const TABS=[['qg','QG'],['elec','Électorat'],['prog','Programme'],['pays','Le pays'],['pv','Le pouvoir'],['team','Équipe'],['adv','Adversaires'],['log','Journal']];
+const TABS=[['sond','Accueil','🏠'],['profil','Profil','🙂'],['elec','Électorat','👥'],['prog','Programme','📜'],['lois','Lois','⚖️'],['pays','Le pays','📊'],['monde','Le monde','🌍'],['medias','Médias','📺'],['pv','Le pouvoir','🏛️'],['team','Équipe','🧑‍💼'],['parti','Le parti','🎗️'],['argent','Argent','💶'],['adv','Adversaires','⚔️']];
 let histRO=null;
 
 // Portrait généré (Lot 5) : graine stable tirée du nom, mêmes traits à chaque partie
@@ -52,48 +52,103 @@ function rowH(k,v,max,d,showD){
 const MAPK=56,prj=([lo,la])=>[(lo+5.2)*.688*MAPK,(51.3-la)*MAPK];
 const MAPG=(()=>{const o={};for(const id in CARTE){const P=CARTE[id].split(' ').map(n=>prj(CPTS[n]));let A=0,cx=0,cy=0;P.forEach((p,i)=>{const q=P[(i+1)%P.length],c=p[0]*q[1]-q[0]*p[1];A+=c;cx+=(p[0]+q[0])*c;cy+=(p[1]+q[1])*c});A/=2;o[id]={d:'M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z',c:[cx/(6*A),cy/(6*A)]}}o.om={c:[58,492]};return o})();
 const MAPOFF={idf:[0,2],cor:[-2,0],paca:[6,4],hdf:[0,6],ge:[8,0]};
-function mapH(mode,reg){
- const ids=Object.keys(reg);
- const tiles=REGS.map((r,ri)=>{
-  let fill,txt,ink='var(--ink)';
-  if(mode==='me'){const v=reg.me?reg.me[r.id]:0,t=Math.round(10+clamp(v/40,0,1)*85);fill=`color-mix(in srgb,${s.me.col} ${t}%,var(--bg))`;txt=f1(v)+' %';if(t>=65&&lum(s.me.col)<.18)ink='#fff'}
-  else{let best=null,bv=-1,sec=-1;ids.forEach(id=>{if(id==='div')return;const v=reg[id][r.id];if(v>bv){sec=bv;bv=v;best=id}else if(v>sec)sec=v});
-   const k=cand(best),t=Math.round(45+clamp((bv-sec)/12,0,1)*55);fill=`color-mix(in srgb,${k.col} ${t}%,var(--bg))`;txt=f1(bv)+' %';if(t>=70&&lum(k.col)<.18)ink='#fff'}
+// départements : contours approximatifs dessinés pour le jeu (cellules de Voronoï autour du chef-lieu, découpées dans le contour de la région)
+const clipHP=(P,a,b)=>{const f=p=>(p[0]-a[0])**2+(p[1]-a[1])**2-(p[0]-b[0])**2-(p[1]-b[1])**2,o=[];
+ for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length],fp=f(p),fq=f(q);if(fp<=0)o.push(p);if((fp<=0)!==(fq<=0)){const t=fp/(fp-fq);o.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1])])}}return o};
+const MAPD=(()=>{const o={};for(const rid in CARTE){const R=CARTE[rid].split(' ').map(n=>prj(CPTS[n])),ds=DEPS.filter(d=>d.region===rid&&DEP_LL[d.code]),pts=ds.map(d=>prj(DEP_LL[d.code]));
+  ds.forEach((d,i)=>{let P=R;pts.forEach((q,j)=>{if(j!==i&&P.length)P=clipHP(P,pts[i],q)});o[d.code]={d:P.length>2?'M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z':'',c:pts[i],r:rid}})}
+ // outre-mer : petites tuiles dans l'encadré
+ DEPS.filter(d=>d.region==='om').forEach((d,i)=>{const x=14+(i%3)*31,y=452+Math.floor(i/3)*42;o[d.code]={d:`M${x} ${y}h28v36h-28Z`,c:[x+14,y+18],r:'om'}});return o})();
+// grandes villes : position approximative (longitude, latitude), pour la carte seulement
+const VILLE_LL={paris:[2.35,48.86],marseille:[5.37,43.3],lyon:[4.84,45.76],toulouse:[1.44,43.6],nice:[7.27,43.7],nantes:[-1.55,47.22],montpellier:[3.88,43.61],strasbourg:[7.75,48.58],bordeaux:[-.58,44.84],lille:[3.06,50.63],rennes:[-1.68,48.11],toulon:[5.93,43.12],reims:[4.03,49.26],saint_etienne:[4.39,45.43],le_havre:[.11,49.49],dijon:[5.04,47.32],tours:[.69,47.39],orleans:[1.91,47.9],ajaccio:[8.74,41.93]};
+function villesH(){const M=maires();return VILLES.map(v=>{const p=VILLE_LL[v.id]?prj(VILLE_LL[v.id]):v.dep==='974'?[(MAPD['974']||{c:[60,470]}).c[0],(MAPD['974']||{c:[60,470]}).c[1]+12]:null;if(!p)return '';
+  const k=(M[v.id]||{}).sup,kc=k&&cand(k),t=`${v.nom} · ${v.maire} (${v.party==='div'?'sans étiquette':pName(v.party)})${k==='me'?' · vous soutient':kc?' · soutient '+kc.name:''}`;
+  return `<circle class="city${mselIs('vil',v.id)?' on':''}" data-vil="${v.id}" tabindex="0" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${(3.5+3*v.poids).toFixed(1)}" style="fill:${pCol(v.party)}" data-reg="${v.reg}" role="img" aria-label="${esc(t)}"><title>${esc(t)}</title></circle>`}).join('')}
+// couleur d'une zone selon la vue
+function zoneFill(mode,reg,rid,code){
+ if(mode==='parr'){const D=parrD();let n,mx;if(code){n=D[code]||0;mx=PARR_MAX}else{n=DEPS.filter(d=>d.region===rid).reduce((a,d)=>a+Math.min(D[d.code]||0,PARR_MAX),0);mx=Math.max(20,...REGS.map(r=>DEPS.filter(d=>d.region===r.id).reduce((a,d)=>a+Math.min(D[d.code]||0,PARR_MAX),0)))}
+  const t=n?Math.round(14+clamp(n/mx,0,1)*81):4;return {fill:`color-mix(in srgb,${s.me.col} ${t}%,var(--bg))`,txt:n+(code?'':' parr.'),ink:t>=65&&lum(s.me.col)<.18?'#fff':'var(--ink)',v:n}}
+ if(mode==='me'){const v=reg.me?reg.me[rid]:0,t=Math.round(10+clamp(v/40,0,1)*85);return {fill:`color-mix(in srgb,${s.me.col} ${t}%,var(--bg))`,txt:f1(v)+' %',ink:t>=65&&lum(s.me.col)<.18?'#fff':'var(--ink)'}}
+ let best=null,bv=-1,sec=-1;Object.keys(reg).forEach(id=>{if(id==='div')return;const v=reg[id][rid];if(v>bv){sec=bv;bv=v;best=id}else if(v>sec)sec=v});
+ const k=cand(best),t=Math.round(45+clamp((bv-sec)/12,0,1)*55);return {fill:`color-mix(in srgb,${k.col} ${t}%,var(--bg))`,txt:f1(bv)+' %',ink:t>=70&&lum(k.col)<.18?'#fff':'var(--ink)',who:k.name}}
+function mapH(mode,reg,scale){
+ if(scale==='dep'){const cells=DEPS.map(d=>{const G=MAPD[d.code];if(!G||!G.d)return '';const r=RG(d.region),F=zoneFill(mode,reg,d.region,mode==='parr'?d.code:null);
+   const t=`${d.nom} (${d.code}) · ${mode==='parr'?F.v+' parrainage'+(F.v>1?'s':''):mode==='me'?'votre score dans la région : '+F.txt:'en tête dans la région : '+F.who+', '+F.txt}`;
+   return `<g class="tile dep${s.sel===d.region?' sel':''}${mselIs('dep',d.code)?' on':''}" data-reg="${d.region}" data-dep="${d.code}" tabindex="0" role="button" aria-label="${esc(t)}"><path d="${G.d}" style="fill:${F.fill}"/><title>${esc(t)}</title></g>`}).join('');
+  const outl=REGS.map(r=>MAPG[r.id]&&MAPG[r.id].d?`<path class="rout${s.sel===r.id?' sel':''}" d="${MAPG[r.id].d}"/>`:'').join('');
+  return `<svg class="map" viewBox="0 0 580 565" role="group" aria-label="Carte des départements">${cells}<g aria-hidden="true">${outl}<rect class="rout" x="8" y="446" width="100" height="92" rx="12" stroke-dasharray="7 5"/></g>${villesH()}</svg>`}
+ const tiles=REGS.map((r,ri)=>{const F=zoneFill(mode,reg,r.id,null),fill=F.fill,txt=F.txt,ink=F.ink;
   const G=MAPG[r.id]||{c:[0,0]},o=MAPOFF[r.id]||[0,0],X=G.c[0]+o[0],Y=G.c[1]+o[1],sh=(r.id==='cor'?`<circle cx="${G.c[0].toFixed(0)}" cy="${G.c[1].toFixed(0)}" r="40" fill="transparent" stroke="none"/>`:'')+(G.d?`<path d="${G.d}" style="fill:${fill}"/>`:`<rect x="8" y="446" width="100" height="92" rx="12" style="fill:${fill}" stroke-dasharray="7 5"/>`);
   return `<g class="tile${s.sel===r.id?' sel':''}" style="--i:${ri}" data-reg="${r.id}" tabindex="0" role="button" aria-label="${esc(r.l)} : ${txt}">${sh}<text x="${X.toFixed(0)}" y="${(Y-3).toFixed(0)}" class="tc" style="fill:${ink}">${r.c}</text><text x="${X.toFixed(0)}" y="${(Y+16).toFixed(0)}" class="tv" style="fill:${ink}">${txt}</text></g>`});
- return `<svg class="map" viewBox="0 0 580 565" role="group" aria-label="Carte des régions">${tiles.join('')}</svg>`;
+ return `<svg class="map" viewBox="0 0 580 565" role="group" aria-label="Carte des régions">${tiles.join('')}${scale?villesH():''}</svg>`;
 }
-// ===== Cartogramme des départements (lot E) =====
-function cartoPos(deps){const n=deps.length,P=deps.map(d=>DEP_LL[d.code]||[0,0]);const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);
- const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),G=Math.max(2,Math.ceil(Math.sqrt(n)*1.3)),k=Math.cos(46*Math.PI/180);
- const sp=Math.max((x1-x0)*k,y1-y0)||1,used={},out={};
- deps.map((d,i)=>({d,i})).sort((a,b)=>b.d.population-a.d.population).forEach(({d,i})=>{const gx=(P[i][0]-x0)*k/sp*(G-1),gy=(y1-P[i][1])/sp*(G-1);let best=null;
-  for(let x=0;x<G+2;x++)for(let y=0;y<G+2;y++){if(used[x+','+y])continue;const e=(x-gx)**2+(y-gy)**2;if(!best||e<best.e)best={x,y,e}}used[best.x+','+best.y]=1;out[d.code]=best});
- const mx=Math.min(...Object.values(out).map(p=>p.x)),my=Math.min(...Object.values(out).map(p=>p.y));for(const c in out){out[c].x-=mx;out[c].y-=my}return out}
-function cartoH(rid){const deps=DEPS.filter(d=>d.region===rid);if(!deps.length)return '';const D=parrD(),pos=rid==='om'?Object.fromEntries(deps.map((d,i)=>[d.code,{x:i,y:0}])):cartoPos(deps);
- const W=Math.max(...Object.values(pos).map(p=>p.x))+1,H=Math.max(...Object.values(pos).map(p=>p.y))+1,clos=s.week>DEADLINE;
- const tl=deps.map(d=>{const n=D[d.code]||0,p=pos[d.code],cls=n>=PARR_MAX?'full':n>0?'some':'';
-  return `<li class="dt ${cls}" style="grid-column:${p.x+1};grid-row:${p.y+1};--f:${Math.min(1,n/PARR_MAX).toFixed(2)}" title="${esc(d.nom)} : ${n} parrainage${n>1?'s':''}, ${d.communes} communes, ${d.population.toLocaleString('fr-FR')} habitants"><b>${d.code}</b><span>${esc(d.nom)}</span><i>${n}${n>PARR_MAX?' ⚠':''}</i></li>`}).join('');
- const vs=VILLES.filter(v=>v.reg===rid),M=maires();
- const mv=vs.map(v=>{const k=M[v.id].sup,kc=k&&cand(k);return `<li><b>${esc(v.nom)}</b> · ${esc(v.maire)} (${v.party==='div'?'sans étiquette':esc(pName(v.party))})<span class="sub">${k==='me'?'vous soutient':kc?'soutient '+esc(kc.name):'ne soutient personne'}</span></li>`}).join('');
- return `<div class="carto"><h4>Vos parrainages dans la région${clos?' (clos)':''}</h4><ol class="dts" style="--w:${W};--h:${H}" aria-label="Parrainages par département">${tl}</ol><p class="sub">Au-delà de ${PARR_MAX} signatures dans un département, elles ne comptent plus (⚠).${clos?'':' Une tournée des maires vise la région sélectionnée.'}</p>${mv?`<h4>Maires des grandes villes</h4><ul class="mrs">${mv}</ul>`:''}</div>`}
-function regPanel(reg){
- const r=RG(s.sel),ids=Object.keys(reg),top=ids.map(id=>({k:cand(id),v:reg[id][r.id]})).filter(x=>x.k).sort((a,b)=>b.v-a.v).slice(0,3);
- return `<div class="regp"><div><h3>${esc(r.l)}</h3><p class="sub">${f1(r.pop).replace(',0','')} millions d’habitants${s.me.home===r.id?' · votre fief':''}</p>
- <ol class="mini">${top.map(x=>`<li><i class="sw" style="background:${x.k.col}"></i>${esc(x.k.name)}${x.k.me?' (vous)':''}<b>${f1(x.v)} %</b></li>`).join('')}</ol></div>
- <div class="compo">${SEGS.map(g=>`<div><span>${g.s}</span><i style="width:${(COMP[r.id][g.id]*100/0.4*100/100).toFixed(0)}%"></i><b>${Math.round(COMP[r.id][g.id]*100)} %</b></div>`).join('')}</div>${cartoH(r.id)}</div>`;
-}
+// ===== Détail de la carte : région, département ou ville touchée =====
+function mselIs(t,id){const m=s.msel;return !!m&&m.t===t&&m.id===id}
+// taux de chômage au sens du recensement 2023, par région (calcul à partir de EMP T3 et EMP T4)
+const CHOM_RP=(()=>{const o={},R=(ELECTORAT||{}).regions||{},acc={};for(const k in R){const r=R[k],g=r.region_jeu||k,a=acc[g]=acc[g]||{e:0,c:0};
+ for(const x of Object.values(r.actifs_15_64_par_groupe||{}))a.e+=x.dont_emploi||0;a.c+=r.chomeurs_15_64||0}
+ for(const g in acc)if(acc[g].e)o[g]=100*acc[g].c/(acc[g].e+acc[g].c);return o})();
+// ===== Estimations du jeu (pas des chiffres réels) : PIB par habitant et budget des collectivités =====
+// PIB par habitant : PIB 2025 de la fiche pays (Insee) / population de référence 2023, modulé par région selon la part de cadres
+// (recensement 2023) et le chômage (CHOM_RP), puis recalé pour que la moyenne nationale pondérée retombe sur le chiffre national.
+// Département : valeur de la région × (population / moyenne des départements de la région)^0,12, bornée entre 0,85 et 1,2.
+const EST_PIB=(()=>{const o={reg:{},dep:{},nat:0},R=(ELECTORAT||{}).regions||{},A={};let c=0,p=0;
+ for(const k in R){const r=R[k],g=r.region_jeu||k,a=A[g]=A[g]||{c:0,p:0},q=r.pop15_par_groupe||{};a.c+=q.cadres||0;a.p+=q.ensemble||0;c+=q.cadres||0;p+=q.ensemble||0}
+ const popR={};DEPS.forEach(d=>popR[d.region]=(popR[d.region]||0)+d.population);const pop=DEPS.reduce((a,d)=>a+d.population,0);o.nat=PT_PIB()*100*1e9/pop;
+ const chN=Object.keys(CHOM_RP).reduce((a,g)=>a+CHOM_RP[g]*(popR[g]||0),0)/pop,raw={};
+ for(const g in popR){const a=A[g];raw[g]=a&&a.p?Math.pow((a.c/a.p)/(c/p),.5)*Math.pow(chN/(CHOM_RP[g]||chN),.3):1}
+ const k=pop/Object.keys(raw).reduce((s,g)=>s+raw[g]*popR[g],0);for(const g in raw)o.reg[g]=o.nat*raw[g]*k;
+ for(const g in popR){const ds=DEPS.filter(d=>d.region===g),m=popR[g]/ds.length;ds.forEach(d=>o.dep[d.code]=o.reg[g]*clamp(Math.pow(d.population/m,.12),.85,1.2))}
+ return o})();
+// Budget : population × dépense moyenne par habitant (ordre de grandeur, réglage du jeu). Corse et outre-mer : collectivités uniques
+// (compétences de région et de département) ; Paris : ville et département à la fois.
+const BUD_HAB={reg:560,dep:1150,vil:1600},BUD_X={reg:{cor:2.6,om:2.6},vil:{paris:2.8}};
+function estBud(t,id,pop){return pop*BUD_HAB[t]*(((BUD_X[t]||{})[id])||1)}
+const eurM=x=>x>=1e9?f1(x/1e9)+' Md€':Math.round(x/1e6).toLocaleString('fr-FR')+' M€';
+function zoneOf(){const m=s.msel;if(m&&m.t==='dep'&&DEPX[m.id])return {t:'dep',d:DEPX[m.id],rid:DEPX[m.id].region};
+ if(m&&m.t==='vil'){const v=VILLES.find(x=>x.id===m.id);if(v)return {t:'vil',v,d:DEPX[v.dep],rid:v.reg}}
+ const rid=(m&&m.t==='reg'&&RG(m.id)?m.id:null)||(RG(s.sel)?s.sel:null)||s.me.home||'idf';return {t:'reg',rid}}
+function zoomH(reg){const Z=zoneOf(),r=RG(Z.rid),D=parrD(),M=maires(),rdeps=DEPS.filter(d=>d.region===Z.rid);
+ const nom=Z.t==='vil'?Z.v.nom:Z.t==='dep'?Z.d.nom:r.l,kind=Z.t==='vil'?'Grande ville · '+esc(Z.d?Z.d.nom:'')+', '+esc(r.l):Z.t==='dep'?'Dép. '+esc(Z.d.code)+' · '+esc(r.l):'Région'+(s.me.home===r.id?' · votre fief':'');
+ const popN=Z.t==='vil'?Z.v.population:Z.t==='dep'?Z.d.population:rdeps.reduce((a,d)=>a+d.population,0);
+ const popT=popN>=1e6?f1(popN/1e6).replace(',0','')+' millions d’habitants':popN.toLocaleString('fr-FR')+' hab.';
+ const loc=Z.t!=='reg'?' <span class="zr">région</span>':'';
+ // parrainages
+ const pv=Z.t==='reg'?rdeps.reduce((a,d)=>a+Math.min(D[d.code]||0,PARR_MAX),0):D[Z.d.code]||0;
+ const pT=Z.t==='reg'?`${pv} valables · ${rdeps.filter(d=>D[d.code]>0).length} départements sur ${rdeps.length}`:`${pv} / ${PARR_MAX}${Z.t==='vil'?' dans le département':''}${pv>PARR_MAX?' ⚠ au-delà de '+PARR_MAX+', ils ne comptent plus':''}`;
+ // indicateurs clés
+ const ch=CHOM_RP[Z.rid],S=((ELECTORAT||{}).sources||{}).rp2023;
+ const pib=Math.round((Z.t==='reg'?EST_PIB.reg[Z.rid]:EST_PIB.dep[Z.d.code])/100)*100,bud=estBud(Z.t,Z.t==='vil'?Z.v.id:Z.t==='dep'?Z.d.code:Z.rid,popN);
+ const ind=`<div class="zind"><div title="Taux de chômage des 15-64 ans au recensement 2023 (Insee), calculé pour la région${Z.t!=='reg'?' (valeur de la région)':''}"><span>Chômage</span><b>${ch!=null?f1(ch)+' %':'—'}</b></div>
+ <div title="Estimation du jeu : PIB 2025 (Insee) par habitant, modulé selon la part de cadres et le chômage${Z.t==='vil'?' ; valeur du département':''}"><span>PIB / hab.*</span><b>${pib.toLocaleString('fr-FR')} €</b></div>
+ <div title="Estimation du jeu : population × dépense moyenne par habitant (ordre de grandeur)"><span>Budget*</span><b>${eurM(bud)}</b></div></div>`;
+ // les trois candidats en tête (modèle du jeu, par région)
+ const top=Object.keys(reg).map(id=>({k:cand(id),v:reg[id][Z.rid]})).filter(x=>x.k&&x.v!=null).sort((a,b)=>b.v-a.v).slice(0,3);
+ const sel=s.sel===Z.rid;
+ return `<section class="card zoom" aria-live="polite"><div class="zh"><div class="zn"><h2 class="h3">🔎 ${esc(nom)}</h2><p class="sub">${kind} · ${popT}</p></div>${s.phase==='play'?`<button class="sm zsel${sel?' on':''}" data-zsel="${Z.rid}" aria-pressed="${sel}" title="Région ciblée par vos tournées et meetings">${sel?'🎯 Ciblée':'🎯 Cibler'}</button>`:''}</div>
+ ${ind}
+ <div class="zgrid"><div><h3 class="zt">En tête${loc}</h3><ol class="mini">${top.map(x=>`<li><i class="sw" style="background:${x.k.col}"></i>${esc(x.k.name)}${x.k.me?' (vous)':''}<b>${f1(x.v)} %</b></li>`).join('')}</ol></div></div>
+ <p class="zfn"><span>✍️ Vos parrainages : <b>${pT}</b></span><span>* Estimation du jeu</span></p></section>`}
+// sous la carte : électorat et personnalités du lieu touché
+function zoomPersH(){const Z=zoneOf(),r=RG(Z.rid),M=maires(),nom=Z.t==='vil'?Z.v.nom:Z.t==='dep'?Z.d.nom:r.l,loc=Z.t!=='reg'?' <span class="zr">région</span>':'';
+ const comp=`<div class="zcomp">${SEGS.map(g=>{const c=COMP[Z.rid][g.id];return `<div title="${esc(g.l)}"><span>${SEG_IC&&SEG_IC[g.id]?SEG_IC[g.id]+' ':''}${g.s}</span><b>${c<.01?f1(c*100):Math.round(c*100)} %</b><i style="width:${Math.min(100,c*100/0.35).toFixed(0)}%"></i></div>`}).join('')}</div>`;
+ const vs=Z.t==='vil'?[Z.v]:VILLES.filter(v=>Z.t==='dep'?v.dep===Z.d.code:v.reg===Z.rid);
+ const mv=vs.map(v=>{const k=(M[v.id]||{}).sup,kc=k&&cand(k);return `<li class="zm"><i class="pdot" style="background:${pCol(v.party)}"></i><span><b>${esc(v.maire)}</b><small>Maire de ${esc(v.nom)} · ${v.party==='div'?'sans étiquette':esc(pName(v.party))} · ${k==='me'?'vous soutient':kc?'soutient '+esc(kc.name):'ne soutient personne'}</small></span></li>`}).join('');
+ const dep=Z.t==='reg'?null:Z.d.code,pp=PERS.filter(x=>x.ch!=='cad'&&(dep?x.dep===dep:x.reg===Z.rid)).map(x=>pers(x.id)).sort((a,b)=>b.inf-a.inf||b.nl-a.nl).slice(0,4);
+ return `<section class="card zoom2"><h2 class="h3">${esc(nom)} : électorat et personnalités</h2><div class="zgrid"><div><h3 class="zt">Électorat${loc}</h3>${comp}</div>
+ <div><h3 class="zt">Personnalités influentes</h3>${mv||pp.length?`<ul class="zpers">${mv}</ul><div class="zpp">${pp.map(persRow).join('')}</div>`:'<p class="sub">Aucune.</p>'}</div></div>
+ <p class="zfn">Électorat et intentions de vote par région (modèle du jeu, recensement 2023) ; élus : personnages fictifs.</p></section>`}
 // mini-courbe des six dernières semaines (lot A) pour une valeur suivie dans s.hist
 function spark(key,cur){const v=[...s.hist.slice(-6).map(h=>h[key]).filter(x=>x!=null),cur];if(v.length<3)return '';const lo=Math.min(...v),hi=Math.max(...v),r=hi-lo||1,W=54,H=16;
  const d=v.map((x,i)=>`${(i*W/(v.length-1)).toFixed(1)},${(H-1-(x-lo)/r*(H-2)).toFixed(1)}`).join(' '),up=v[v.length-1]>=v[0];return `<svg class="spk ${up?'up':'dn'}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline points="${d}"/></svg>`}
 function chip(l,v,cls,why,sp){return why?`<button class="chip${cls?' '+cls:''}" data-why="${why}" aria-label="${l} : ${String(v).replace(/<[^>]*>/g,'')}. Pourquoi ?"><span>${l} <i class="q" aria-hidden="true">?</i></span><b>${v}</b>${sp||''}</button>`:`<div class="chip${cls?' '+cls:''}"><span>${l}</span><b>${v}</b></div>`}
 
 function metaH(){
- const sv='<button class="new" data-saves>Sauvegardes</button>';
+ const sv='<button class="new" data-aide>En savoir plus</button><button class="new" data-saves>Sauvegardes</button>';
  if(s.phase==='setup')return `<span>Partis et personnages fictifs</span>${sv}`;
  const me=s.me,nb=`${sv}<button class="new" data-ask>Nouvelle partie</button>`;
  const who=`<span class="mewho">${av(me.name,me.col,30)}<span><b>${esc(me.name)}</b><br>${esc(pName(me.party))}</span></span>`;
- if(s.phase==='play')return `${who}<span>Semaine du ${wk(s.week)} ${wkDate(s.week).getFullYear()}<br>1<sup>er</sup> tour dans ${pl(TURNS-s.week,'semaine')}</span><span class="pa" aria-label="Actions restantes : ${SLOTS.filter(S=>(s.sl||{})[S.id]).map(S=>S.l.toLowerCase()).join(', ')||'aucune'}">${SLOTS.map(S=>`<i class="${(s.sl||{})[S.id]?'on':''}" title="${S.l}"></i>`).join('')}</span>${nb}`;
+ if(s.phase==='play')return `${who}<span>Semaine du ${wk(s.week)} ${wkDate(s.week).getFullYear()}<br>1<sup>er</sup> tour dans ${pl(TURNS-s.week,'semaine')}</span><span class="pa" aria-label="Actions gratuites restantes : ${s.ap}">${[0,1].map(i=>`<i class="${i<s.ap?'on':''}"></i>`).join('')}</span>${nb}`;
  const lab={out:'Fin de campagne',r1:'1er tour · dimanche 18 avril 2027',r2:'Entre-deux-tours',fin:'2nd tour · dimanche 2 mai 2027'}[s.phase];
  return `${who}<span>${lab}</span>${nb}`;
 }
@@ -102,7 +157,7 @@ function vSetup(){
  const su=s.setup,mov=su.party==='mov',P=mov?null:pObj(su.party),col=mov?MOVCOL:P.col,pr=PROFILES.find(p=>p.id===su.prof);
  return `<div class="setup"><div class="sform">
  <h2 class="big">Qui veut l’Élysée&nbsp;?</h2>
- <p class="lead">Lundi 14 décembre 2026. Dix-huit semaines avant le premier tour, le 18 avril. Gagnez la primaire de votre parti ou lancez votre mouvement, réunissez 500 parrainages, bâtissez un programme qui parle aux bons électeurs, tenez votre équipe et vos finances, puis rassemblez au second tour.</p>
+ <p class="lead">Lundi 20 avril 2026. Un an avant le premier tour, le 18 avril 2027. Gagnez la primaire de votre parti ou lancez votre mouvement, réunissez 500 parrainages, bâtissez un programme qui parle aux bons électeurs, tenez votre équipe et vos finances, puis rassemblez au second tour.</p>
  <label for="nm">Nom de votre candidat·e</label><input type="text" id="nm" maxlength="28" value="${esc(su.name)}" autocomplete="off">
  <h3>Votre parcours</h3><div class="pick">${PROFILES.map(p=>`<button class="opt${p.id===su.prof?' sel':''}" data-prof="${p.id}" aria-pressed="${p.id===su.prof}"><b>${p.name}</b><span>${p.d}</span></button>`).join('')}</div>
  <h3>Votre camp</h3><div class="pick">${PARTIES.map(p=>`<button class="opt${p.id===su.party?' sel':''}" data-party="${p.id}" aria-pressed="${p.id===su.party}"><b><i class="sw" style="background:${p.col}"></i>${p.name}</b><span>${p.fam} · primaire face à ${p.cand}</span><span class="diff">Difficulté : ${p.diff.toLowerCase()}</span></button>`).join('')}<button class="opt${mov?' sel':''}" data-party="mov" aria-pressed="${mov}"><b><i class="sw" style="background:${MOVCOL}"></i>Créer mon mouvement</b><span>Pas de primaire, programme à écrire, zéro parrainage</span><span class="diff">Difficulté : difficile</span></button></div>
@@ -120,18 +175,38 @@ const TUTO=[
  {hl:'poll',t:'Bienvenue au QG',p:()=>`Voici les intentions de vote. Votre ligne est encadrée. Pour être élu·e, il faut finir dans les deux premiers le 18 avril, puis gagner le duel du 2 mai.`},
  {hl:'map',t:'La carte électorale',p:()=>`Chaque case est une région, colorée selon le candidat en tête. Touchez-en une : votre prochain meeting s’y tiendra. Visez les régions peuplées ou celles où votre camp est déjà fort.`},
  {hl:'chips',t:'Vos chiffres',p:()=>`Énergie, image, argent, parrainages… Touchez n’importe quelle pastille pour savoir d’où vient le chiffre et comment l’améliorer.`},
- {hl:'acts',t:'Votre agenda',p:()=>`Chaque semaine : une action pour vous, une pour votre équipe, une pour votre parti. ${inPrim()?`D’abord la primaire, le ${fmtD(new Date(START[0],START[1],START[2]+7*PRIM_END+6))} : une « Tournée des fédérations » convainc les adhérents.`:s.me.party==='mov'?'Un mouvement se structure d’abord : la « Convention fondatrice » apporte militants et notoriété.':'Pensez aux parrainages : il en faut 500 avant mars.'} Jouez une action maintenant.`},
+ {hl:'acts',t:'Votre agenda',p:()=>`Chaque semaine : deux actions gratuites, puis chaque action en plus coûte de plus en plus cher. Glissez-les sur les jours de la semaine. ${inPrim()?`D’abord la primaire, le ${fmtD(new Date(START[0],START[1],START[2]+7*PRIM_END+6))} : une « Tournée des fédérations » convainc les adhérents.`:s.me.party==='mov'?'Un mouvement se structure d’abord : la « Convention fondatrice » apporte militants et notoriété.':'Pensez aux parrainages : la course s’ouvre à la rentrée, il en faut 500 avant mars.'} Jouez une action maintenant.`},
  {hl:'acts',t:'Programme et alliances',p:()=>`L’onglet Programme rassemble trente mesures chiffrées : proposez-en, opposez-vous à d’autres, choisissez jusqu’à trois mesures phares. Plus tard, un petit parti pourra « Proposer une union » à un voisin idéologique, et tout candidat pourra négocier des ralliements contre un ministère.`},
- {hl:'acts',t:'Fin de semaine',p:()=>`Une fois vos actions jouées, touchez « Terminer la semaine ». Adversaires et événements entrent alors en jeu, et la une du samedi fait le bilan. Bonne campagne !`}
+ {hl:'acts',t:'Fin de semaine',p:()=>`Une fois vos actions jouées, touchez le gros bouton « Avancer », en bas à droite. Adversaires et événements entrent alors en jeu, et la une du samedi fait le bilan. Bonne campagne !`}
 ];
-const tutoOn=()=>s.phase==='play'&&s.tuto!=null&&s.tuto<TUTO.length&&s.tab==='qg';
+const tutoTab=i=>i<3?'sond':'qg';
+const tutoOn=()=>s.phase==='play'&&s.tuto!=null&&s.tuto<TUTO.length&&s.tab===tutoTab(s.tuto);
 const tutoHl=()=>tutoOn()?TUTO[s.tuto].hl:'';
 function tutoH(){
  if(!tutoOn())return '';const T=TUTO[s.tuto],last=s.tuto===TUTO.length-1;
  return `<section class="card tuto" aria-live="polite"><p class="kick">Tutoriel · étape ${s.tuto+1} sur ${TUTO.length}</p><h2 class="h2">${T.t}</h2><p>${T.p()}</p><div class="row2"><button class="btn sm alt" data-tuto="next">${last?'Terminer le tutoriel':'Suivant'}</button><button class="btn sm ghost" data-tuto="skip">Passer le tutoriel</button></div></section>`;
 }
-const tutoAdv=from=>{if(s.tuto===from)s.tuto++};
+const tutoAdv=from=>{if(s.tuto===from){s.tuto++;if(s.tuto<TUTO.length)s.tab=tutoTab(s.tuto)}};
 
+// ===== En savoir plus : toutes les explications, rangées par onglet (bouton dans le bandeau) =====
+const AIDE=[
+ ['gen','Règles du jeu',()=>`<p>Chaque semaine, deux actions gratuites (les suivantes coûtent de plus en plus cher), puis la presse, les adversaires et les événements. Votre score se calcule catégorie par catégorie et région par région : socle électoral, programme comparé aux attentes, dynamique (qui retombe chaque semaine), image, notoriété, présence sur le terrain.</p><p>Primaire en juin si vous êtes dans un parti. 500 parrainages d’au moins 30 départements avant le vendredi ${fmtD(new Date(START[0],START[1],START[2]+7*DEADLINE+4))}. Plafond légal de dépenses de 16,851 M€ ; au-dessus de 5 % au premier tour, l’État rembourse jusqu’à 47,5 % de ce plafond, sinon 4,75 %. Six ministères à promettre. Les petits partis peuvent sceller jusqu’à deux unions avec un voisin (une pour un mouvement). Le niveau de jeu règle la vigueur des adversaires, indépendamment du camp.</p><p>Partis, personnes, médias et entreprises sont fictifs ; les chiffres présentés comme réels sont sourcés, ceux calculés par le jeu sont signalés.</p>`],
+ ['sond','Accueil : sondage, journal et carte',()=>`<p>Le sondage reste affiché à gauche quel que soit l’onglet. Au centre, le journal de campagne et, dessous, le détail de ce que vous touchez sur la carte (région, département ou grande ville : population, chômage, parrainages, candidats en tête, électorat, personnalités) ; à droite, la carte. La carte passe des régions aux départements d’un bouton ; trois vues : qui mène, votre score, vos parrainages (plus la couleur est forte, plus vous en avez). Les points sont les grandes villes, à la couleur du parti de leur maire. Les barres sont la modélisation du jeu ; la moyenne des quatre instituts fictifs est affichée dessous. Un écart de deux ou trois points entre instituts est normal : regardez la tendance.</p><p>Touchez une région sur la carte pour y cibler meetings et tournées : la région ciblée s’affiche sous la carte.</p>`],
+ ['qg','Agenda',()=>`<p>Touchez une semaine dans la barre du bas pour ouvrir son agenda : celle en cours pour agir, une semaine passée pour revoir ce qui a été fait, une semaine à venir pour voir ce qui est réservé.</p><p>2 actions gratuites par semaine, puis un surcoût croissant. Glissez une action sur un jour, ou touchez un jour puis une action. Certaines actions se réservent à l’avance (grandes salles, livre-programme). Pendant les trêves, les médias portent moins.</p><p>Pastille de chaque action : qui agit (vous, l’équipe, le parti). Une action d’équipe peut échouer selon la compétence et la loyauté du lieutenant.</p>`],
+ ['profil','Profil',()=>`<p>Leviers : contribution de chaque élément à votre attractivité, par rapport à un candidat moyen (échelle ×10). Image et dynamique reviennent peu à peu vers leur niveau de départ.</p>`],
+ ['elec','Électorat',()=>`<p>Onze catégories tirées du recensement 2023 de l’Insee, pondérées par leur poids et leur participation. Barre : votre score ; trait : le candidat en tête. Les thèmes clés de chaque catégorie sont colorés selon votre position : en phase, à mi-chemin, en décalage, sans position.</p>`],
+ ['prog','Programme',()=>`<p>Votre programme tient en cinq grands dossiers. Dans chacun, choisissez une mesure phare dans le menu, puis réglez-la au curseur : c’est votre promesse (une action). Chaque catégorie d’électeurs préfère un cran : une promesse qui rapproche le pays de ce cran la séduit, une promesse qui l’en éloigne la fait fuir. Votre parti a aussi sa ligne : s’en écarter fâche les militants.</p><p>Changer ou retirer une promesse coûte cher en image (d’autant plus que la campagne avance et que l’écart est grand) et ouvre une fenêtre « girouette » de trois semaines.</p><p>Chiffres : le coût de chaque cran est un calcul à partir des chiffrages sourcés des mesures quand ils existent, sinon une estimation du jeu, toujours indiquée. Croissance, chômage, prix et climat sont des estimations du jeu.</p>`],
+ ['lois','Lois',()=>`<p>Chaque grand dossier compte trois projets de loi, chacun de trois mesures au moins. Le losange marque le cran en vigueur ; un tiret, une mesure qui n’existe pas aujourd’hui. Pour rédiger un texte, réglez chaque mesure au curseur (ou laissez-la inchangée), puis choisissez le rédacteur. Présenter puis déposer : chaque étape est une action.</p><p>Un texte qui trahit votre promesse coûte de l’image au dépôt ; une loi adoptée qui la tient vous en rapporte. Adoptée, une loi change les crans en vigueur et les indicateurs du pays (étiquetés « fiction »).</p><p>Le texte passe à l’Assemblée nationale puis au Sénat. Chaque groupe vote selon la distance entre le texte et sa ligne ; vos parlementaires suivent votre consigne selon leur loyauté. Les adversaires déposent aussi des textes : votre consigne doit respecter vos promesses.</p>`],
+ ['pays','Le pays',()=>`<p>${esc(FP.meta.titre)}, au ${new Date(FP.meta.date_de_reference).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}. Chiffres réels et sourcés ; ce qui est calculé par le jeu est signalé. La partie commence en avril 2026, mais la fiche reste celle de décembre 2026.</p><p>« Avec vous » : prévision 2027 corrigée de l’écart de déficit de votre programme (calcul). Le lien entre un atout et les mesures est un réglage du jeu. Entreprises et patrons sont fictifs, les chiffres de secteur réels ; une entreprise ne peut pas financer une campagne (code électoral, art. L52-8).</p>`],
+ ['monde','Le monde',()=>`<p>Pays réels, dirigeants fictifs. L’accueil dépend de votre programme. L’action « Voyage à l’étranger » permet de rencontrer un dirigeant et fait monter votre stature.</p>`],
+ ['medias','Médias',()=>`<p>Règles réelles de l’Arcom pour 2027 : équité du 4 janvier au 15 mars, équité renforcée jusqu’au 4 avril, égalité ensuite. Les médias, les minutes et les lignes éditoriales sont fictifs. Avant la période électorale, les médias vous laissent la moitié de la place qu’ils donnent aux autres ; ensuite ils s’y tiennent : en retard, on vous invite plus volontiers ; en avance, on vous refuse.</p><p>Jauge : votre part du temps de parole depuis le début de la période ; trait : la part que le régime vous réserve. Débats télévisés : face au candidat juste devant vous (le favori au grand débat), deux ou trois thèmes ; attaquer bat rassembler, expliquer bat attaquer, rassembler bat expliquer.</p>`],
+ ['pv','Le pouvoir',()=>`<p>Compositions fictives : 577 députés et 348 sénateurs ; une motion de censure doit réunir 289 députés. Le bilan du président sortant pèse sur le candidat de sa majorité.</p>`],
+ ['team','Équipe',()=>`<p>Un lieutenant dans sa spécialité compte un point de compétence de plus. Bien plus ambitieux que loyal, il peut trahir ; deux rivaux en poste finissent par s’écharper. Recruter coûte une action et des frais d’arrivée ; les talents ne rejoignent que les candidats assez hauts.</p>`],
+ ['parti','Le parti',()=>`<p>Noms, mandats et répartition par département inventés pour le jeu. Les élus peu loyaux peuvent rejoindre un adversaire ou critiquer la campagne ; l’unité du parti tire leur loyauté. Un secrétariat loyal stabilise l’unité ; un trésorier influent fait mieux rapporter la boutique. Chaque action sur une personne compte comme une action.</p>`],
+ ['argent','Argent',()=>`<p>Deux caisses : celle du parti (aide publique, cotisations, charges) et celle de la campagne (dons, frais, plafond légal). Les voix, parlementaires et la parité de votre parti sont fictifs ; les règles et les taux sont réels et sourcés. Au-delà du plafond, le compte est rejeté et rien n’est remboursé.</p>`],
+ ['adv','Adversaires',()=>`<p>Courbe : trait épais = vous ; zone colorée = écart entre instituts ; pointillés = score de la 2<sup>e</sup> place, à dépasser pour se qualifier ; points en bas = faits marquants.</p>`]];
+function aideModal(){const cur=s.phase==='play'?s.tab:'gen',L=AIDE.slice().sort((a,b)=>(b[0]===cur)-(a[0]===cur));
+ return `<p class="kick">En savoir plus</p><h3>Comment ça marche</h3>${L.map(([id,t,b])=>`<details class="aide"${id===cur?' open':''}><summary>${t}</summary>${b()}</details>`).join('')}<div class="row2"><button class="btn alt" data-close>Fermer</button></div>`}
 // « pourquoi ? » : explication de chaque chiffre à partir de l'état réel de la partie
 const recent=re=>s.log.filter(e=>e.w>=s.week-1&&re.test(e.t)).slice(0,5);
 const ul=a=>a.length?`<ul class="whyl">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`:'';
@@ -142,6 +217,12 @@ function whyH(id){
   return {t:'Au cœur du débat',b:`<p>Chaque thème a un poids dans la campagne : les mesures d’un thème très discuté comptent davantage dans le choix des électeurs, pour vous comme pour vos adversaires.</p>${ul(T.map(([t,v])=>`<b>${esc(MTH_L[t]||t)}</b> ×${f1(v)}`))}<p class="sub">Une mesure phare ajoute 0,25 au poids de son thème ; un événement de 0,15 à 0,4. Le poids revient vers 1 de 15 % par semaine. Parler de vos thèmes forts, c’est choisir le terrain du combat.</p>`}}
  if(id==='parti'){const p=s.pt,mov=s.me.party==='mov';
   return {t:`${mov?'Votre mouvement':'Votre parti'} : santé ${sante()}/100`,b:`<p>La santé du parti rend ses actions plus ou moins efficaces (×${f1(pf())}). Elle combine quatre éléments :</p>${ul([`Militants : <b>${Math.round(s.st.mil*1000).toLocaleString('fr-FR')}</b> (35 points au plus, plein à 14 000)`,`Unité : <b>${Math.round(p.unite)}/100</b> (25 points). Elle baisse avec les ruptures de ligne, les revirements et les apports à la campagne ; elle remonte avec les conventions et les consultations. Sous 35, des frondes éclatent.`,`Trésorerie du parti : <b>${eur(p.cash)}</b> (20 points, plein à 2,5 M€). Les cotisations des militants et des élus la remplissent chaque semaine.`,`Élus locaux : <b>${p.elus.toLocaleString('fr-FR')}</b> (20 points, plein à 500)`])}<p class="sub">Les actions du parti menées pour votre campagne (porte-à-porte, affichage, convention) comptent dans le plafond légal des dépenses.</p>`}}
+ if(id==='electorat'){const S=EL.sources,cat=id=>EL.categories.find(c=>c.id===id);return {t:'D’où viennent les onze catégories',b:`<p>Les poids viennent du recensement 2023 de l’Insee (personnes de 18 ans ou plus, ${f1(ELC.n/1e6)} millions, étrangers compris : c’est une approximation du corps électoral). La participation part des 77 % de votants au 1<sup>er</sup> tour de 2022 et suit l’abstention systématique de chaque groupe mesurée par l’Insee. Chiffres dérivés : statut « Calcul ».</p>
+ <div class="eut"><table class="eu"><thead><tr><th>Catégorie</th><th>Poids</th><th>Participation</th></tr></thead><tbody>${SEGS.map(g=>`<tr><th scope="row" style="text-align:left;font-weight:400"><b>${g.l}</b><br><small>${esc(cat(g.id).methode)}</small></th><td style="white-space:nowrap">${f1(g.w*100)} %</td><td style="white-space:nowrap">${Math.round(g.t*100)} %</td></tr>`).join('')}</tbody></table></div>
+ <p class="sub">Mayotte n’a pas encore de résultats détaillés au recensement 2023 : elle n’entre pas dans la composition de l’outre-mer. Le rattachement de chaque catégorie aux grandes familles du jeu (pour les effets des mesures et des événements) est un réglage du jeu.</p>
+ <p class="sub">Sources : Insee, ${srcMini(S.rp2023)} recensement 2023 · ${srcMini(S.fonction_publique)} emploi public · ${srcMini(S.chefs_entreprise)} chefs d’entreprise · ${srcMini(S.participation)} participation 2022.</p>`}}
+ if(id==='sta'){const m=monde(),e=staB('ret')/STA_SEG.ret;return {t:`Stature internationale : ${Math.round(m.sta)} / 100`,b:`<p>Chiffre du jeu (fiction). Votre stature monte quand vous voyagez à l’étranger et quand vous réagissez à un événement international en cohérence avec votre programme. Elle baisse quand vous contredisez votre programme ou boycottez une visite, et revient doucement vers ${STA_0}.</p><p>Au-dessus de 50, elle vous apporte un petit bonus dans toutes les catégories, surtout chez les retraités et les cadres ; en dessous, un petit malus. Effet actuel : ${e>.004?"léger bonus":e<-.004?"léger malus":"neutre"}.</p>`}}
+ if(id==='ten'){const m=monde();return {t:`Tension internationale : ${Math.round(m.ten)} / 100`,b:`<p>Chiffre du jeu (fiction). Elle monte avec les crises et les dépêches inquiétantes, baisse avec les désescalades, et revient vers ${TEN_0}.</p><p>Au-delà de 60, la défense et l’Europe deviennent plus importantes pour les électeurs : vos positions sur ces mesures pèsent davantage.${m.ten>60?' C’est le cas en ce moment.':''}</p>`}}
  if(id==='cote'){const P=s.pv,maj=majC();return {t:`Cote de popularité du président : ${Math.round(P.cote)} %`,b:`<p>Chiffre fictif, propre à la partie. Chaque semaine, l’exécutif prend une décision (réforme, décret, 49.3, déplacement, crise) qui fait monter ou baisser sa cote et met des thèmes au cœur du débat. La cote revient lentement vers ${PRES.cote0} %.</p>${ul([`Elle porte ou freine le candidat de la majorité sortante (${esc(pName(PRES.party))})${maj?`, aujourd’hui ${maj===s.me?'vous':esc(maj.name)}, à ${Math.round((1-P.dist)*100)} %`:''}.`,'Sous 28 %, la tension monte au Parlement : remaniements et motions de censure deviennent probables.','Vos questions au gouvernement (action du parti) font baisser la cote.'])}`}}
  if(id==='instituts'){const L=sondages(),cs=actives().filter(k=>k.id!=='div').sort((a,b)=>P.nat[b.id]-P.nat[a.id]).slice(0,4);
   return {t:'Les instituts de sondage',b:`<p>Quatre instituts fictifs interrogent les électeurs chaque semaine. Leur méthode touche plus ou moins bien certains publics et chaque enquête a sa marge d’erreur : les chiffres diffèrent d’un institut à l’autre. Les barres du QG montrent l’estimation de votre équipe, sans ces biais.</p><div class="scroll"><table><tr><th>Institut</th>${cs.map(k=>`<th>${esc(k.me?'Vous':k.name)}</th>`).join('')}</tr>${L.map(x=>`<tr><td><b>${esc(x.I.l)}</b><br><small>${esc(x.I.m)}</small></td>${cs.map(k=>`<td>${f1(x.v[k.id])}</td>`).join('')}</tr>`).join('')}</table></div>${ul(SONDEURS.map(I=>{const b=Object.entries(I.b);return `<b>${esc(I.l)}</b> : ${b.length?b.map(([g,v])=>`${SEGS.find(x=>x.id===g).s} ${v>1?'sur':'sous'}-représentés`).join(', '):'échantillon équilibré'}`}))}<p class="sub">Un écart de deux ou trois points entre instituts est normal : regardez la tendance plutôt qu’un chiffre isolé.</p>`}}
@@ -176,41 +257,93 @@ function whyH(id){
  return {t:'Pourquoi ?',b:''};
 }
 
-function misH(){const L=(s.missions||[]).map(x=>({x,M:MIS(x.id)})).filter(o=>o.M);if(!L.length)return '';
- return `<div class="mis"><h3>Missions en cours</h3><ul>${L.map(({x,M})=>{const n=x.until-s.week;return `<li><span class="mtag ${x.src}">${x.src==='parti'?(s.me.party==='mov'?'Mouvement':'Parti'):'Campagne'}</span><b>${esc(M.t(x.p))}</b><span class="sub">${esc(M.pr(x.p))} · ${n<=0?'dernière semaine':'encore '+pl(n+1,'semaine')} · récompense : ${RW[M.rw].l}${x.src==='parti'?' · échec : unité −4':''}</span></li>`}).join('')}</ul></div>`}
 function actBtn(x){const w=why(x),cost=x.pcost!=null&&x.pcost?`${eur(x.pcost)} du parti`:x.cost?eur(x.cost):'Gratuit',lab=x.id==='meet'||x.id==='pap'?`${x.t} · ${RG(s.sel).l}`:x.t;
  return `<button class="act" data-act="${x.id}"${w?' disabled':''}><b>${esc(lab)}</b><span>${w?esc(w):x.d}</span><em>${(x.ap??1)?'':'Sans action · '}${cost}${x.en?` · énergie −${x.en}`:''}${x.role||SLOT_OF[x.id]==='eq'&&{spot:1,fonds:1,maires:1}[x.id]?` · risque d’échec ${Math.round(teamFail(x.role||{spot:'pp',fonds:'tre',maires:'elus'}[x.id])*100)} %`:''}</em></button>`}
-function vQG(){
- const P=s.P,cs=actives(),rows=cs.map(k=>({k,v:P.nat[k.id]})).sort((a,b)=>b.v-a.v),max=rows[0].v*1.04;
+// ===== Nouvel écran (lot G) : tableau de bord fixe, agenda à glisser, calendrier, bouton Avancer =====
+const ACAT=[
+ {l:'Terrain',ic:'🚶',ids:['meet','visit','marche','pap','apart','maires','maire','fede','affi','voyage']},
+ {l:'Médias',ic:'📺',ids:['tv','itw','live','tribune','confp','spot','attack','veille','prep']},
+ {l:'Parti et élus',ic:'🏛️',ids:['conv','adh','univ','consult','form','manif','petition','qag','ppl','distance']},
+ {l:'Programme',ic:'📜',ids:['measure','livre']},
+ {l:'Argent',ic:'💶',ids:['fonds','pret','apport','pretp','vente']},
+ {l:'Alliances',ic:'🤝',ids:['union','rally']},
+ {l:'Équipe et repos',ic:'👥',ids:['recruit','rest']}];
+const AIC={pretp:'🏦',vente:'🛍️',fede:'🗳️',conv:'🎉',meet:'🎤',visit:'🤝',tv:'📺',measure:'📜',itw:'🎙️',spot:'📱',fonds:'💶',pret:'🏦',maires:'✍️',recruit:'👤',attack:'⚔️',voyage:'✈️',maire:'🏙️',rally:'🏳️',union:'🔗',prep:'🗂️',veille:'🛡️',adh:'🪪',pap:'🚪',affi:'🪧',univ:'🎓',consult:'📋',ppl:'⚖️',manif:'📣',form:'📚',qag:'❓',distance:'↔️',apport:'💰',rest:'😴',marche:'🧺',tribune:'🖋️',live:'🔴',confp:'🎤',livre:'📕',petition:'📝',apart:'🏠'};
+const ASH={pretp:'Emprunt du parti',vente:'Boutique et gala',fede:'Fédérations',conv:'Convention fondatrice',meet:'Meeting',visit:'Déplacement',tv:'Plateau télé',measure:'Mesures',itw:'Interview',spot:'Numérique',fonds:'Levée de fonds',pret:'Prêt bancaire',maires:'Tournée des maires',recruit:'Recruter',attack:'Attaquer',voyage:'Voyage',maire:'Rallier un maire',rally:'Ralliement',union:'Union',prep:'Fiches',veille:'Riposte',adh:'Adhésions',pap:'Porte-à-porte',affi:'Affichage',univ:'Convention thématique',consult:'Consultation',ppl:'Proposition de loi',manif:'Manifestation',form:'Formation',qag:'Questions au gouvernement',distance:'Distances',apport:'Apport du parti',rest:'Repos',marche:'Marché, usine',tribune:'Tribune',live:'Live',confp:'Conférence de presse',livre:'Livre-programme',petition:'Pétition',apart:'Réunions d’appartement'};
+const SLS={me:'Vous',eq:'Équipe',pa:'Parti'};
+const JOURS=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+function tileA(x){const w=why(x),sl=(x.ap??1)?slotsOf(x)[0]:null,C=actCost(x,parDef(x)),cost=(x.par?'dès ':'')+(C.pcost?eur(x.par?Math.min(...x.par.flatMap(P=>P.o.map((o,i)=>actCost(x,{...parDef(x),[P.id]:i}).pcost))):C.pcost)+' parti':C.cost?eur(x.par?Math.min(...x.par.flatMap(P=>P.o.map((o,i)=>actCost(x,{...parDef(x),[P.id]:i}).cost))):C.cost):'0 €'),
+ risk=x.role||SLOT_OF[x.id]==='eq'&&{spot:1,fonds:1,maires:1}[x.id]?Math.round(teamFail(x.role||{spot:'pp',fonds:'tre',maires:'elus'}[x.id])*100):0,
+ tip=(w||x.d)+(risk?' Risque d’échec '+risk+' %.':'');
+ return `<button class="tl" draggable="${w?'false':'true'}" title="${esc(tip)}" aria-label="${esc(x.t)}. ${esc(tip)} ${esc(cost)}${x.en?', énergie −'+x.en:''}." data-act="${x.id}"${w?' disabled':''}><span class="ic" aria-hidden="true">${AIC[x.id]||'•'}</span><b>${esc(ASH[x.id]||x.t)}</b><em>${cost}${C.en?` · ⚡${C.en}`:''}${C.del?` · 📅 ${C.del} sem.`:''}</em>${sl?`<i class="sb ${sl}">${SLS[sl]}</i>`:''}${x.par?'<i class="st" aria-hidden="true">⚙️</i>':''}</button>`}
+function weekH(){const w0=wkDate(s.week),L=(s.agenda||[]).filter(x=>x.w===s.week);
+ return `<div class="wk">${JOURS.map((j,i)=>{const dt=new Date(w0.getFullYear(),w0.getMonth(),w0.getDate()+i),A=L.filter(x=>x.d===i),sel=s.pday===i;
+  return `<button class="day${sel?' sel':''}${A.length?' full':''}" data-day="${i}" aria-pressed="${sel}" aria-label="${j} ${dt.getDate()}${A.length?' : '+A.map(x=>(ACTS.find(a=>a.id===x.id)||{}).t).join(', '):' : libre'}"><span>${j} ${dt.getDate()}</span><span class="dq" aria-hidden="true">${A.map(x=>(AIC[x.id]||'•')+(x.bk?'📅':'')).join('')}</span></button>`}).join('')}</div>${(s.plan||[]).length?`<p class="sub">📅 Réservé : ${s.plan.slice().sort((a,b)=>a.w-b.w).map(b=>`${esc(ASH[b.id]||b.id)} (semaine du ${wk(b.w)})`).join(' · ')}</p>`:''}`}
+// onglet Sondage (écran de base) : intentions de vote, carte, région ciblée sous la carte
+function pollCard(){const P=s.P,cs=actives(),rows=cs.map(k=>({k,v:P.nat[k.id]})).sort((a,b)=>b.v-a.v),max=rows[0].v*1.04,hl=tutoHl();
  const real=rows.filter(r=>r.k.id!=='div'),qual=real.slice(0,2).some(r=>r.k.me),second=real[1]?real[1].v:0;
- const a=ACTS,acts=visibleActs(),hl=tutoHl();
- const primBox=inPrim()?`<div class="prim"><div class="primh"><b>Primaire de ${esc(pName(s.me.party))}</b><span>Vote des adhérents le dimanche ${fmtD(new Date(START[0],START[1],START[2]+7*PRIM_END+6))}</span></div><div class="duelbar"><i style="width:${s.prim.me.toFixed(0)}%;background:${s.me.col}"></i></div><div class="primh"><span>Vous ${Math.round(s.prim.me)} %</span><span>${esc(s.prim.rival)} ${Math.round(100-s.prim.me)} %</span></div><p class="sub">Estimation interne. Les adhérents récompensent la fidélité à la ligne du parti et les bons sondages. <button class="whyb" data-why="prim">Pourquoi ?</button></p></div>`:'';
- return `${tutoH()}<p class="debat"><b>Au cœur du débat cette semaine :</b> ${topThemes(3).map(t=>esc(MTH_L[t]||t)).join(' · ')||'aucun thème ne domine encore'} <button class="whyb" data-why="debat">Pourquoi ?</button></p><div class="main">
- <section class="card a-poll${hl==='poll'?' hl':''}"><h2 class="h2">Intentions de vote au 1<sup>er</sup> tour</h2><p class="sub">${inPrim()?'Hypothèse où vous êtes le candidat de votre parti. ':''}Variation depuis lundi.</p>
+ const primBox=inPrim()?`<div class="prim"><div class="primh"><b>Primaire · ${fmtD(new Date(START[0],START[1],START[2]+7*PRIM_END+6))}</b><button class="whyb" data-why="prim">?</button></div><div class="duelbar"><i style="width:${s.prim.me.toFixed(0)}%;background:${s.me.col}"></i></div><div class="primh"><span>Vous ${Math.round(s.prim.me)} %</span><span>${esc(s.prim.rival)} ${Math.round(100-s.prim.me)} %</span></div></div>`:'';
+ return `<section class="card d-poll a-poll${hl==='poll'?' hl':''}"><div class="cardh"><h2 class="h3">Sondage · 1<sup>er</sup> tour</h2><button class="whyb" data-why="sondage" aria-label="Pourquoi ce score ?">?</button></div>
  <div class="poll">${rows.map(r=>rowH(r.k,r.v,max,r.v-(s.prev.nat[r.k.id]??r.v),true)).join('')}</div>
- <p class="sub tight">${qual?'Vous seriez qualifié·e pour le second tour.':`Qualification : ${f1(second)} %, il vous manque ${f1(second-P.nat.me)} points.`} <button class="whyb" data-why="sondage">Pourquoi ce score ?</button></p>${sondLine()}${primBox}</section>
- <section class="card a-map${hl==='map'?' hl':''}"><div class="cardh"><h2 class="h2">Carte électorale</h2><div class="seg2"><button data-mm="lead" aria-pressed="${s.mapMode==='lead'}">Qui mène</button><button data-mm="me" aria-pressed="${s.mapMode==='me'}">Votre score</button></div></div>
- <div class="mapw">${mapH(s.mapMode,P.reg)}${regPanel(P.reg)}</div><p class="sub">Carte simplifiée, outre-mer en encadré. Touchez une région pour la cibler avec un meeting ou une tournée des maires, et voir ses départements.</p></section>
- <section class="card a-acts${hl==='acts'?' hl':''}"><div class="acthead"><div><h2 class="h2">Agenda de la semaine</h2><p class="sub">Une action pour vous, une pour votre équipe, une pour votre parti · ${pl(s.ap,'action')} restante${s.ap>1?'s':''}${TREVE.includes(s.week)?' · trêve des confiseurs : médias à moitié efficaces':''}${s.week>=OFFICIAL?' · campagne officielle : temps de parole égal':''}</p></div><button class="btn" data-end>${s.ap>0?'Terminer la semaine':'Semaine suivante'}</button></div>
- <div class="chips${hl==='chips'?' hl':''}">${chip('Énergie',Math.round(s.energy),s.energy<35?'warn':'','energie')}${chip('Image',Math.round(s.me.img),s.me.img<35?'warn':'','image',spark('img',s.me.img))}${chip('Notoriété',Math.round(s.me.not),'','not')}${chip('Trésorerie',eur(s.st.cash),s.st.cash<.3?'warn':'','cash',spark('cash',s.st.cash))}${chip('Dépenses',`${eur(s.st.spent)} / ${f1(CEIL1)}`,'','dep')}${s.st.debt?chip('Dette',eur(s.st.debt),'','dette'):''}${chip('Militants',Math.round(s.st.mil*1000).toLocaleString('fr-FR'),'','mil')}${chip(s.me.party==='mov'?'Mouvement':'Parti',sante()+' / 100',sante()<40?'warn':'','parti')}${chip('Parrainages',s.week>DEADLINE?'Validés':`${parrV().valid} / 500`,s.week<=DEADLINE&&!parrOK()&&DEADLINE-s.week<=3?'warn':'','parr',s.week<=DEADLINE?spark('parr',s.st.parr):'')}</div>
- ${misH()}
- ${SLOTS.map(S=>{const L=acts.filter(x=>slotsOf(x)[0]===S.id),left=(s.sl||{})[S.id]||0;return `<div class="slot3${left?'':' done'}"><div class="slh"><h3>${S.l}</h3><span class="slb">${left?'1 action disponible':'Action faite'}</span></div><p class="sub">${S.d}${S.id==='eq'?` · loyauté moyenne ${f1(avgLoy())}/5`:S.id==='pa'?` · santé du parti ${sante()}/100`:''}${S.id==='me'?' · une mesure peut aussi être portée par le parti':''}</p><div class="acts">${L.map(actBtn).join('')}</div></div>`}).join('')}</section>
- </div>`;
-}
-function vElec(){
- const P=s.P,L=levers(),cs=actives();
- const lv=L.map(x=>{const w=clamp(Math.abs(x.v)/.6*50,0,50);return `<div class="lev"><span><b>${x.l}</b><br><small>${x.h}</small></span><div class="lbar"><i class="${x.v<0?'neg':''}" style="width:${w.toFixed(1)}%;${x.v<0?`right:50%`:`left:50%`}"></i><em></em></div><b class="lv ${x.v>.005?'up':x.v<-.005?'dn':''}">${sg(x.v*10)}</b></div>`}).join('');
- const mxS=Math.max(10,...SEGS.flatMap(g=>cs.map(k=>P.seg[k.id][g.id])))*1.08;
- const rows=SEGS.map(g=>{const v=P.seg.me[g.id],d=v-(s.prev.seg.me?.[g.id]??v),ld=cs.filter(k=>k.id!=='div').sort((a,b)=>P.seg[b.id][g.id]-P.seg[a.id][g.id])[0],lv=P.seg[ld.id][g.id];
-  const key=THEMES.map(t=>({t,sa:PREF[g.id][t.id][1],pr:PREF[g.id][t.id][0]})).sort((a,b)=>b.sa-a.sa).slice(0,3).map(x=>{const p=s.me.pos[x.t.id];const st=p==null?'muet':Math.abs(p-x.pr)<=1?'ok':Math.abs(p-x.pr)>=2?'ko':'mid';return `<span class="th ${st}">${esc(x.t.l)}</span>`}).join('');
-  return `<div class="sgr"><div class="sgh"><b>${g.l}</b><span class="sub">${Math.round(g.w*100)} % des électeurs · participation ${Math.round(g.t*100)} %</span></div>
-  <div class="sgb" role="img" aria-label="${esc(g.l)} : vous ${f1(v)} %, ${ld.me?'en tête':esc(ld.name)+' en tête à '+f1(lv)+' %'}"><i style="width:${(v/mxS*100).toFixed(1)}%;background:${s.me.col}"></i>${ld.me?'':`<em style="left:${(lv/mxS*100).toFixed(1)}%;background:${ld.col}"></em>`}</div>
-  <div class="sgv"><span><b>Vous ${f1(v)} %</b> <small class="${d>.05?'up':d<-.05?'dn':''}">${Math.abs(d)<.05?'stable':sg(d)}</small></span><span class="sub">${ld.me?'Vous êtes en tête':`En tête : ${esc(ld.name)} ${f1(lv)} %`}</span></div><div class="ths">${key}</div></div>`}).join('');
- return `<div class="cols"><section class="card"><h2 class="h2">Pourquoi vous montez ou baissez</h2><p class="sub">Contribution de chaque levier à votre attractivité, par rapport à un candidat moyen. Échelle ×10.</p><div class="levs">${lv}</div></section>
- <section class="card"><h2 class="h2">Votre électorat</h2><p class="sub">Votre score dans chaque catégorie (barre) et celui du candidat en tête (trait de couleur). Les thèmes clés sont colorés selon votre position : en phase, à mi-chemin, en décalage, ou sans position.</p>
- <div class="sgs">${rows}</div>
- <p class="legend"><span class="th ok">En phase</span><span class="th mid">À mi-chemin</span><span class="th ko">En décalage</span><span class="th muet">Sans position</span></p></section></div>`;
-}
+ <p class="sub tight">${qual?'✅ Qualifié·e pour le second tour':`🎯 2<sup>e</sup> place à ${f1(second)} % : il vous manque ${f1(second-P.nat.me)} pts`}</p>${sondLine()}${primBox}</section>`}
+// journal de campagne (au centre de l'accueil)
+function journalH(){const by={};s.log.forEach(e=>(by[e.w]=by[e.w]||[]).push(e.t));const ws=Object.keys(by).sort((a,b)=>b-a);
+ return `<section class="card jrn"><h2 class="h3">📰 Journal de campagne</h2><div class="jrnw"><div class="jrnl">${ws.map(w=>`<h3 class="jw">${+w===s.week?'Cette semaine':'Semaine '+(+w+1)+' · '+wk(+w)}</h3><ul class="logl">${by[w].map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')||'<p class="sub">Rien pour l’instant.</p>'}</div></div></section>`}
+// accueil : journal et détail de la carte au centre, carte à droite
+function vSond(){const P=s.P,hl=tutoHl();
+ return `${tutoH()}<div class="home">${journalH()}
+ <section class="card d-map a-map open${hl==='map'?' hl':''}"><div class="cardh"><h2 class="h3">Carte</h2><div class="seg2"><button data-ms="reg" aria-pressed="${(s.mapScale||'reg')==='reg'}">Régions</button><button data-ms="dep" aria-pressed="${s.mapScale==='dep'}">Départements</button></div></div>
+ <div class="seg2 mmodes">${[['lead','Qui mène'],['me','Votre score'],['parr','Parrainages']].map(([k,l])=>`<button data-mm="${k}" aria-pressed="${s.mapMode===k}">${l}</button>`).join('')}</div>
+ <div class="mapw1">${mapH(s.mapMode,P.reg,s.mapScale||'reg')}</div><p class="sub mapl">● Grandes villes, à la couleur du parti du maire.${s.mapMode==='parr'?' Plus la couleur est forte, plus vous avez de parrainages'+(s.mapScale==='dep'?' (50 au plus comptent par département).':' dans la région.'):''}${s.mapScale==='dep'?' Contours des départements approximatifs, dessinés pour le jeu.':''}</p></section>${zoomH(P.reg)}${zoomPersH()}
+ </div>`}
+// tableau de bord fixe : les pastilles
+function dashH(){const hl=tutoHl(),V=parrV();
+ return `<div class="dash">
+ <div class="chips d-chips${hl==='chips'?' hl':''}">${chip('💶 Trésorerie',eur(s.st.cash),s.st.cash<.3?'warn':'','cash',spark('cash',s.st.cash))}${chip('📣 Notoriété',Math.round(s.me.not),'','not')}${chip('⭐ Image',Math.round(s.me.img),s.me.img<35?'warn':'','image',spark('img',s.me.img))}${chip('⚡ Énergie',Math.round(s.energy),s.energy<35?'warn':'','energie')}${chip('✍️ Parrainages',s.week>DEADLINE?'Validés':`${V.valid} / 500`,s.week<=DEADLINE&&!parrOK()&&DEADLINE-s.week<=3?'warn':'','parr',s.week<=DEADLINE?spark('parr',s.st.parr):'')}${chip(s.me.party==='mov'?'🏛️ Mouvement':'🏛️ Parti',sante()+' / 100',sante()<40?'warn':'','parti')}${chip('🧾 Dépenses',`${eur(s.st.spent)} / ${f1(CEIL1)}`,'','dep')}${s.st.debt?chip('🏦 Dette',eur(s.st.debt),'','dette'):''}${chip('🙋 Militants',Math.round(s.st.mil*1000).toLocaleString('fr-FR'),'','mil')}</div>
+ </div>`}
+function calH(){const marks={[DEADLINE]:['✍️','Clôture des parrainages'],[OFFICIAL]:['📢','Campagne officielle'],[W_DEBAT]:['🎙️','Grand débat'],12:['🎆','14 Juillet'],17:['🏕️','Universités d’été'],19:['🎒','Rentrée'],24:['💶','Budget 2027'],30:['🎤','Investitures'],[W_VOEUX]:['🥂','Vœux'],[PARR_OPEN]:['✍️','Ouverture de la course aux parrainages'],[TURNS-1]:['🗳️','1er tour, dimanche 18 avril'],[TURNS+1]:['🏛️','2nd tour, dimanche 2 mai']};
+ for(const id in (s.lois||{})){const L=s.lois[id];if(L.st==='red'&&!marks[L.w1])marks[L.w1]=['📜','Projet de loi rédigé'];if(L.st==='dep'&&!marks[L.wv])marks[L.wv]=['⚖️','Vote de votre projet de loi']}
+ for(const w in TVD_W)if(!marks[w])marks[w]=['🎙️',TVD_W[w]];
+ if(s.prim)marks[PRIM_END]=['🗳️','Vote de la primaire'];TREVE.forEach(w=>{if(!marks[w])marks[w]=ETE.includes(w)?['☀️','Trêve estivale']:['🎄','Trêve des confiseurs']});
+ const cells=[];for(let w=0;w<=TURNS+1;w++){if(w===TURNS)continue;const d=wkDate(w),m=marks[w],n=(s.agenda||[]).filter(x=>x.w===w).length,cl=(w<s.week?'past':w===s.week?'now':'')+(s.tab==='qg'&&(s.agw??s.week)===w?' open':'');
+  cells.push(`<li class="${cl}"${w===s.week?' aria-current="step"':''}><button data-calw="${w}" title="Agenda · ${w<TURNS?`semaine ${w+1}, du ${fmtD(d)}`:'2nd tour'}${m?' · '+esc(m[1]):''}"><span class="cd1">${w<TURNS?'S'+(w+1):'2nd tour'}</span><span class="cm" aria-hidden="true">${m?m[0]:n?'•'.repeat(Math.min(n,3)):''}</span>${m?`<span class="sr">${esc(m[1])}</span>`:''}</button></li>`)}
+ return `<nav class="cal" aria-label="Calendrier de la campagne, semaine par semaine"><ol>${cells.join('')}</ol></nav>`}
+function vQG(){const aw=s.agw??s.week;if(aw!==s.week)return agOther(aw);const acts=visibleActs(),hl=tutoHl(),used=new Set(ACAT.flatMap(c=>c.ids)),other=acts.filter(x=>!used.has(x.id));
+ const cats=ACAT.map(c=>({l:c.l,ic:c.ic,L:acts.filter(x=>c.ids.includes(x.id))})).concat(other.length?[{l:'Autres',ic:'•',L:other}]:[]).filter(c=>c.L.length);
+ return `${tutoH()}<section class="card a-acts${hl==='acts'?' hl':''}"><div class="cardh"><h2 class="h2">Agenda · semaine ${s.week+1}</h2><button class="btn sm alt" data-tab="sond">Fermer l’agenda</button></div><div class="cardh"><span class="sub">du ${wk(s.week)}</span><span class="slots">${[0,1].map(i=>`<span class="slc${i<s.ap?' on':''}">${i<s.ap?'Gratuite':'Jouée'}</span>`).join('')}${s.ap>0?'':`<span class="slc on xtra">Suivante : +${eur(surch())}</span>`}</span></div>
+ <p class="sub">${TREVE.includes(s.week)?(ETE.includes(s.week)?' ☀️':' 🎄')+' Trêve : médias moins efficaces.':''}${s.week>=OFFICIAL?' 📢 Campagne officielle : temps de parole égal.':''}</p>
+ ${weekH()}
+ ${cats.map(c=>`<div class="acat"><h3><span aria-hidden="true">${c.ic}</span> ${c.l}</h3><div class="tls">${c.L.map(tileA).join('')}</div></div>`).join('')}</section>
+ <p class="debat"><b>Au cœur du débat :</b> ${topThemes(3).map(t=>esc(MTH_L[t]||t)).join(' · ')||'aucun thème ne domine encore'} <button class="whyb" data-why="debat" aria-label="Pourquoi ces thèmes ?">?</button></p>
+ <p class="sub">${s.sel&&RG(s.sel)?`📍 Région ciblée : <b>${esc(RG(s.sel).l)}</b>. `:''}<button class="lnk" data-tab="sond">${s.sel?'Changer':'Choisir une région'} sur la carte (accueil)</button></p>`}
+// semaine passée ou à venir : ce qui a été fait, ce qui est réservé
+function agOther(w){const past=w<s.week,A=(s.agenda||[]).filter(x=>x.w===w),B=(s.plan||[]).filter(x=>x.w===w),L=s.log.filter(e=>e.w===w);
+ return `<section class="card"><div class="cardh"><h2 class="h2">${w<TURNS?'Semaine '+(w+1):'Second tour'} · ${wk(w)}</h2><button class="btn sm alt" data-tab="sond">Fermer l’agenda</button></div>
+ ${past?`<h3 class="h3">Actions menées</h3>${A.length?`<ul class="logl">${A.map(a=>`<li>${AIC[a.id]||'•'} ${esc((ACTS.find(y=>y.id===a.id)||{}).t||a.id)} · ${JOURS[a.d]||''}</li>`).join('')}</ul>`:'<p class="sub">Aucune action cette semaine-là.</p>'}${L.length?`<h3 class="h3">Ce qui s’est passé</h3><ul class="logl">${L.map(e=>`<li>${esc(e.t)}</li>`).join('')}</ul>`:''}`
+ :`<p>Les actions se décident la semaine même. Les grands meetings, l’affichage national et le livre-programme se réservent à l’avance depuis l’agenda de la semaine en cours.</p>${B.length?`<h3 class="h3">Déjà réservé</h3><ul class="logl">${B.map(b=>`<li>📅 ${esc(ASH[b.id]||b.id)}</li>`).join('')}</ul>`:'<p class="sub">Rien de réservé pour cette semaine.</p>'}`}
+ <p><button class="btn sm" data-calw="${s.week}">Agenda de la semaine en cours</button></p></section>`}
+// ===== Profil du candidat : qui vous êtes, vos chiffres, pourquoi vous montez ou baissez =====
+const levH=()=>levers().map(x=>{const w=clamp(Math.abs(x.v)/.6*50,0,50);return `<div class="lev"><span><b>${x.l}</b><br><small>${x.h}</small></span><div class="lbar"><i class="${x.v<0?'neg':''}" style="width:${w.toFixed(1)}%;${x.v<0?`right:50%`:`left:50%`}"></i><em></em></div><b class="lv ${x.v>.005?'up':x.v<-.005?'dn':''}">${sg(x.v*10)}</b></div>`}).join('');
+function vProfil(){const me=s.me,pr=PROFILES.find(p=>p.id===s.setup.prof),nat=s.P.nat.me,d=nat-(s.prev.nat.me??nat),rk=Object.entries(s.P.nat).filter(([k])=>k!=='div').sort((a,b)=>b[1]-a[1]).findIndex(([k])=>k==='me')+1;
+ const st=(l,v,sub)=>`<div class="pst"><span>${l}</span><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+ const sta=s.monde?Math.round(s.monde.sta):null;
+ return `<div class="cols"><section class="card"><div class="pfh">${av(me.name,me.col,96)}<div><h2 class="h2">${esc(me.name)}</h2><p><i class="pdot" style="background:${me.col}"></i>${esc(pName(me.party))}${pr?` · ${esc(pr.name)}`:''}</p>${pr?`<p class="sub">${esc(pr.d)}</p>`:''}${me.home&&RG(me.home)?`<p class="sub">Fief : ${esc(RG(me.home).l)}</p>`:''}</div></div>
+ <div class="psts">${st('Intentions de vote',f1(nat)+' %',`${rk}<sup>e</sup> · ${Math.abs(d)<.05?'stable':sg(d)}`)}${st('Image',Math.round(me.img),'popularité')}${st('Notoriété',Math.round(me.not))}${st('Dynamique',sg(me.elan))}${st('Énergie',Math.round(s.energy))}${sta!=null?st('Stature',sta,'à l’international'):''}${st('Abonnés',aboTxt(aboOf('me')))}${st('Crédibilité',Math.round(s.prog.credibilite),'du programme')}</div></section>
+ <section class="card"><h2 class="h2">Pourquoi vous montez ou baissez</h2><div class="levs">${levH()}</div></section></div>`}
+// ===== Électorat (lot I, version visuelle) : une carte par catégorie, répartition de tous les candidats =====
+const SEG_IC={etu:'🎓',ouv:'🏭',emp:'🧾',pi:'🧰',cs:'💼',fp:'🏛️',ac:'🥖',ce:'🏢',ag:'🚜',ch:'🔎',re:'🧓'};
+function vElec(){const P=s.P,cs=actives().slice().sort((a,b)=>(P.nat[b.id]||0)-(P.nat[a.id]||0));
+ const card=g=>{const v=P.seg.me[g.id],d=v-(s.prev.seg.me?.[g.id]??v),ord=cs.slice().sort((a,b)=>P.seg[b.id][g.id]-P.seg[a.id][g.id]),rk=ord.filter(k=>k.id!=='div').findIndex(k=>k.me)+1,ld=ord.find(k=>k.id!=='div');
+  const bar=cs.map(k=>{const x=P.seg[k.id][g.id];return x<.3?'':`<i class="${k.me?'me':''}" style="width:${x.toFixed(2)}%;background:${k.col}" title="${esc(k.name)} ${f1(x)} %"></i>`}).join('');
+  return `<div class="ecard${rk===1?' lead':''}"><div class="eh"><span class="eic" aria-hidden="true">${SEG_IC[g.id]||'•'}</span><b>${g.l}</b><small>${Math.round(g.w*100)} % des électeurs</small></div>
+  <div class="ev"><b>${f1(v)} %</b><span class="${d>.05?'up':d<-.05?'dn':''}">${d>.05?'▲':d<-.05?'▼':'='} ${Math.abs(d)<.05?'':f1(Math.abs(d))}</span><span class="erk">${rk===1?'🥇 en tête':`${rk}<sup>e</sup> · ${esc(ld.name.split(' ').slice(-1)[0])} ${f1(P.seg[ld.id][g.id])} %`}</span></div>
+  <div class="estk" role="img" aria-label="${esc(g.l)} : vous ${f1(v)} %">${bar}</div></div>`};
+ const by=SEGS.slice().sort((a,b)=>P.seg.me[b.id]-P.seg.me[a.id]),top=by.slice(0,3),low=by.slice(-3).reverse();
+ const pill=g=>`<span class="epill">${SEG_IC[g.id]||''} ${g.l} <b>${f1(P.seg.me[g.id])} %</b></span>`;
+ return `<section class="card"><div class="cardh"><h2 class="h2">Votre électorat</h2><button class="whyb" data-why="electorat" aria-label="D’où viennent ces catégories ?">?</button></div>
+ <div class="esum"><div><small>💪 Vos points forts</small>${top.map(pill).join('')}</div><div><small>🎯 À conquérir</small>${low.map(pill).join('')}</div></div>
+ <div class="eleg">${cs.filter(k=>k.id!=='div').map(k=>`<span><i style="background:${k.col}"></i>${esc(k.me?'Vous':k.name.split(' ').slice(-1)[0])}</span>`).join('')}</div>
+ <div class="egrid">${SEGS.slice().sort((a,b)=>b.w-a.w).map(card).join('')}</div></section>`}
 // ===== Chiffrage et onglet « Le pays » (SPEC-mesures §6) =====
 const numFr=v=>typeof v==='number'?v.toLocaleString('fr-FR',{maximumFractionDigits:2}):String(v);
 const unitFr=u=>u&&u.startsWith('%')?' '+u:u?' '+u:'';
@@ -245,9 +378,9 @@ function chiffrageH(prog,brief){
    <div class="gbar" role="img" aria-label="Crédibilité ${cred} sur 100"><i class="pos" style="width:${cred}%"></i><b class="mk ref" style="left:60%"></b></div>
    <ul class="gleg"><li>Point de départ : 60</li><li>Note du Comité (déficit projeté ${f1(ch.def)} %) : ${ch.comite.note}, soit ${pts>=0?'+':'−'}${Math.abs(pts)}</li><li>Accord des trois instituts : écart de ${f1(ch.ecart)} point${ch.ecart>=2?'s':''}, ${ch.ecart<=.4?'+5':'aucun bonus'}</li></ul></div>
  </div>
- <h4>Qui est séduit, qui est refroidi</h4><p class="sub">Effet de vos positions sur chaque catégorie d’électeurs. C’est un réglage du jeu, pas une étude d’impact.</p>${opinionH(prog)}
- ${brief?'':`<details class="chfi"><summary>Le détail des trois instituts</summary><ul class="insts">${notes}</ul><p class="sub">Les trois instituts sont fictifs. Ils retiennent des hypothèses différentes dans la fourchette publiée pour chaque mesure ; les économies sont prises à leur estimation centrale. Barème : A jusqu’à 4 % de déficit, B jusqu’à 4,8 %, C jusqu’à 5,5 %, D jusqu’à 6,5 %, E au-delà.</p></details>`}
- ${inv?'<p class="sub">Les investissements chiffrés en coût total (comme un programme de réacteurs) sont étalés sur 10 ans.</p>':''}
+ <h4>Qui est séduit, qui est refroidi</h4>${opinionH(prog)}
+ ${brief?'':`<details class="chfi"><summary>Le détail des trois instituts</summary><ul class="insts">${notes}</ul></details>`}
+ ${inv?'':''}
  <p class="sub">1 point de PIB ≈ ${numFr(PT_PIB())} Md€ (${srcH(FP.meta.conversion_utile.source)}). Montants issus des sources publiques citées dans chaque mesure.</p></div>`}
 function indH(I){const F=s.fict[I.id];
  return `<div class="ind"><div class="indh"><b>${esc(I.libelle)}</b><span class="badge">${STATUT_I[I.statut]||esc(I.statut)}</span></div>
@@ -271,7 +404,7 @@ function miniBars(L,unit){const W=240,H=92,lo=Math.min(...L.map(x=>x.v)),hi=Math
  ${L.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.v).toFixed(1)}" r="${x.me?5:4}" class="${x.me?'me':''}"/><text x="${X(i)}" y="${(Y(x.v)-10).toFixed(1)}" class="mv${x.me?' me':''}">${f1(x.v)}${unit}</text><text x="${X(i)}" y="${H-4}" class="ml">${x.l}</text>`).join('')}</svg>`}
 function tileH(T){const I=T.ids.map(indic),ch=chiffrage(s.prog),fx=T.ids.find(id=>s.fict[id]),n=myMes(T.ids).length;let big='',extra='';
  if(T.t==='Déficit public'){big=`${pct1(I[0])} du PIB <small>en 2025</small>`;extra=miniBars([{l:'2025',v:I[0].valeur},{l:'2026',v:I[1].valeur},{l:'2027 cible',v:I[2].valeur},{l:'avec vous',v:ch.def,me:1}],' %')}
- else if(T.t==='Dette publique'){const dv=I[2].valeur+(ch.def-DEF_BASE());big=`${pct1(I[1])} du PIB <small>mi-2026</small>`;extra=miniBars([{l:'fin 2025',v:I[0].valeur},{l:'mi-2026',v:I[1].valeur},{l:'2027 prév.',v:I[2].valeur},{l:'avec vous',v:dv,me:1}],' %')+'<p class="sub">« Avec vous » : prévision 2027 corrigée de l’écart de déficit de votre programme (calcul).</p>'}
+ else if(T.t==='Dette publique'){const dv=I[2].valeur+(ch.def-DEF_BASE());big=`${pct1(I[1])} du PIB <small>mi-2026</small>`;extra=miniBars([{l:'fin 2025',v:I[0].valeur},{l:'mi-2026',v:I[1].valeur},{l:'2027 prév.',v:I[2].valeur},{l:'avec vous',v:dv,me:1}],' %')+''}
  else if(T.t==='Croissance'){big=`${pct1(I[0])} <small>en 2025</small>`;extra=`<p class="sub">${esc(I[1].libelle)} : <b>${numFr(I[1].valeur)} %</b> sur le trimestre.</p>`}
  else if(T.t==='Chômage'){big=`${pct1(I[0])} <small>${esc(I[0].periode)}</small>`;extra=`<p class="sub">Chez les 15-24 ans : <b>${pct1(I[1])}</b>.</p>`}
  else if(T.t==='Prix'){big=`${pct1(I[0])} <small>sur un an</small>`;extra=`<p class="sub">Énergie : <b>${numFr(I[1].valeur)} %</b> sur un an.</p>`}
@@ -291,6 +424,28 @@ function hemi(seats,rows,label){const tot=Object.values(seats).reduce((a,b)=>a+b
 function hemiLeg(seats){return `<ul class="hleg">${HEMI_ORD.filter(g=>seats[g]).map(g=>`<li><i style="background:${grpCol(g)}"></i>${esc(grpName(g))}<b>${seats[g]}</b></li>`).join('')}</ul>`}
 function coteCurve(){const v=s.hist.map(h=>h.cote).filter(x=>x!=null);if(s.pv)v.push(Math.round(s.pv.cote));if(v.length<2)return '';const W=300,H=90,lo=Math.min(...v,PRES.cote0)-4,hi=Math.max(...v,PRES.cote0)+4,y=x=>(H-6-(x-lo)/(hi-lo)*(H-12)).toFixed(1),X=i=>(4+i*(W-8)/(v.length-1)).toFixed(1);
  return `<svg class="cotec" viewBox="0 0 ${W} ${H}" role="img" aria-label="Cote de popularité du président, de ${v[0]} % à ${v[v.length-1]} %"><line x1="0" x2="${W}" y1="${y(PRES.cote0)}" y2="${y(PRES.cote0)}" class="cref"/><text x="${W-4}" y="${+y(PRES.cote0)-3}" text-anchor="end" class="ctx">départ ${PRES.cote0} %</text><text x="4" y="10" class="ctx">${Math.round(hi)} %</text><text x="4" y="${H-2}" class="ctx">${Math.round(lo)} %</text><polyline points="${v.map((x,i)=>X(i)+','+y(x)).join(' ')}"/><circle cx="${X(v.length-1)}" cy="${y(v[v.length-1])}" r="3.5"/></svg>`}
+const dFr=d=>new Date(d).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const nFr=x=>x?`${x.valeur.toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})}${x.provisoire?'<sup title="provisoire">p</sup>':''}`:'–';
+function vMonde(){const m=monde(),E=EUROPE,M=E.meta,S=M.sources;
+ const cards=PARTENAIRES.map(p=>{const v=accueil(p),cd=(m.vu[p.id]||0)>s.week;
+  const L=Object.keys(p.att).filter(id=>s.prog.pos[id]&&MIDX[id]).map(id=>{const x=p.att[id]*posV(s.prog.pos[id]);return `<li class="${x>0?'up':'dn'}">${x>0?'Apprécie':'Regrette'} ${s.prog.pos[id]==='contre'?'votre opposition à':'votre soutien à'} « ${esc(MIDX[id].titre)} »</li>`});
+  return `<div class="ptn"><div class="pth">${av(p.chef,'#6b7280',44)}<div><b>${esc(p.pays)}</b><span class="sub">${esc(p.chef)}, ${esc(p.titre)}</span></div></div><p class="pta ${v>=1?'up':v<0?'dn':''}">Accueil de votre programme : <b>${v>=1?'chaleureux':v<0?'froid':'neutre'}</b></p>${L.length?`<ul class="ptl">${L.join('')}</ul>`:'<p class="sub">Aucune de vos positions ne le concerne directement.</p>'}${cd?`<p class="sub">Vous a reçu récemment : nouvelle visite possible la semaine du ${wk(m.vu[p.id])}.</p>`:''}</div>`}).join('');
+ const dep=m.dep.length?`<ul class="pvlog">${m.dep.map(d=>`<li><span class="fic">fiction</span> <i>Semaine du ${wk(d.w)}</i> · ${esc(d.t)}</li>`).join('')}</ul>`:'<p class="sub">Aucune dépêche pour l’instant.</p>';
+ const rows=E.pays.map(p=>`<tr${p.geo==='FR'?' class="fr"':''}><th scope="row">${esc(p.nom)}</th><td${p.deficit_2025&&p.deficit_2025.valeur<-3?' class="dn"':''}>${nFr(p.deficit_2025)}</td><td${p.dette_2025&&p.dette_2025.valeur>60?' class="dn"':''}>${nFr(p.dette_2025)}</td><td>${nFr(p.croissance_2025)}</td></tr>`).join('');
+ return `<section class="card"><h2 class="h2">Le monde et l’Europe</h2>
+ <p class="note">Pays réels, dirigeants étrangers fictifs. Vos positions sur l’Europe, la défense et l’énergie comptent : chaque crise vous oblige à réagir, et une réaction contraire à votre programme sera relevée par vos adversaires.</p>
+ <div class="chips">${chip('Stature internationale',Math.round(m.sta)+' / 100',m.sta<40?'warn':'','sta')}${chip('Tension internationale',Math.round(m.ten)+' / 100',m.ten>60?'warn':'','ten')}</div>
+ <h3 class="h3">Les dirigeants étrangers</h3><div class="ptns">${cards}</div>
+ 
+ <h3 class="h3">Dépêches internationales</h3>${dep}
+ </section>
+ <section class="card"><h2 class="h2">${esc(M.titre)} : chiffres 2025</h2>
+ <div class="eut"><table class="eu"><caption class="sub">${esc(M.unites.deficit)}, ${esc(M.unites.dette)}, croissance en ${esc(M.unites.croissance)}.</caption>
+ <thead><tr><th scope="col">Pays</th><th scope="col">Solde public</th><th scope="col">Dette</th><th scope="col">Croissance</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <p class="sub">${esc(M.regles.texte)} ${srcMini(M.regles.source)}. En rouge : au-delà de ces valeurs. <sup>p</sup> = valeur provisoire.</p>
+ <p class="sub">Solde et dette : notification du ${dFr(M.maj_deficit_dette)} ${srcMini(S.deficit_dette)} ; croissance : mise à jour du ${dFr(M.maj_croissance)} ${srcMini(S.croissance)}. La fiche pays retient une dette de 115,6 % (Insee, mars 2026) ; Eurostat l’a révisée à 115,7 % en octobre 2026.</p>
+ <p class="note">Les sommets européens, le budget de l’Union et les relations avec chaque pays prendront le relais après l’élection, avec la phase de gouvernement.</p>
+ </section>`}
 function vPv(){const P=s.pv,maj=majC(),me=s.me.party===PRES.party,pp=PARTIES.find(p=>p.id===PRES.party);
  const ten=P.ten>=2?'Forte':P.ten>=1?'Moyenne':'Faible';
  const poids=maj?`<p class="note">Son bilan pèse sur ${me?'vous':esc(maj.name)} (${esc(pName(PRES.party))}) à <b>${Math.round((1-P.dist)*100)} %</b>${me?' : une bonne cote vous porte, une mauvaise vous freine. L’action « Prendre vos distances » réduit ce poids.':'.'}</p>`:`<p class="note">${esc(pName(PRES.party))} n’a plus de candidat : le bilan du président ne pèse sur personne.</p>`;
@@ -300,9 +455,9 @@ function vPv(){const P=s.pv,maj=majC(),me=s.me.party===PRES.party,pp=PARTIES.fin
  ${poids}${coteCurve()}
  <h3 class="h3">Dernières décisions</h3>${P.log.length?`<ul class="pvlog">${P.log.slice(0,8).map(l=>`<li><span class="sub">${wk(l.w)}</span> ${esc(l.t)}${l.c?` <span class="badge ${l.c>0?'ok':'ko'}">cote ${l.c>0?'+':'−'}${Math.abs(l.c)}</span>`:''}</li>`).join('')}</ul>`:'<p class="sub">L’exécutif agira à la fin de la semaine.</p>'}</section>
  <section class="card"><h2 class="h2">Le gouvernement</h2><ul class="gouv">${P.gouv.map(g=>`<li>${av(g.n,pp.col,34)}<div><b>${esc(g.n)}</b><span class="sub">${esc(g.l)}</span></div></li>`).join('')}</ul></section>
- <section class="card"><h2 class="h2">Le Parlement</h2><p class="sub">Compositions fictives. Comme dans la réalité, ${N_DEP} députés et ${N_SEN} sénateurs ; une motion de censure doit réunir ${MAJ_ABS} députés.</p>
+ <section class="card"><h2 class="h2">Le Parlement</h2>
  <div class="hemis"><div><h3 class="h3">Assemblée nationale</h3>${hemi(AN_SEATS,12,'Assemblée nationale : '+N_DEP+' députés')}${hemiLeg(AN_SEATS)}</div><div><h3 class="h3">Sénat</h3>${hemi(SEN_SEATS,9,'Sénat : '+N_SEN+' sénateurs')}${hemiLeg(SEN_SEATS)}</div></div>
- <h3 class="h3">Vos propositions de loi</h3>${P.ppl.length?`<ul class="pvlog">${P.ppl.slice().reverse().map(x=>{const m=MIDX[x.id];return `<li>« ${esc(m.titre)} » · ${x.res==null?`vote la semaine du ${wk(x.w)}`:x.res?`<span class="badge ok">adoptée</span> ${x.pour} pour, ${x.contre} contre`:`<span class="badge ko">rejetée</span> ${x.pour} pour, ${x.contre} contre`}</li>`}).join('')}</ul>`:`<p class="sub">${s.me.party==='mov'?'Un mouvement n’a pas encore de députés.':'Action du parti « Proposition de loi » : vos députés déposent une de vos mesures, votée deux semaines plus tard. Chaque groupe vote selon l’accueil que son camp réserve à la mesure.'}</p>`}</section>`}
+ <h3 class="h3">Vos propositions de loi</h3>${P.ppl.length?`<ul class="pvlog">${P.ppl.slice().reverse().map(x=>{const m=MIDX[x.id];return `<li>« ${esc(m.titre)} » · ${x.res==null?`vote la semaine du ${wk(x.w)}`:x.res?`<span class="badge ok">adoptée</span> ${x.pour} pour, ${x.contre} contre`:`<span class="badge ko">rejetée</span> ${x.pour} pour, ${x.contre} contre`}</li>`}).join('')}</ul>`:``}</section>`}
 // ===== Atouts et entreprises (lot E) =====
 const nbr=v=>Number(v).toLocaleString('fr-FR',{maximumFractionDigits:1});
 const atvI=I=>I?`<p class="atv"><b>${nbr(I.valeur)}</b> ${esc(I.unite)} <span class="sub">(${esc(I.periode)}) · ${srcMini(I.source)}</span></p>`:'';
@@ -315,12 +470,12 @@ function entH(e){const v=entOp(e),[l,c]=ENT_L(v),S=SECX(e.secteur),ks=Object.key
  return `<article class="ent"><h3>${esc(e.nom)}</h3><p class="sub">${esc(S?S.nom:e.secteur)} · PDG : ${esc(e.patron)}</p>${S?atvI(S.indicateur):''}
  <p>Avis sur votre programme : <b class="${c}">${l}</b></p><ul class="ea">${ks.map(id=>{const p=s.prog.pos[id]??null,x=e.att[id]*posV(p);return `<li><span>${esc(MIDX[id].titre)}</span><b class="${x>0?'up':x<0?'dn':''}">${e.att[id]>0?'souhaitée':'redoutée'}${p?` · vous : ${p}`:''}</b></li>`}).join('')}</ul></article>`}
 function vPays(){
- return `<section class="card"><h2 class="h2">Le pays</h2><p class="sub">${esc(FP.meta.titre)}, au ${new Date(FP.meta.date_de_reference).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}. Chiffres réels et sourcés ; ce qui est calculé par le jeu est signalé.</p>
+ return `<section class="card"><h2 class="h2">Le pays</h2>
  <div class="tiles2">${TILES.map(tileH).join('')}</div></section>
  <section class="card"><h2 class="h2">Ce que votre programme change</h2>${chiffrageH(s.prog)}</section>
- <section class="card"><h2 class="h2">Les atouts du pays</h2><p class="sub">Chiffres réels et sourcés. Le lien entre un atout et les mesures est un réglage du jeu.</p><div class="atouts">${ATOUTS.map(atoutH).join('')}</div></section>
- <section class="card"><h2 class="h2">Grandes entreprises</h2><p class="sub">Entreprises et patrons <b>fictifs</b>, un par grand secteur ; les chiffres du secteur sont réels. Leurs patrons réagissent à votre programme par des tribunes ou des menaces ; ils ne peuvent pas financer une campagne (code électoral, art. L52-8).</p><div class="atouts">${ENTREPRISES.map(entH).join('')}</div></section>
- <section class="card"><h2 class="h2">Tous les chiffres, par thème</h2><p class="sub">Touchez un thème pour l’ouvrir. Chaque chiffre a sa source.</p>
+ <section class="card"><h2 class="h2">Les atouts du pays</h2><div class="atouts">${ATOUTS.map(atoutH).join('')}</div></section>
+ <section class="card"><h2 class="h2">Grandes entreprises</h2><div class="atouts">${ENTREPRISES.map(entH).join('')}</div></section>
+ <section class="card"><h2 class="h2">Tous les chiffres, par thème</h2>
  ${FP.sections.map(S=>{const n=myMes(S.indicateurs.map(i=>i.id)).length;return `<details class="psec"><summary><span>${esc(S.titre)}</span><small>${S.indicateurs.length} chiffres${n?` · ${n} mesure${n>1?'s':''} de votre programme`:''}</small></summary><div class="inds">${S.indicateurs.map(indH).join('')}</div></details>`}).join('')}
  <p class="sub">${esc(FP.meta.avertissement)}</p></section>`;
 }
@@ -363,39 +518,166 @@ function dosH(d){const cur=dosCran(s.prog,d),sq=dosSq(d),mx=Math.max(1,...d.cran
  return `<article class="dos"><div class="dosh"><h3>${esc(d.titre)}</h3><span class="sub">${esc(MTH_L[d.theme]||d.theme)} · ${esc(d.question)}</span></div>
  <ol class="crans" style="--n:${d.crans.length}">${cr}</ol><p class="dost">${txt}</p>
  <div class="dosa">${m?`<button class="btn sm alt" data-copen="${m.id}" data-gocat>Fiche de la mesure</button>`:''}${cur!==-1?`<button class="btn sm alt" data-dos="${d.id}" data-k="-1">Ne plus prendre position</button>`:''}</div></article>`}
-function recapH(w){const P=s.prog,ch=chiffrage(P),n=Object.values(P.pos).filter(Boolean).length;
- return `<div class="recap ${w}" role="status"><span><b>${n}</b> mesure${n>1?'s':''}</span><span>Coût <b>${-ch.sol>=0?f1(-ch.sol):'−'+f1(ch.sol)} Md€/an</b></span><span>Déficit <b>${f1(ch.def)} %</b></span><span>Crédibilité <b>${Math.round(P.credibilite)}</b></span></div>`}
-function vProg(){
- const C=catSt(),P=s.prog,top=topThemes(3),list=MES.filter(catOk),opt=(v,l,cur)=>`<option value="${v}"${v===cur?' selected':''}>${esc(l)}</option>`;
- const rows=list.map(m=>{const p=P.pos[m.id]??null,ph=P.phare.includes(m.id),hs=holders(m.id),open=C.open===m.id,ce=m.budget.solde_md.central/annual(m);
-  return `<article class="mes${open?' open':''}"><button class="mesb" data-copen="${m.id}" aria-expanded="${open}"><span class="mest"><b>${esc(m.titre)}</b><span class="sub">${esc(MTYPE_L[m.type]||m.type)} · ${esc(MTH_L[m.theme]||m.theme)}${DOS_OF[m.id]?` · dossier « ${esc(DOS_OF[m.id].d.titre)} »`:''}${top.includes(m.theme)?' · au cœur du débat':''} · ${sg(ce)} Md€/an · ${esc((FIAB_L[m.fiabilite_chiffrage]||'').toLowerCase())}</span></span>
-  <span class="mesr">${posBadge(p,ph)}${hs.length?`<span class="dots" aria-label="${hs.length} adversaire${hs.length>1?'s':''} se sont prononcés">${hs.map(a=>`<i style="background:${a.col}" title="${esc(a.name)} : ${a.prog.pos[m.id]}"></i>`).join('')}</span>`:''}</span></button>${open?mesDetail(m):''}</article>`}).join('');
- return `<section class="card cat"><h2 class="h2">Votre programme</h2><p class="sub">${MES.length} mesures chiffrées à partir de sources publiques, dont ${DOS.length} grands dossiers à crans. Proposer ou s’opposer coûte une action ; une mesure phare (trois au plus) pèse davantage et met son thème au cœur du débat ; changer d’avis coûte de l’image. Chaque choix passe par un aperçu.</p>
- ${s.me.party==='mov'&&s.week>=4&&Object.values(P.pos).filter(Boolean).length<5?`<p class="note warn">Programme mince : à partir de la semaine du ${wk(6)}, moins de cinq positions vous pénalise (« candidat flou »).</p>`:''}
- ${recapH("rc-top")}
- <div class="filt"><label>Thème<select data-catf="th">${opt('','Tous les thèmes',C.th)}${MTHEMES.map(t=>opt(t,`${MTH_L[t]||t} (×${f1(sal(t))})`,C.th)).join('')}</select></label>
- <label>Type<select data-catf="ty">${opt('','Tous les types',C.ty)}${Object.keys(MTYPE_L).map(t=>opt(t,MTYPE_L[t],C.ty)).join('')}</select></label>
- <label>Recherche<input id="catq" type="search" value="${esc(C.q)}" placeholder="Mot-clé" autocomplete="off"></label></div>
- <div class="seg2 vues">${[['tous','Toutes'],['moi','Mon programme'],['adv','Portées par mes adversaires']].map(([v,l])=>`<button data-catv="${v}" aria-pressed="${C.vue===v}">${l}</button>`).join('')}</div>
- <details class="chfd" open><summary>Ce que coûte votre programme</summary>${chiffrageH(P)}</details>
- <h3 class="h3">Les grands dossiers</h3><p class="sub">Sur ces sujets, les mesures s’excluent : choisissez un cran. Chaque cran garde le chiffrage sourcé de sa mesure, sans interpolation entre les crans. Choisir un cran coûte une action, comme une mesure.</p><div class="doss">${DOS.filter(d=>!C.th||d.theme===C.th).map(dosH).join('')}</div>
- <h3 class="h3">Toutes les mesures</h3>
- <p class="sub">${list.length} mesure${list.length>1?'s':''} affichée${list.length>1?'s':''}.</p><div class="mesl">${rows||'<p>Aucune mesure ne correspond à ces filtres.</p>'}</div>${recapH("rc-bot")}</section>`;
+// ===== Programme : cinq grands dossiers, une mesure phare par dossier réglée au curseur =====
+const pCands=()=>[{id:'me',name:s.me.name,col:s.me.col,pro:s.prog.pro||{}},...s.ai.filter(a=>!a.out).map(a=>({id:a.id,name:a.name,col:a.col,pro:a.prog.pro||{}}))];
+const ST_L=m=>m.statut==='calcul'?'calcul à partir de chiffrages sourcés':'estimation du jeu';
+const mdF=v=>Math.abs(v)<.005?'0':(v>0?'+':'−')+f1(Math.abs(v)).replace(/,0$/,'');
+const indF=(x,k)=>{const v=Math.round(x*100)/100;return Math.abs(v)<.005?'≈ 0':(v>0?'+':'−')+Math.abs(v).toFixed(k==='climat'?1:2).replace('.',',')};
+const IND6=[{k:'deficit',l:'Déficit',u:'pt de PIB'},{k:'dette',l:'Dette',u:'pt de PIB en 5 ans'},{k:'croissance',l:'Croissance',u:'pt de PIB'},{k:'chomage',l:'Chômage',u:'pt'},{k:'prix',l:'Prix',u:'pt d’inflation'},{k:'climat',l:'Climat',u:'Mt CO2e par an'}];
+function impH(I){return `<ul class="rimp">${IND6.map(x=>`<li><span>${x.l}</span><b>${indF(I.v[x.k],x.k)}</b><small>${esc(x.u)} · ${x.k==='deficit'||x.k==='dette'?(I.jeu?'calcul et estimation du jeu':'calcul'):'estimation du jeu'}</small></li>`).join('')}</ul>`}
+const pctPos=(k,n)=>n>1?k/(n-1)*100:50;
+const posCss=(k,n)=>{const p=pctPos(k,n);return `left:calc(${p.toFixed(2)}% + ${((.5-p/100)*28).toFixed(1)}px)`};
+// curseur : échelle de crans, repère du cran en vigueur, pastilles des candidats, libellé du cran choisi
+function curH(m,k,attr,o={}){const n=m.crans.length,v=vig(m.id),val=k==null?vigRef(m.id):k;
+ const marks=[v!=null?`<i class="cvig" style="${posCss(v,n)}" title="En vigueur : ${esc(m.crans[v])}"></i>`:'',...(o.dots||[]).map(x=>`<i class="cdot" style="${posCss(x.k,n)};background:${x.col}" title="${esc(x.name)} : ${esc(m.crans[x.k])}"></i>`),o.pro!=null?`<i class="cpro" style="${posCss(o.pro,n)}" title="Votre promesse : ${esc(m.crans[o.pro])}">🎯</i>`:''].join('');
+ return `<div class="cur${k==null?' off':''}"><p class="curl"><b class="pkl">${k==null?(o.nul||'Inchangé'):esc(m.crans[val])}</b>${v!=null?`<small>en vigueur : ${esc(m.crans[v])}</small>`:'<small>n’existe pas aujourd’hui</small>'}</p>
+ <div class="curt"><input type="range" min="0" max="${n-1}" step="1" value="${val}" ${attr} data-cm="${m.id}" aria-label="${esc(m.l)}" aria-valuetext="${esc(m.crans[val])}"><div class="curm" aria-hidden="true">${marks}</div></div>
+ <div class="cure" aria-hidden="true"><span>${esc(m.crans[0])}</span><span>${esc(m.crans[n-1])}</span></div></div>`}
+function solH(m,a,b){const d=m.sol[b]-m.sol[a];return `<span class="dc ${d<0?'neg':d>0?'pos':''}">${Math.abs(d)<.005?'Sans effet sur le solde public':mdF(d)+' Md€ par an pour les finances publiques'}</span> <small class="sub">(${ST_L(m)})</small>`}
+function srcMH(m){return `<details class="args"><summary>Méthode et sources</summary><p class="sub">${esc(m.methode)}</p><ul class="imp">${m.sources.map(x=>x.mes&&MIDX[x.mes]?`<li>Mesure « ${esc(MIDX[x.mes].titre)} »${MIDX[x.mes].sources[0]?' · '+srcH(MIDX[x.mes].sources[0]):''}</li>`:x.ind&&indic(x.ind)?`<li>${esc(indic(x.ind).libelle||x.ind)}${indic(x.ind).source?' · '+srcH(indic(x.ind).source):''}</li>`:'').join('')||'<li>Aucune source publique : estimation du jeu.</li>'}</ul></details>`}
+function gdH(d){const pro=s.prog.pro[d.id],dr=(s.pdr||{})[d.id],cur=dr||pro,m=cur&&CUR[cur.m];
+ const opts=PGM.lois.filter(l=>l.dos===d.id).map(l=>`<optgroup label="${esc(l.titre)}">${l.mes.map(j=>`<option value="${j}"${cur&&cur.m===j?' selected':''}>${esc(CUR[j].l)}${pro&&pro.m===j?' 🎯':''}</option>`).join('')}</optgroup>`).join('');
+ const C=pCands().filter(x=>x.id!=='me'&&x.pro[d.id]),dots=m?C.filter(x=>x.pro[d.id].m===m.id).map(x=>({col:x.col,name:x.name,k:x.pro[d.id].k})):[];
+ const chg=dr&&(!pro||pro.m!==dr.m||pro.k!==dr.k);
+ return `<article class="gd"><div class="dosh"><h3>${d.ic} ${esc(d.titre)}</h3><span class="sub">${pro?`Votre promesse : <b>${esc(CUR[pro.m].l)} · ${esc(CUR[pro.m].crans[pro.k])}</b>`:'Pas encore de promesse.'}</span></div>
+ <label class="gsel">Mesure phare<select data-pmes="${d.id}"><option value="">Choisir une mesure…</option>${opts}</select></label>
+ ${m?`${curH(m,cur.k,`data-pk="${d.id}"`,{dots,pro:pro&&pro.m===m.id&&chg?pro.k:null})}<p class="gsol">${solH(m,m.z,cur.k)}</p>${srcMH(m)}`:''}
+ <div class="gda">${chg?`<button class="btn" data-prok="${d.id}">${pro?'Changer de promesse':'Promettre'}</button><button class="btn alt" data-prdx="${d.id}">Annuler</button>`:''}${pro&&!chg?`<button class="btn sm alt" data-prrm="${d.id}">Retirer la promesse</button>`:''}</div>
+ ${C.length?`<p class="gadv">${C.map(x=>`<span class="pill"><i style="background:${x.col}"></i>${esc(x.name)} : ${esc(CUR[x.pro[d.id].m].l)} · ${esc(CUR[x.pro[d.id].m].crans[x.pro[d.id].k])}</span>`).join(' ')}</p>`:''}</article>`}
+function recapH(w){const P=s.prog,ch=chiffrage(P),n=Object.keys(P.pro||{}).length;
+ return `<div class="recap ${w}" role="status"><span><b>${n}</b> / ${PD.length} promesses</span><span>Coût <b>${-ch.sol>=0?f1(-ch.sol):'−'+f1(ch.sol)} Md€/an</b></span><span>Déficit <b>${f1(ch.def)} %</b></span><span>Crédibilité <b>${Math.round(P.credibilite)}</b></span></div>`}
+function vProg(){const P=s.prog;
+ return `<section class="card cat"><h2 class="h2">Votre programme</h2>${recapH('rc-top')}
+ <details class="chfd"><summary>Ce que coûte votre programme</summary>${chiffrageH(P)}</details>
+ <p class="sub">Dans chaque grand dossier, choisissez votre mesure phare puis réglez-la au curseur. ◆ = en vigueur ; pastilles = adversaires.</p>
+ <div class="doss">${PD.map(gdH).join('')}</div></section>`}
+function proModal(m){const D=PDX(m.d),M=m.m&&CUR[m.m],pv=proPreview(m.d,m.m,m.c),w=proWhy(m.d,m.m,m.c),old=s.prog.pro[m.d];
+ const segs=pv.segs.map(x=>`<li><span>${x.g.s}</span><b class="${x.d>.05?'up':x.d<-.05?'dn':''}">${pv.exact?sg(x.d):x.d>.3?'▲ hausse':x.d<-.3?'▼ baisse':'≈ stable'}</b></li>`).join('');
+ return `<p class="kick">${D.ic} ${esc(D.titre)} · ${eur(MES_OPS.pour.cost)} · 1 action</p><h3>${M?esc(M.l)+' : '+esc(M.crans[m.c]):'Retirer votre promesse'}</h3>
+ ${old?`<p class="note warn">Vous aviez promis « ${esc(CUR[old.m].l)} : ${esc(CUR[old.m].crans[old.k])} ». Changer de promesse coûte cher : image −${f1(pv.cost)}, fenêtre « girouette » de trois semaines.</p>`:''}
+ ${M?`<p>${solH(M,M.z,m.c)}</p>`:''}
+ <div class="prev"><p><b>Effet estimé sur votre score : ${pv.exact?sg(pv.nat)+' pt':pv.nat>.3?'en hausse':pv.nat<-.3?'en baisse':'faible'}</b></p><ul class="pseg">${segs}</ul>
+ <p>Déficit projeté : ${f1(pv.def0)} → ${f1(pv.def1)} % du PIB · crédibilité ${Math.round(pv.cred0)} → ${Math.round(pv.cred1)}</p>
+ ${pv.socle?'<p class="note warn">Loin de la ligne de votre parti : militants −1 000.</p>':''}</div>
+ <div class="row2"><button class="btn" data-proyes${w?` disabled title="${esc(w)}"`:''}>${w?esc(w):'Confirmer'}</button><button class="btn alt" data-close>Annuler</button></div>`}
+// ===== Lois : trois projets par grand dossier, chaque mesure réglée au curseur =====
+function mesRowH(j,k){const m=CUR[j],v=vig(j),pro=Object.values(s.prog.pro||{}).find(p=>p.m===j),n=m.crans.length;
+ return `<li class="lrow"><span class="lml">${pro?'🎯 ':''}${esc(m.l)}</span>${v==null&&k==null?'<span class="sub">—</span>':`<span class="lsc" aria-hidden="true"><i class="lbar"></i>${v!=null?`<i class="cvig" style="left:${pctPos(v,n)}%"></i>`:''}${k!=null&&k!==v?`<i class="ctx" style="left:${pctPos(k,n)}%"></i>`:''}</span><b class="lv">${esc(m.crans[k!=null?k:v])}</b>`}</li>`}
+function nlCard(id){const P=PJX[id],L=loiSt(id),cfg=L&&L.cfg;
+ const b=(op,l)=>{let w=loiWhy(id,op);return `<button class="btn sm${op==='red'?' alt':''}" data-loi="${id}" data-lop="${op}"${w?` disabled title="${esc(w)}"`:''}>${l}</button>`};
+ const st=L?`<span class="badge${L.st==='ok'?' ok':L.st==='ko'?' ko':''}">${LST[L.st]}</span> ${L.st==='red'?`par ${esc(L.by)}, prêt la semaine du ${wk(L.w1)}`:L.st==='dep'?`vote la semaine du ${wk(L.wv)}`:L.res?esc(loiRes(L)):''}`:'';
+ const br=cfg&&L.st!=='ok'&&L.st!=='ko'?brkP(cfg):[];
+ return `<div class="loi nl"><b>${esc(PLX(id).titre)}</b>${st?`<p class="sub">${st}</p>`:''}<ul class="lmes">${P.mes.map(j=>mesRowH(j,cfg&&L.st!=='ok'&&L.st!=='ko'?cfg[j]:null)).join('')}</ul>
+ ${br.length?`<p class="note warn">Ce texte trahit votre promesse : le déposer coûtera ${f1(brkCost(br))} points d’image.</p>`:''}
+ ${L&&L.st==='dep'?ligneSel('m:'+id,L.line):`<div class="lbt">${b('red',L&&L.st==='pret'?'Réécrire':'Rédiger')}${b('prom','Présenter')}${b('dep','Déposer')}</div>`}</div>`}
+function vLois(){const P=s.pv,aib=(P.aib||[]).filter(x=>x.res==null),lres=(P.lres||[]).slice().reverse();
+ const pend=[...Object.keys(s.lois||{}).filter(id=>s.lois[id].st==='dep'&&PJX[id]).map(id=>({t:PJX[id].t,by:myParty(),wv:s.lois[id].wv,k:'m:'+id,line:s.lois[id].line})),...aib.map(x=>({t:x.t,by:x.by,wv:x.wv,k:'a:'+x.id,line:x.line,cfg:x.cfg}))];
+ const parl=`<section class="card"><h2 class="h2">Au Parlement</h2>
+ ${pend.length?pend.map(x=>`<div class="loi"><b>${esc(x.t)}</b><p class="sub"><i class="pdot" style="background:${pCol(x.by)}"></i>${esc(pName(x.by))} · vote la semaine du ${wk(x.wv)}</p>${x.cfg?`<ul class="lmes">${cfgMes(x.cfg).map(j=>mesRowH(j,x.cfg[j])).join('')}</ul>`:''}${ligneSel(x.k,x.line)}</div>`).join(''):'<p class="sub">Aucun texte en attente de vote.</p>'}
+ ${lres.length?`<h3 class="h3">Derniers votes</h3><ul class="pvlog">${lres.map(x=>`<li><span class="badge${x.ok?' ok':' ko'}">${x.ok?'adopté':'rejeté'}</span> « ${esc(x.t)} » (${esc(pName(x.by))}) · ${x.an.pour} pour, ${x.an.contre} contre à l’Assemblée${x.an.ok?` ; ${x.sen.pour} pour, ${x.sen.contre} contre au Sénat`:''} · votre consigne : ${LIGNES[x.line]||'—'}</li>`).join('')}</ul>`:''}</section>`;
+ return `${parl}${PD.map(d=>`<section class="card"><h2 class="h2">${d.ic} ${esc(d.titre)}</h2><p class="sub">◆ cran en vigueur · ● cran de votre texte · — mesure qui n’existe pas aujourd’hui · 🎯 votre promesse</p><div class="lois">${d.lois.map(nlCard).join('')}</div></section>`).join('')}`}
+function redNLModal(m){const P=PJX[m.id],cfg=m.cfg,w=loiWhy(m.id,'red',cfg),n=loiMes(m.id,null,cfg).length,br=brkP(cfg);
+ const rows=P.mes.map(j=>{const M=CUR[j],pro=Object.values(s.prog.pro||{}).find(p=>p.m===j),k=cfg[j]!=null&&cfg[j]!==vigRef(j)?cfg[j]:null;
+  return `<div class="lmd"><p class="rl">${pro?'🎯 ':''}${esc(M.l)}${k!=null?` <button class="lnk" data-lnull="${j}">Ne pas modifier</button>`:''}</p>${curH(M,k,`data-lk="${j}"`,{pro:pro?pro.k:null,nul:vig(j)!=null?'Inchangé':'Pas de mesure'})}${k!=null?`<p class="gsol">${solH(M,vigRef(j),k)}</p>`:''}</div>`}).join('');
+ return `<p class="kick">Projet de loi · 1 action</p><h3>${esc(PLX(m.id).titre)} : réglez le texte</h3>${rows}
+ ${br.length?`<p class="note warn">Ce texte trahit votre promesse : le déposer coûtera ${f1(brkCost(br))} points d’image.</p>`:''}
+ <h4>Effet du texte sur les six indicateurs du pays</h4>${impH(cfgImpact(cfg))}
+ <h4>Qui rédige le texte&nbsp;?</h4>${w?`<p class="note warn">${esc(w)}</p>`:''}<div class="ch">${redacteurs().map(r=>{const d=loiDuree(Math.max(1,n),r);return `<button data-red="${r.id}"${w?' disabled':''}><b>${esc(r.name)}</b><span>${r.q} · compétence ${dots(r.comp)} · ${d} semaine${d>1?'s':''}</span></button>`}).join('')}</div><div class="row2"><button class="btn alt" data-close>Annuler</button></div>`}
+// ===== Lot L : onglet Lois =====
+const LST={red:'En rédaction',pret:'Rédigé',dep:'Déposé',ok:'Adopté',ko:'Rejeté'};
+function ligneSel(k,v,dis){return `<label class="lig">Consigne à vos élus<select data-ligne="${k}"${dis?' disabled':''}>${Object.keys(LIGNES).map(x=>`<option value="${x}"${x===v?' selected':''}>${LIGNES[x]}</option>`).join('')}</select></label>`}
+function redModal(m){if(isNL(m.id))return redNLModal(m);const P=PJX[m.id],n=loiMes(m.id).length;return `<p class="kick">Projet de loi · 1 action</p><h3>Qui rédige le texte&nbsp;?</h3><p>${esc(P.t)} · ${n} mesure${n>1?'s':''}.</p><div class="ch">${redacteurs().map(r=>{const d=loiDuree(n,r);return `<button data-red="${r.id}"><b>${esc(r.name)}</b><span>${r.q} · compétence ${dots(r.comp)} · ${d} semaine${d>1?'s':''}</span></button>`}).join('')}</div><div class="row2"><button class="btn alt" data-close>Annuler</button></div>`}
+// ===== Lot M : onglet Médias (temps de parole, réseaux, invitations, débats) =====
+const pctI=x=>Math.round(x*100)+' %';
+function tpGauge(sh,C){return `<div class="tpb" role="img" aria-label="Votre part ${pctI(sh)}, part visée ${pctI(C)}"><i style="width:${clamp(sh*100,0,100).toFixed(1)}%"></i>${C?`<b style="left:${clamp(C*100,0,100).toFixed(1)}%"></b>`:''}</div>`}
+function invH(M){const a=ACTS.find(x=>x.id==='itw'),w=a&&why(a),ch=invChance(M.id),fx=ch.fx.filter(f=>Math.abs(f.v)>=.02).sort((x,y)=>Math.abs(y.v)-Math.abs(x.v)).slice(0,2);
+ return `<button class="btn sm" data-media="${M.id}"${w?' disabled':''} title="${esc(w||'')}">Demander une interview · ${pctI(ch.p)}</button>${fx.length?`<p class="sub">${fx.map(f=>(f.v>=0?'+ ':'− ')+esc(f.l)).join(' · ')}</p>`:''}`}
+function vMedias(){const D=med(),A=ARCOM.per.find(p=>p.id===D.per)||arcomPer(s.week),C=tpCible(D.per),cs=tvCands().slice().sort((x,y)=>(s.P.nat[y.id]||0)-(s.P.nat[x.id]||0));
+ const nx=ARCOM.per.find(p=>p.w>A.w);
+ const reg=`<section class="card"><h2 class="h2">Temps de parole : période « ${esc(A.l)} »</h2><p>${esc(A.d)}</p>${nx?`<p class="sub">Prochaine période : « ${esc(nx.l)} », semaine du ${wk(nx.w)}.</p>`:''}
+  <ul class="whyl">${ARCOM.per.map(p=>`<li${p.id===A.id?' class="on"':''}>${p.id===A.id?'<b>':''}${esc(p.l)}${p.id===A.id?'</b>':''} · ${esc(p.d.split(' : ')[0])}</li>`).join('')}</ul>
+  </section>`;
+ const tp=`<section class="card"><h2 class="h2">Votre temps de parole par média</h2>
+  ${MEDIAS.map(M=>`<div class="tpm"><div><b>${esc(M.l)}</b> <span class="sub">${esc(M.d)} · ${Math.round(tpOf('me',M.id))} min · ${pctI(tpShare('me',M.id))}</span></div>${tpGauge(tpShare('me',M.id),D.per==='lib'?0:C.me)}<div>${invH(M)}</div></div>`).join('')}</section>`;
+ const tab=`<section class="card"><h2 class="h2">Candidats</h2><div class="tscroll"><table class="eu"><thead><tr><th>Candidat</th><th>Abonnés</th><th>Popularité</th><th>Temps de parole</th><th>Part visée</th></tr></thead><tbody>${cs.map(k=>`<tr${k.me?' class="me"':''}><td><i class="pdot" style="background:${k.col}"></i>${esc(k.name)}</td><td>${aboTxt(aboOf(k.id))}</td><td>${Math.round(k.img)} / 100</td><td>${Math.round(tpOf(k.id))} min (${pctI(tpShare(k.id))})</td><td>${pctI(C[k.id]||0)}</td></tr>`).join('')}</tbody></table></div></section>`;
+ const mine=PERS.map(x=>pers(x.id)).filter(isMine).sort((x,y)=>persAbo(y)-persAbo(x)).slice(0,5);
+ const net=`<section class="card"><h2 class="h2">Votre camp sur les réseaux</h2><ul class="whyl"><li><b>Vous</b> : ${aboTxt(aboOf('me'))} abonnés</li>${s.lts.map(l=>`<li>${esc(l.name)} (équipe) : ${aboTxt(ltAbo(l))}</li>`).join('')}${mine.map(x=>`<li><button class="lnk" data-pers="${x.id}">${esc(x.name)}</button> (${persSub(x)}) : ${aboTxt(persAbo(x))}, notoriété locale ${x.nl||'—'}</li>`).join('')}</ul></section>`;
+ const ws=Object.keys(TVD_W).map(Number),deb=`<section class="card"><h2 class="h2">Débats télévisés</h2><ul class="whyl">${ws.map(w=>{const r=(D.dres||[]).find(x=>x.w===w);return `<li>${w<s.week||r?'':'<b>'}${wk(w)} · ${esc(TVD_W[w])}${w<s.week||r?'':'</b>'}${r?` : face à ${esc((cand(r.o)||{}).name||'')}, ${r.g>.5?'succès':r.g<-.5?'revers':'match nul'} (${sg(r.g)})`:w<s.week?' : sans vous':''}</li>`}).join('')}</ul></section>`;
+ return `<div class="cols">${reg}${tp}</div><div class="cols">${tab}${net}</div>${deb}`}
+function tvdH(q){const o=cand(q.o),n=q.deb.length,t=q.th[n],R0=q.reps[n]||{};
+ return `<p class="kick">Débat télévisé · semaine du ${wk(s.week)}</p><h3>${esc(q.t)}</h3><p>Face à ${esc(o.name)} (${esc(pName(o.party))}).${q.all?' Tous les candidats sont sur le plateau ; les échanges décisifs vous opposent au favori.':''} ${q.th.length} thèmes, les plus présents dans la campagne.</p>
+ ${q.deb.length?`<ul class="whyl">${q.deb.map(x=>`<li>${esc(MTH_L[x.t]||x.t)} : vous, ${STYL[x.k].toLowerCase()} ; ${esc(o.name)}, ${STYL[x.o].toLowerCase()} → ${sg(x.g)}${x.fc==='me'?' (votre chiffrage vérifié en direct)':x.fc==='opp'?' (son chiffrage vérifié en direct)':''}</li>`).join('')}</ul>`:''}
+ <div class="seq"><p><b>Thème ${n+1} sur ${q.th.length} · ${esc(MTH_L[t]||t)}</b></p><p class="sub">${R0.om?`${esc(o.name)} défend « ${esc(MIDX[R0.om].titre)} ». `:''}Avantage de votre projet auprès des indécis : ${sg(advOf(R0))}.</p></div>
+ <div class="ch">${SK.map((k,i)=>`<button data-ch="${i}"><b>${STYL[k]}</b><span>« ${esc((R0[k]||{}).t||'')} »</span>${k==='exp'&&R0.exp&&R0.exp.fi==='faible'?'<span class="sub">Chiffrage fragile : risque de vérification.</span>':''}</button>`).join('')}</div>`}
+// ===== Lot K : onglet Le parti (cadres, trombinoscope, fiches) =====
+const pCol=p=>p==='mov'?MOVCOL:p==='div'?DIVCOL:(pObj(p)||{}).col||DIVCOL;
+const CH_L={an:'Député·e',sen:'Sénateur·rice',cad:'Cadre du parti'};
+const persSub=x=>x.ch==='cad'?CADRES_R.find(c=>c.r===x.role).l:`${CH_L[x.ch]} · ${esc(depNom(x.dep))}`;
+const tbSt=()=>{s.tb=s.tb||{p:'me',ch:'all',r:'all',n:30};return s.tb};
+function persRow(x){return `<button class="prow" data-pers="${x.id}"><span class="pav">${av(x.name,pCol(x.party),36)}</span><span class="pnm"><b>${esc(x.name)}</b><small>${persSub(x)} · <i class="pdot" style="background:${pCol(x.party)}"></i>${esc(pName(x.party))}</small></span><span class="ploy" aria-label="Loyauté ${x.loy} sur 5">${dots(x.loy)}</span></button>`}
+function vParti(){const T=tbSt(),me=myParty(),cd=cadres(),all=PERS.filter(b=>b.ch!=='cad').map(b=>pers(b.id)),mine=all.filter(isMine);
+ const avg=mine.length?mine.reduce((a,x)=>a+x.loy,0)/mine.length:0,risk=mine.filter(x=>x.loy<=1).length;
+ const L=all.filter(x=>(T.p==='all'||(T.p==='me'?x.party===me:x.party===T.p))&&(T.ch==='all'||x.ch===T.ch)&&(T.r==='all'||x.reg===T.r)).sort((a,b)=>b.inf-a.inf||a.name.localeCompare(b.name));
+ const opt=(v,l,c)=>`<option value="${v}"${c===v?' selected':''}>${l}</option>`;
+ const parties=[...new Set(all.map(x=>x.party))];
+ const mai=T.ch==='mai';
+ const mairesL=mai?VILLES.filter(v=>T.r==='all'||v.region===T.r).map(v=>{const M=MAIRES[v.id]||{},m=maires()[v.id]||{};return `<div class="prow"><span class="pav">${av(M.maire||v.id,pCol(M.party||'div'),36)}</span><span class="pnm"><b>${esc(M.maire||'')}</b><small>Maire de ${esc(v.nom)} · ${esc(pName(M.party||'div'))}${m.sup==='me'?' · vous soutient':''}</small></span></div>`}).join(''):'';
+ return `<div class="cols"><section class="card"><h2 class="h2">${me==='mov'?'Votre mouvement':'Votre parti'}</h2><div class="chips">${chip('Parlementaires',parlOf(me))}${chip('Loyauté moyenne',mine.length?f1(avg)+' / 5':'—')}${chip('Prêts à partir',risk,risk?'warn':'')}${chip('Unité',Math.round(s.pt.unite)+' / 100',s.pt.unite<35?'warn':'')}</div>
+ 
+ <h3 class="h3">Les cadres</h3><div class="plist">${cd.map(persRow).join('')}</div>
+ </section>
+ <section class="card"><h2 class="h2">Trombinoscope</h2><div class="tbf">
+ <label>Parti<select data-tbf="p">${opt('me','Le vôtre',T.p)}${opt('all','Tous',T.p)}${parties.filter(p=>p!==me).map(p=>opt(p,esc(pName(p)),T.p)).join('')}</select></label>
+ <label>Mandat<select data-tbf="ch">${opt('all','Tous',T.ch)}${opt('an','Députés',T.ch)}${opt('sen','Sénateurs',T.ch)}${opt('mai','Maires des grandes villes',T.ch)}</select></label>
+ <label>Région<select data-tbf="r">${opt('all','Toutes',T.r)}${REGS.map(r=>opt(r.id,esc(r.l),T.r)).join('')}</select></label></div>
+ ${mai?`<div class="plist">${mairesL||'<p class="sub">Aucun maire de grande ville dans cette région.</p>'}</div>`
+ :`<p class="sub">${L.length} personne${L.length>1?'s':''}, les plus influentes d’abord.</p><div class="plist">${L.slice(0,T.n).map(persRow).join('')||'<p class="sub">Personne ne correspond.</p>'}</div>${L.length>T.n?`<button class="btn alt" data-tbmore>Voir plus</button>`:''}`}
+ </section></div>`}
+function persModal(m){const x=pers(m.id);if(!x)return '';const st=[x.sig?'a parrainé votre candidature':'',x.was&&x.party===myParty()?`a quitté ${esc(pName(x.was))} pour vous rejoindre`:'',(x.cd||0)>s.week?'sollicité·e récemment':''].filter(Boolean);
+ const ops=Object.keys(PERS_ACTS).filter(op=>{const A=PERS_ACTS[op];return !(A.mine&&!isMine(x))&&!(A.other&&isMine(x))&&!(A.parl&&x.ch==='cad')});
+ return `<p class="kick">${persSub(x)}</p><div class="pfh">${av(x.name,pCol(x.party),64)}<div><h3>${esc(x.name)}</h3><p class="sub"><i class="pdot" style="background:${pCol(x.party)}"></i>${esc(pName(x.party))}${x.reg?` · ${esc(RG(x.reg).l)}`:''}</p></div></div>
+ <ul class="whyl"><li>Loyauté ${dots(x.loy)}</li><li>Influence ${dots(x.inf)}</li><li>Ambition ${dots(x.amb)}</li>${x.ch!=='cad'?`<li>Notoriété locale : ${x.nl} / 100</li>`:''}<li>Abonnés : ${aboTxt(persAbo(x))}</li></ul>${st.length?`<p class="sub">${st.join(' · ')}.</p>`:''}${m.msg?`<p class="msg"><b>${esc(m.msg)}</b></p>`:''}
+ <div class="ch">${ops.map(op=>{const A=PERS_ACTS[op],w=persWhy(x,op),pc=op==='parr'||op==='ral'?` · chance ≈ ${Math.round(persChance(x,op)*100)} %`:'';return `<button data-pop="${op}"${w?' disabled':''}><b>${A.l}</b><span>${w?esc(w):A.d+pc}</span></button>`}).join('')}</div>
+ <div class="row2"><button class="btn alt" data-close>Fermer</button></div>`}
+// ===== Lot J : onglet Argent (caisse du parti, caisse de la campagne, règles réelles) =====
+function vArgent(){
+ const st=s.st,p=s.pt,F=ptFin(),a=F.a,mov=s.me.party==='mov',A=FIN&&FIN.aide_publique,D=FIN&&FIN.dons,S=FIN?FIN.sources:{};
+ const W=weekFin(),nw=F.aide1+F.aide2+F.cotis+F.elus-F.charges-F.remb,ok5=s.P.nat.me>=5,rb=Math.min(st.spent,CEIL1*(ok5?.475:.0475));
+ const row=(l,v,sg)=>`<tr><th scope="row">${l}</th><td style="white-space:nowrap" class="${sg>0?'up':sg<0?'dn':''}">${sg<0?'−':sg>0?'+':''}${eur(Math.abs(v))}</td></tr>`;
+ const pc=Math.min(100,st.spent/CEIL1*100),rs=Math.min(100,(st.spent+resFix())/CEIL1*100);
+ const parti=`<section class="card"><h2 class="h2">${mov?'La caisse du mouvement':'La caisse du parti'}</h2><div class="chips">${chip('Trésorerie',eur(p.cash),p.cash<.4?'warn':'')}${chip('Dette',eur(p.debt||0))}${chip('Solde par semaine',(nw>=0?'+':'−')+eur(Math.abs(nw)),nw<0?'warn':'')}</div>
+ <div class="eut"><table class="eu"><caption>Par semaine. L’aide publique, versée une fois par an, est étalée sur les semaines.</caption><tbody>
+ ${row('Aide publique, 1<sup>re</sup> fraction (voix)',F.aide1,1)}${row('Aide publique, 2<sup>e</sup> fraction (parlementaires)',F.aide2,1)}${row('Cotisations des adhérents',F.cotis,1)}${row('Reversements des élus',F.elus,1)}${row('Salariés, siège, fédérations',F.charges,-1)}${F.remb?row('Remboursement de l’emprunt',F.remb,-1):''}</tbody></table></div>
+ ${a.ok?`<h3 class="h3">Aide publique de l’année : ${eur(a.f1+a.f2)}</h3>${ul([`1<sup>re</sup> fraction : ${a.voix.toLocaleString('fr-FR')} voix aux dernières législatives <span class="fic">fiction</span> × ${A.par_voix.valeur.toLocaleString("fr-FR",{maximumFractionDigits:4})} € par voix${a.mod?`, moins ${f1(a.mod*100)} % pour non-respect de la parité des candidatures`:''} = <b>${eur(a.f1)}</b>`,`2<sup>e</sup> fraction : ${a.parl} parlementaires rattachés <span class="fic">fiction</span> × ${numFr(A.par_parlementaire.valeur)} € = <b>${eur(a.f2)}</b>`])}`:`<p class="sub">${mov?'Un mouvement né pour cette élection n’a pas de candidats aux dernières législatives ni de parlementaires : pas d’aide publique. Il vit des cotisations et des dons.':''}</p>`}
+ </section>`;
+ const camp=`<section class="card"><h2 class="h2">La caisse de la campagne</h2><div class="chips">${chip('Trésorerie',eur(st.cash),st.cash<.3?'warn':'','cash')}${chip('Prêts à rembourser',eur(st.debt))}${chip('Dépenses',eur(st.spent),'','dep')}</div>
+ <div class="eut"><table class="eu"><caption>Par semaine.</caption><tbody>${row('Dons de particuliers',W.dons,1)}${row('Frais d’équipe',W.costs,-1)}</tbody></table></div>
+ <h3 class="h3">Plafond légal : ${CEIL1.toLocaleString("fr-FR")} M€ au 1<sup>er</sup> tour</h3><div class="sgb" role="img" aria-label="Dépenses ${eur(st.spent)} sur ${f1(CEIL1)} M€"><i style="width:${pc.toFixed(1)}%;background:${s.me.col}"></i><em style="left:${rs.toFixed(1)}%;background:var(--ink)"></em></div>
+ 
+ ${ul([`Remboursement de l’État si le compte est validé : 47,5 % du plafond au-delà de 5 % des voix, 4,75 % en dessous. Aujourd’hui : <b>${eur(rb)}</b> (${ok5?'au-dessus':'en dessous'} de 5 % dans les sondages).`,`Ressources : dons de particuliers, apports du parti, prêts. Levée de fonds, prêt bancaire et apport du parti sont dans l’onglet Agenda, catégorie Argent.`])}</section>`;
+ const reg=FIN?`<section class="card"><h2 class="h2">Les règles</h2>${ul([
+  `Aide publique ${A.annee} : <b>${eur(A.total.valeur/1e6)}</b>, en deux fractions de ${eur(A.fraction1.valeur/1e6)} (voix aux législatives) et ${eur(A.fraction2.valeur/1e6)} (${A.parlementaires_rattaches.valeur} parlementaires rattachés). ${srcMini(S.decret_aide_2026)}`,
+  `${esc(A.seuil_fraction1.texte)} ${srcMini(S.loi_1988)}`,
+  `Parité : la 1<sup>re</sup> fraction baisse de 150 % de l’écart entre candidats hommes et femmes. <span class="sub">Taux par voix et par parlementaire : calculés à partir du décret.</span>`,
+  `Dons : ${numFr(D.parti_par_an.valeur)} € par personne et par an à un parti, ${numFr(D.campagne_par_election.valeur)} € par personne et par élection à des candidats. ${srcMini(S.senat_financement)}`,
+  `${esc(D.personnes_morales.texte)} Une entreprise ne peut donc rien verser.`,
+  `${esc(D.reduction_impot.texte)} ${srcMini(S.bofip_dons)}`])}</section>`:'';
+ return `<div class="cols">${parti}${camp}</div>${reg}`;
 }
 function vTeam(){
  const rf=ROLES.filter(r=>!lt(r.id)),prom=Object.entries(s.promises),a=ACTS.find(x=>x.id==='recruit'),w=why(a);
- return `<div class="cols"><section class="card"><h2 class="h2">Vos lieutenants</h2><p class="sub">Un lieutenant dans sa spécialité compte un point de compétence de plus. Bien plus ambitieux que loyal, il peut trahir ; deux rivaux en poste finissent par s’écharper.</p><div class="lts">
+ return `<div class="cols"><section class="card"><h2 class="h2">Vos lieutenants</h2><div class="lts">
  ${s.lts.length?s.lts.map(l=>`<div class="lt">${av(l.name,'#6b7299',40)}<div><b>${esc(l.name)}</b>${l.prom?'<span class="tag">Ministère promis</span>':''}<div class="tr">Spécialité : ${ROLES.find(r=>r.id===l.spec).l}${l.rival&&LT(l.rival)?` · en froid avec ${esc(LT(l.rival).name)}`:''}</div><div class="tr">Compétence ${dots(l.comp)} · Loyauté ${dots(l.loy)} · Ambition ${dots(l.amb)}</div>${l.amb-l.loy>=2?'<div class="tr risk">Risque de trahison</div>':''}</div><select data-role="${l.id}" aria-label="Rôle de ${esc(l.name)}"><option value="">Sans rôle</option>${ROLES.map(r=>`<option value="${r.id}"${l.role===r.id?' selected':''}>${r.l}</option>`).join('')}</select></div>`).join(''):'<p class="sub">Votre équipe est vide.</p>'}</div>
  ${rf.length?`<p class="note">Rôles vacants : ${rf.map(r=>r.l).join(', ')}.</p>`:''}
  <h3 class="h3">Rôles</h3><ul class="roles">${ROLES.map(r=>`<li><b>${r.l}</b> · ${r.h}${lt(r.id)?` · <em>${esc(lt(r.id).name)}, niveau ${c(r.id)}</em>`:''}</li>`).join('')}</ul></section>
- <section class="card"><h2 class="h2">Recruter</h2><p class="sub">Une action, plus des frais d’arrivée. Les talents ne rejoignent que les candidats assez hauts dans les sondages.${w?` <b>${esc(w)}.</b>`:''}</p><div class="recs">
+ <section class="card"><h2 class="h2">Recruter</h2><p class="sub">${w?` <b>${esc(w)}.</b>`:''}</p><div class="recs">
  ${s.recruits.map(id=>{const r=recruitObj(id),okp=s.P.nat.me>=r.min,okc=s.st.cash>=r.cost,can=!w&&okp&&okc;return `<div class="rec"><div><b>${r.name}</b><div class="tr">${r.bio}</div><div class="tr">${ROLES.find(x=>x.id===r.spec).l} · Compétence ${dots(r.comp)} · Loyauté ${dots(r.loy)} · Ambition ${dots(r.amb)}</div><div class="tr">${eur(r.cost)}${r.min?` · exige ${r.min} % dans les sondages`:''}</div></div><button class="btn sm alt" data-rec="${r.id}"${can?'':' disabled'}>${!okp?'Pas intéressé·e':!okc?'Trop cher':'Recruter'}</button></div>`}).join('')||'<p class="sub">Plus personne à recruter.</p>'}</div>
  <h3 class="h3">${s.me.party==='mov'?'Votre mouvement':'Votre parti'} · santé ${sante()}/100 <button class="whyb" data-why="parti">Pourquoi ?</button></h3><div class="chips">${chip('Militants',Math.round(s.st.mil*1000).toLocaleString('fr-FR'))}${chip('Unité',Math.round(s.pt.unite)+' / 100',s.pt.unite<35?'warn':'')}${chip('Trésorerie du parti',eur(s.pt.cash))}${chip('Élus locaux',s.pt.elus.toLocaleString('fr-FR'))}</div>
  <h3 class="h3">Ministères promis</h3>${prom.length?`<ul class="roles">${prom.map(([k,v])=>`<li><b>${POSTS.find(p=>p.id===k).l}</b> · ${esc(v.name)}</li>`).join('')}</ul>`:'<p class="sub">Aucun pour l’instant. Il y a six grands ministères à distribuer.</p>'}</section></div>`;
 }
 function vAdv(){
  const P=s.P;
- return `<section class="card"><h2 class="h2">Évolution des intentions de vote</h2><div class="fig" id="hist" tabindex="0" role="img"></div><p class="sub">Trait épais : vous. Zone colorée : écart entre instituts. Pointillés : score de la 2<sup>e</sup> place, à dépasser pour se qualifier. Points en bas : faits marquants.</p></section>
+ return `<section class="card"><h2 class="h2">Évolution des intentions de vote</h2><div class="fig" id="hist" tabindex="0" role="img"></div></section>
  <div class="advs">${s.ai.map(a=>{const v=P.nat[a.id];return `<section class="card adv${a.out?' out':''}"><div class="advh">${av(a.name,a.col,48)}<div><h3>${esc(a.name)}</h3><p class="sub">${esc(pName(a.party))} · ${pObj(a.party).fam}</p></div><b class="big2">${a.out?'Retiré·e':f1(v)+' %'}</b></div>
  ${a.out?`<p class="sub">${s.rallied.includes(a.id)?'S’est rallié·e à vous.':a.allied?`${esc(a.allied.l)} : s’est retiré·e au profit de ${esc(cand(a.allied.by).name)}.`:'A quitté la course.'}</p>`:`<div class="chips">${chip('Dynamique',sg(a.elan),a.elan<0?'warn':'')}${chip('Image',Math.round(a.img))}${chip('Notoriété',Math.round(a.not))}${chip('Rancune envers vous',a.grudge?dots(Math.min(5,a.grudge)):'Aucune',a.grudge>=2?'warn':'')}${a.dette?chip('Vous en sait gré',dots(Math.min(5,a.dette))):''}</div>${a.tr?`<p class="sub">${Object.keys(TRAIT_L).map(x=>`${TRAIT_L[x]} ${a.tr[x]>=.6?'forte':a.tr[x]<=.35?'faible':'moyenne'}`).join(' · ')}</p>`:''}
  <ul class="roles">${THEMES.filter(t=>Math.abs(a.pos[t.id])===2).slice(0,3).map(t=>`<li><b>${t.l}</b> · ${pole(t,a.pos[t.id])}</li>`).join('')}</ul>`}</section>`}).join('')}</div>`;
@@ -403,18 +685,18 @@ function vAdv(){
 function vLog(){
  const by={};s.log.forEach(e=>(by[e.w]=by[e.w]||[]).push(e.t));
  return `<section class="card"><h2 class="h2">Journal de campagne</h2>${Object.keys(by).sort((a,b)=>b-a).map(w=>`<h3 class="h3">Semaine du ${wk(+w)}</h3><ul class="logl">${by[w].map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')||'<p class="sub">Rien pour l’instant.</p>'}
- <details><summary>Règles en bref</summary><p>Chaque semaine, une action pour vous, une pour votre équipe et une pour votre parti, puis la presse, les adversaires et les événements. Votre score se calcule catégorie par catégorie et région par région : il dépend de votre socle électoral, de votre programme comparé à ce que veulent les électeurs, de votre dynamique (qui retombe chaque semaine), de votre image, de votre notoriété et de votre présence sur le terrain. Primaire au 3 janvier si vous êtes dans un parti. 500 parrainages avant le vendredi ${fmtD(new Date(START[0],START[1],START[2]+7*DEADLINE+4))}. Plafond légal de dépenses de 16,851 M€ ; au-dessus de 5 % au premier tour, l’État rembourse jusqu’à 47,5 % de ce plafond, sinon 4,75 %. Six ministères seulement à promettre, entre alliés et fidèles. Les petits partis peuvent sceller jusqu’à deux unions avec un voisin idéologique (une seule pour un mouvement). Le niveau de jeu, choisi au lancement, règle la vigueur des adversaires indépendamment du camp.</p></details></section>`;
+ </section>`;
 }
 function vPlay(){
- const v={qg:vQG,elec:vElec,prog:vProg,pays:vPays,pv:vPv,team:vTeam,adv:vAdv,log:vLog}[s.tab]||vQG;
- return `<nav class="tabs scroll" aria-label="Sections">${TABS.map(([id,l])=>`<button data-tab="${id}" aria-current="${s.tab===id?'page':'false'}">${l}</button>`).join('')}</nav>${v()}`;
+ const v={sond:vSond,profil:vProfil,qg:vQG,elec:vElec,prog:vProg,lois:vLois,pays:vPays,monde:vMonde,medias:vMedias,pv:vPv,team:vTeam,parti:vParti,argent:vArgent,adv:vAdv,log:vLog}[s.tab]||vSond;
+ return `<div class="game">${dashH()}<nav class="side" aria-label="Sections">${TABS.map(([id,l,ic])=>`<button data-tab="${id}" title="${l}" aria-current="${s.tab===id?'page':'false'}"><span class="ic" aria-hidden="true">${ic}</span><span class="tabl">${l}</span></button>`).join('')}</nav><aside class="gpoll" aria-label="Sondage">${pollCard()}</aside><div class="panel">${v()}</div></div>${calH()}<button class="play" data-end aria-label="Avancer : terminer la semaine"><span aria-hidden="true">▶</span><b>Avancer</b></button>`;
 }
 function vOut(){
  const t=s.outWhy==='prim'?{h:'La primaire vous a échappé',p:`Les adhérents ont choisi ${esc(s.prim.rival)} (${f1(100-s.prim.score)} % contre ${f1(s.prim.score)} %). Vous vous rangez derrière le vainqueur.`,c:'Tournées des fédérations, fidélité à la ligne et bons sondages font gagner une primaire.'}:{h:'Pas sur la ligne de départ',p:(()=>{const V=parrV();return V.valid<500?`À la clôture, vous n’aviez que <b>${V.valid}</b> parrainages valables sur les 500 exigés${V.over?` (${V.over} signatures en trop dans des départements déjà à 50)`:''}. Le Conseil constitutionnel ne retient pas votre candidature.`:`Vous aviez ${V.valid} signatures valables, mais venues de <b>${V.deps}</b> départements seulement, au lieu de 30. Le Conseil constitutionnel ne retient pas votre candidature.`})(),c:'Confiez les relations avec les élus à un lieutenant compétent et multipliez les tournées des maires avant mars.'};
  return `<section class="card endc"><p class="kick">Fin de campagne</p><h2 class="big">${t.h}</h2><p>${t.p}</p><p class="sub">${t.c}</p><p><button class="btn" data-reset>Rejouer</button></p></section>`;
 }
 function finH(F){
- return `<div class="money"><div>${chip('Dépenses',eur(s.st.spent))}${chip('Remboursement de l’État',eur(F.reimb))}${chip('Emprunts',eur(s.st.debt))}${chip('Solde final',eur(F.bal),F.bal<0?'warn':'')}</div><p class="sub">${F.bal<0?`Votre camp termine avec une dette de ${eur(-F.bal)}.`:'Les comptes de campagne sont à l’équilibre.'} Le remboursement atteint 47,5 % du plafond au-dessus de 5 % des voix, 4,75 % en dessous.</p></div>`;
+ return `<div class="money"><div>${chip('Dépenses',eur(s.st.spent))}${chip('Remboursement de l’État',eur(F.reimb))}${chip('Emprunts',eur(s.st.debt))}${chip('Solde final',eur(F.bal),F.bal<0?'warn':'')}</div><p class="sub">${F.over?'Dépenses au-delà du plafond légal : le compte de campagne est rejeté, l’État ne rembourse rien. ':''}${F.bal<0?`Votre camp termine avec une dette de ${eur(-F.bal)}.`:'Les comptes de campagne sont à l’équilibre.'} Le remboursement atteint 47,5 % du plafond au-dessus de 5 % des voix, 4,75 % en dessous.</p></div>`;
 }
 // Sons (Lot 5) : WebAudio, désactivés par défaut ; le réglage est gardé hors de l'état de partie
 const SON_KEY='elysee2027-son';let actx=null;
@@ -491,22 +773,24 @@ function uneH(){
 }
 function modalH(){
  const q=s.queue&&s.queue[0];
- if(s.phase==='play'&&q&&!(s.modal&&['saves','reset'].includes(s.modal.k))){
+ if(s.phase==='play'&&q&&!(s.modal&&['saves','reset','aide'].includes(s.modal.k))){
   if(q.k==='une')return uneH();
   if(q.k==='prim'){const pr=primResult();return `<p class="kick">Primaire · dimanche ${fmtD(new Date(START[0],START[1],START[2]+7*PRIM_END+6))}</p><h3>${pr.res==='win'?`Vous remportez la primaire avec ${f1(pr.score)} %`:`${esc(pr.rival)} remporte la primaire`}</h3><p>${pr.res==='win'?`${esc(pr.rival)} reconnaît sa défaite et appelle au rassemblement. Vous êtes officiellement le candidat de ${esc(pName(s.me.party))}.`:`Vous obtenez ${f1(pr.score)} % des voix des adhérents. Deux options s’offrent à vous.`}</p><div class="ch">${pr.res==='win'?'<button data-prim="go"><b>Entrer en campagne</b></button>':`<button data-prim="leave"><b>Claquer la porte et lancer votre mouvement</b><span>Votre ancien parti garde son candidat, vous repartez avec une partie de vos soutiens</span></button><button data-prim="quit"><b>Accepter le verdict</b><span>Fin de partie</span></button>`}</div>`}
-  if(q.k==='ev'){const E=EV(q.id),p=q.p||{};return `<p class="kick">Événement · semaine du ${wk(s.week)}</p><h3>${esc(E.t)}</h3><p>${esc(E.d(p))}</p><div class="ch">${E.a.map((a,i)=>`<button data-ch="${i}"><b>${esc(typeof a.l==='function'?a.l(p):a.l)}</b><span>${esc(a.sub)}</span></button>`).join('')}</div>`}
+  if(q.k==='tvd')return tvdH(q);
+  if(q.k==='ev'){const E=EV(q.id),p=q.p||{};return `<p class="kick">Événement · semaine du ${wk(s.week)}</p><h3>${esc(E.t)}</h3><p>${esc(E.d(p))}</p><div class="ch">${E.a.map((a,i)=>`<button data-ch="${i}"><b>${esc(typeof a.l==='function'?a.l(p):a.l)}</b><span>${esc(typeof a.sub==='function'?a.sub(p):a.sub)}</span></button>`).join('')}</div>`}
  }
  const m=s.modal;if(!m)return '';
  const cancel='<button class="btn alt" data-close>Annuler</button>';
  if(m.k==='saves'){const sl=getSlots(),canSave=s.phase!=='setup';
   return `<p class="kick">Sauvegardes</p><h3>Trois emplacements</h3><p class="sub">La partie en cours est aussi enregistrée automatiquement à chaque action. Les emplacements restent dans ce navigateur.</p><div class="slots">${sl.map((x,i)=>{const ok=x&&validSave(x.st);
    return `<div class="slot"><div><b>Emplacement ${i+1}</b><div class="tr">${ok?`${esc(slotLabel(x.st))}<br>Enregistré le ${new Date(x.at).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}`:'Vide'}</div></div><div class="slotb">${canSave?`<button class="btn sm" data-save="${i}">${ok?'Écraser':'Enregistrer'}</button>`:''}${ok?`<button class="btn sm alt" data-load="${i}">Charger</button>`:''}${ok?(m.del===i?`<button class="btn sm ghost" data-delok="${i}">Confirmer l’effacement</button>`:`<button class="btn sm ghost" data-del="${i}">Effacer</button>`):''}</div></div>`}).join('')}</div>${m.msg?`<p class="note">${esc(m.msg)}</p>`:''}<h3>Réglages</h3><p><button class="btn sm alt" data-son aria-pressed="${sonOn()}">Sons : ${sonOn()?'activés':'désactivés'}</button></p><p class="sub">Petits signaux sonores pendant les soirées électorales. Désactivés par défaut.</p><div class="row2"><button class="btn alt" data-close>Fermer</button></div>`}
+ if(m.k==='aide')return aideModal();
  if(m.k==='why'){const W=whyH(m.id);return `<p class="kick">Pourquoi ?</p><h3>${esc(W.t)}</h3><div class="why">${W.b}</div><div class="row2"><button class="btn alt" data-close>Compris</button></div>`}
  if(m.k==='union'){const P=s.P,ks=unionCands().sort((a,b)=>P.nat[b.id]-P.nat[a.id]),fp=[...freePosts()].sort((x,y)=>y.w-x.w)[0];
   return `<p class="kick">Union · 1 action</p><h3>Avec qui faire candidature commune&nbsp;?</h3><p class="sub">Réservée aux petits partis proches les uns des autres. Votre partenaire se retire derrière vous : ses électeurs vous suivent mieux qu’après un simple ralliement, sans procès en « tambouille ». En échange, programme commun : sur chaque thème où vous êtes aux antipodes, vous faites un pas vers lui${fp?`, et ${fp.l} lui est promis`:''}.</p>
   <div class="ch">${ks.map(a=>{const bl=unionBlock(a),ch=Object.keys(s.prog.pos).filter(id=>s.prog.pos[id]&&a.prog.pos[id]&&s.prog.pos[id]!==a.prog.pos[id]).length;return `<button data-union="${a.id}"${bl?' disabled':''}><b>${esc(a.name)} · ${f1(P.nat[a.id])} %</b><span>${esc(pName(a.party))} · ${bl?esc(bl):`chances ${Math.round(unionChance(a)*100)} % · environ ${Math.round(unionShare(a)*100)} % de ses électeurs vous suivraient${ch?` · ${pl(ch,'position')} à abandonner`:''}`}</span></button>`}).join('')||'<p class="sub">Aucun partenaire possible.</p>'}</div>${cancel}`}
  if(m.k==='reset')return `<h3>Recommencer&nbsp;?</h3><p>La campagne en cours sera perdue.</p><div class="ch"><button data-reset><b>Oui, nouvelle partie</b></button><button data-close><b>Continuer la campagne</b></button></div>`;
- if(m.k==='media')return `<p class="kick">Interview · 1 action</p><h3>Quel média&nbsp;?</h3><p class="sub">Chaque titre interroge surtout sur ses thèmes et parle à son public. Répondre selon votre programme rapporte ; vous contredire coûte de l’image et offre une attaque à vos adversaires.</p><div class="ch">${MEDIAS.map(M=>`<button data-media="${M.id}"><b>${esc(M.l)}</b><span>${esc(M.d)} · thèmes : ${M.th.map(t=>esc(MTH_L[t]||t).toLowerCase()).join(', ')} · public : ${M.seg.map(g=>SG(g).s.toLowerCase()).join(', ')}${M.reg?` · région ciblée : ${esc(RG(s.sel).l)}`:''}</span></button>`).join('')}</div>${cancel}`;
+ if(m.k==='media')return `<p class="kick">Interview · 1 action</p><h3>Quel média&nbsp;?</h3><p class="sub">Le média peut refuser : cela dépend de votre audience, de sa ligne et de l’équilibre du temps de parole. Chaque titre interroge surtout sur ses thèmes et parle à son public. Répondre selon votre programme rapporte ; vous contredire coûte de l’image et offre une attaque à vos adversaires.</p><div class="ch">${MEDIAS.map(M=>`<button data-media="${M.id}"><b>${esc(M.l)}</b><span>${esc(M.d)} · thèmes : ${M.th.map(t=>esc(MTH_L[t]||t).toLowerCase()).join(', ')} · public : ${M.seg.map(g=>SG(g).s.toLowerCase()).join(', ')}${M.reg?` · région ciblée : ${esc(RG(s.sel).l)}`:''}</span><span class="sub">Chance qu’il accepte : ${pctI(invChance(M.id).p)}</span></button>`).join('')}</div>${cancel}`;
  if(m.k==='itw'){const M=MEDIA(m.md),q=m.qs[m.i],Mq=MIDX[q.id],p=s.prog.pos[q.id]??null;
   return `<p class="kick">${esc(M.l)} · question ${m.i+1} sur ${m.qs.length}</p><h3>« Que pensez-vous de cette mesure : ${esc(Mq.titre)}&nbsp;? »</h3><p class="sub">Votre programme : ${p==='pour'?'vous la proposez':p==='contre'?'vous vous y opposez':'pas encore de position'}.</p>
   <div class="ch">${q.r.map((r,j)=>`<button data-itw="${j}"><b>${esc(r.t)}</b><span>${r.k==='pour'?'Argument en sa faveur':r.k==='contre'?'Argument contre':'Esquive'}${p&&r.k!=='esq'&&r.k!==p?' · contredit votre programme':''}</span></button>`).join('')}</div>`}
@@ -529,6 +813,16 @@ function modalH(){
   <div class="row2"><button class="btn" data-dosok${w?` disabled title="${esc(w)}"`:''}>Confirmer</button>${cancel}</div>`}
  if(m.k==='recruit')return `<h3>Recruter</h3><p>Rendez-vous dans l’onglet Équipe pour comparer les profils.</p><div class="ch"><button data-tab="team"><b>Ouvrir l’équipe</b></button></div>${cancel}`;
  if(m.k==='attack'){const P=s.P;return `<p class="kick">Attaque · image −2</p><h3>Qui viser&nbsp;?</h3><div class="ch">${s.ai.filter(a=>!a.out).sort((a,b)=>P.nat[b.id]-P.nat[a.id]).map(a=>`<button data-atk="${a.id}"><b>${esc(a.name)} · ${f1(P.nat[a.id])} %</b><span>Dynamique ${sg(a.elan)}${a.grudge?' · vous en veut déjà':''}</span></button>`).join('')}</div>${cancel}`}
+ if(m.k==='par'){const a=ACTS.find(x=>x.id===m.id);if(!a||!a.par)return '';const p=m.p,C=actCost(a,p),w=whyP(a,p),rk=a.risk?a.risk(p):null,xs=s.ap>0?0:surch(),reg=['meet','pap','marche'].includes(a.id)&&RG(s.sel);
+  return `<p class="kick">${AIC[a.id]||''} ${esc(a.t)}${reg?' · '+esc(reg.l):''}</p><h3>Réglez l’action</h3><p class="sub">${esc(a.d)}</p>
+  ${a.par.map(P=>`<div class="parg"><span class="lab">${P.l}</span><div class="seg3">${P.o.map((o,i)=>`<button data-pp="${P.id}" data-pv="${i}" aria-pressed="${(p[P.id]??P.d??0)===i}">${esc(o.l)}</button>`).join('')}</div></div>`).join('')}
+  <ul class="parsum"><li>💶 ${eur(C.cost+xs)}${xs?` (dont ${eur(xs)} d’action en plus)`:''}${C.pcost?` · parti ${eur(C.pcost)}`:''}</li><li>⚡ énergie −${C.en}</li>${C.del?`<li>📅 Le jour J : semaine du ${wk(s.week+C.del)}</li>`:''}${rk!=null?`<li class="${rk>.25?'dn':''}">⚠️ ${esc(a.riskL||'Risque')} : ${Math.round(rk*100)} %</li>`:''}</ul>
+  ${w?`<p class="note warn">${esc(w)}</p>`:''}<div class="ch"><button data-parok${w?' disabled':''}><b>${C.del?'Réserver':'Lancer'}</b><span>${C.del?'Préparation cette semaine, événement le jour J':'Effet immédiat'}</span></button></div>${cancel}`}
+ if(m.k==='voyage'){const M=monde();return `<p class="kick">Voyage · 1 action</p><h3>Quel dirigeant rencontrer&nbsp;?</h3><p class="sub">Pays réels, dirigeants fictifs. L’accueil dépend de votre programme : plus il est chaleureux, plus votre stature monte.</p>
+  <div class="ch">${PARTENAIRES.map(p=>{const v=accueil(p),bl=(M.vu[p.id]||0)>s.week?'Vous a reçu récemment':'';return `<button data-voy="${p.id}"${bl?' disabled':''}><b>${esc(p.pays)} · ${esc(p.chef)}</b><span>${esc(p.titre)} · ${bl||(v>=1?'accueil chaleureux : stature +5':v<0?'accueil froid : stature +1':'accueil neutre : stature +3')}</span></button>`}).join('')}</div>${cancel}`}
+ if(m.k==='pers')return persModal(m);
+ if(m.k==='red')return redModal(m);
+ if(m.k==='pro')return proModal(m);
  if(m.k==='maire'){const M=maires();return `<p class="kick">Maires · 1 action</p><h3>Quel maire convaincre&nbsp;?</h3><p class="sub">Le soutien d’un maire de grande ville porte dans sa région, et son réseau d’élus apporte des parrainages jusqu’à la clôture. Villes et populations réelles (Insee, 2023) ; maires fictifs.</p>
   <div class="ch">${VILLES.slice().sort((a,b)=>b.population-a.population).map(v=>{const x=M[v.id],k=x.sup&&x.sup!=='me'?cand(x.sup):null,bl=x.sup==='me'?'Vous soutient déjà':x.cd>s.week?'A décliné récemment':'';
    return `<button data-mair="${v.id}"${bl?' disabled':''}><b>${esc(v.nom)} · ${esc(v.maire)}</b><span>${v.population.toLocaleString('fr-FR')} habitants · ${v.party==='div'?'sans étiquette':esc(pName(v.party))} · ${bl?esc(bl):`${k?'soutient '+esc(k.name):'libre'} · chances ${Math.round(maireChance(v)*100)} %`}</span></button>`}).join('')}</div>${cancel}`}
@@ -584,26 +878,42 @@ function render(){
  document.getElementById('app').innerHTML=v();
  if(s.phase==='play'&&s.queue)cleanQueue();
  const ov=document.getElementById('ov'),mh=modalH();
- const paper=s.queue&&s.queue[0]&&s.queue[0].k==='une'&&s.phase==='play'&&!(s.modal&&['saves','reset'].includes(s.modal.k));
+ const paper=s.queue&&s.queue[0]&&s.queue[0].k==='une'&&s.phase==='play'&&!(s.modal&&['saves','reset','aide'].includes(s.modal.k));
  ov.innerHTML=mh?`<div class="dlg${paper?' paper':''}" role="dialog" aria-modal="true">${mh}</div>`:'';
  ov.classList.toggle('on',!!mh);
  if(mh){const d=ov.querySelector('.dlg');if(d)d.scrollTop=0;const b=ov.querySelector('button:not([disabled])');if(b)b.focus({preventScroll:true})}
  if(histRO){histRO.disconnect();histRO=null}
  const h=document.getElementById('hist');if(h&&typeof ResizeObserver!=='undefined'){histRO=new ResizeObserver(()=>drawHist(h));histRO.observe(h)}
+ const cal=document.querySelector&&document.querySelector('.cal');if(cal){const c=cal.querySelector('.now');if(c)cal.scrollLeft=c.offsetLeft-cal.clientWidth/2+c.offsetWidth/2}
  try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}
 }
 function top0(){try{window.scrollTo(0,0)}catch(e){}}
 
 document.addEventListener('click',e=>{
  const tile=e.target.closest&&e.target.closest('[data-reg]');
- if(tile&&s&&s.phase==='play'){s.sel=tile.dataset.reg;tutoAdv(1);render();return}
+ if(tile&&s&&s.phase==='play'){const t=tile.dataset;s.sel=t.reg;s.msel=t.vil?{t:'vil',id:t.vil}:t.dep?{t:'dep',id:t.dep}:{t:'reg',id:t.reg};tutoAdv(1);render();return}
  const b=e.target.closest&&e.target.closest('button');if(!b||b.disabled||!s)return;const d=b.dataset;
- if(d.tab){s.tab=d.tab;s.modal=null;render();top0();return}
- if(d.act){doAct(d.act);if(s.ap<3)tutoAdv(3)}
+ if(d.zsel){s.sel=d.zsel;render();return}
+ if(d.calw!=null){const w=+d.calw;s.tab='qg';s.agw=w===s.week?null:w;s.modal=null;render();top0();return}
+ if(d.tab){s.tab=d.tab;s.agw=null;s.modal=null;render();top0();return}
+ if(d.day!=null){const i=+d.day,full=(s.agenda||[]).some(x=>x.w===s.week&&x.d===i);s.pday=full||s.pday===i?null:i}
+ else if('mapt' in d){s.mapOpen=!s.mapOpen}
+ else if(d.act){doAct(d.act);if(s.ap<FREE_A)tutoAdv(3)}
  else if(d.why){s.modal={k:'why',id:d.why};tutoAdv(2)}
- else if(d.tuto){s.tuto=d.tuto==='skip'||s.tuto>=TUTO.length-1?null:s.tuto+1}
+ else if(d.tuto){s.tuto=d.tuto==='skip'||s.tuto>=TUTO.length-1?null:s.tuto+1;if(s.tuto!=null)s.tab=tutoTab(s.tuto)}
  else if(d.union)doUnion(d.union);
+ else if(d.pers){s.modal={k:'pers',id:d.pers}}
+ else if(d.loi){if(d.lop==='red'){if(!loiWhy(d.loi,'red'))s.modal={k:'red',id:d.loi,cfg:isNL(d.loi)?loiCfg0(d.loi):undefined}}else doLoi(d.loi,d.lop)}
+ else if(d.red){if(s.modal&&s.modal.k==='red')doLoi(s.modal.id,'red',d.red,s.modal.cfg)}
+ else if(d.lnull){if(s.modal&&s.modal.cfg)s.modal.cfg[d.lnull]=null}
+ else if(d.prok){const dr=(s.pdr||{})[d.prok];if(dr)s.modal={k:'pro',d:d.prok,m:dr.m,c:dr.k}}
+ else if(d.prdx){if(s.pdr)delete s.pdr[d.prdx]}
+ else if(d.prrm){s.modal={k:'pro',d:d.prrm,m:null,c:-1}}
+ else if('proyes' in d&&s.modal&&s.modal.k==='pro'){const M=s.modal;doPro(M.d,M.m,M.c);if(!s.modal&&s.pdr)delete s.pdr[M.d]}
+ else if(d.pop){if(s.modal&&s.modal.k==='pers')doPers(s.modal.id,d.pop)}
+ else if('tbmore' in d){tbSt().n+=30}
  else if('saves' in d){s.modal={k:'saves'}}
+ else if('aide' in d){s.modal={k:'aide'}}
  else if(d.save!=null){const ok=saveSlot(+d.save);s.modal={k:'saves',msg:ok?`Partie enregistrée dans l’emplacement ${+d.save+1}.`:'Impossible d’enregistrer : le stockage du navigateur est indisponible ou plein.'}}
  else if(d.load!=null){if(loadSlot(+d.load))top0();else s.modal={k:'saves',msg:'Cette sauvegarde est illisible.'}}
  else if(d.del!=null){s.modal={k:'saves',del:+d.del}}
@@ -628,7 +938,11 @@ document.addEventListener('click',e=>{
  else if(d.atk)doAttack(d.atk);
  else if(d.rally)doRally(d.rally);
  else if(d.mair)doMaire(d.mair);
- else if(d.mm){s.mapMode=d.mm}
+ else if(d.pp&&s.modal&&s.modal.k==='par'){s.modal.p[d.pp]=+d.pv}
+ else if('parok' in d&&s.modal&&s.modal.k==='par'){doAct(s.modal.id,{...s.modal.p});if(s.ap<FREE_A)tutoAdv(3)}
+ else if(d.voy)doVoyage(d.voy);
+ else if(d.mm){if(['lead','me','parr'].includes(d.mm))s.mapMode=d.mm}
+ else if(d.ms){if(['reg','dep'].includes(d.ms))s.mapScale=d.ms}
  else if('close' in d){s.modal=null}
  else if('ask' in d){s.modal={k:'reset'}}
  else if('reset' in d){s=fresh();top0()}
@@ -642,6 +956,12 @@ document.addEventListener('click',e=>{
  else if('fin' in d){finish();top0()}
  render();
 });
+// glisser une action sur un jour de l'agenda (lot G)
+const dayOf=e=>e.target&&e.target.closest?e.target.closest('[data-day]'):null;
+document.addEventListener('dragstart',e=>{const t=e.target&&e.target.closest&&e.target.closest('[data-act]');if(!t||t.disabled||!e.dataTransfer)return;e.dataTransfer.setData('text/plain',t.dataset.act);e.dataTransfer.effectAllowed='move'});
+document.addEventListener('dragover',e=>{const d=dayOf(e);if(d&&!d.classList.contains('full')){e.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const d=dayOf(e);if(d)d.classList.remove('over')});
+document.addEventListener('drop',e=>{const d=dayOf(e);if(!d||!s||!e.dataTransfer)return;e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(!id||!ACTS.some(a=>a.id===id))return;s.pday=+d.dataset.day;doAct(id);if(s.ap<FREE_A)tutoAdv(3);render()});
 document.addEventListener('keydown',e=>{
  const t=e.target;if(t&&t.dataset&&t.dataset.reg&&(e.key==='Enter'||e.key===' ')){e.preventDefault();s.sel=t.dataset.reg;render();return}
  if(e.key==='Escape'&&s&&s.modal&&s.modal.k!=='itw'){s.modal=null;render()}
@@ -653,11 +973,17 @@ document.addEventListener('change',e=>{
  else if('npost' in d)s.r2.post=t.value;
  else if(d.gov)s.fin.gov[d.gov]=t.value;
  else if(d.catf)catSt()[d.catf]=t.value;
+ else if(d.ligne){setLigne(d.ligne,t.value)}
+ else if(d.pmes!=null){s.pdr=s.pdr||{};const pro=s.prog.pro[d.pmes];if(!t.value||!CUR[t.value])delete s.pdr[d.pmes];else s.pdr[d.pmes]={m:t.value,k:pro&&pro.m===t.value?pro.k:vigRef(t.value)}}
+ else if(d.pk!=null){s.pdr=s.pdr||{};const c=s.pdr[d.pk]||s.prog.pro[d.pk];if(c)s.pdr[d.pk]={m:c.m,k:clamp(+t.value,0,CUR[c.m].crans.length-1)}}
+ else if(d.lk!=null){if(s.modal&&s.modal.cfg&&CUR[d.lk])s.modal.cfg[d.lk]=clamp(+t.value,0,CUR[d.lk].crans.length-1)}
+ else if(d.tbf){const T=tbSt();T[d.tbf]=t.value;T.n=30}
  else return;
  render();
 });
 document.addEventListener('input',e=>{
  const t=e.target;if(!s)return;
+ if(t.dataset&&t.dataset.cm&&CUR[t.dataset.cm]){const l=CUR[t.dataset.cm].crans[+t.value]||'',b=t.closest('.cur');if(b){const p=b.querySelector('.pkl');if(p)p.textContent=l;b.classList.remove('off')}t.setAttribute('aria-valuetext',l);return}
  if(t.id==='catq'&&s.phase==='play'){catSt().q=t.value;render();const q=document.getElementById('catq');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}return}
  if(s.phase!=='setup')return;
  if(t.id==='nm'){s.setup.name=t.value;const p=document.getElementById('pname');if(p)p.textContent=t.value||'Alex Morel'}
@@ -668,7 +994,7 @@ document.addEventListener('input',e=>{
 function boot(data){
  let st=data&&data.phase?data:null;
  if(!st){try{st=JSON.parse(localStorage.getItem(K)||'null')}catch(e){st=null}}
- s=st&&st.phase&&st.setup&&(st.phase==='setup'||st.v===3)?st:fresh();
+ s=st&&st.phase&&st.setup&&(st.phase==='setup'||st.v===4)?st:fresh();
  render();
  try{if(window.claude&&window.claude.hot&&window.claude.hot.snapshot)window.claude.hot.snapshot(()=>s)}catch(e){}
 }

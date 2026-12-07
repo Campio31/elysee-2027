@@ -5,8 +5,10 @@ const sg=n=>(n>=0?'+':'−')+f1(Math.abs(n));
 const eur=m=>`${(Math.round(m*100)/100).toFixed(2).replace('.',',').replace('-','−')} M€`;
 const R=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),pick=a=>a[Math.floor(R()*a.length)],rint=n=>Math.floor(R()*n);
 const shuffle=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=rint(i+1);[b[i],b[j]]=[b[j],b[i]]}return b};
-const pObj=id=>PARTIES.find(p=>p.id===id),TH=id=>THEMES.find(t=>t.id===id),RG=id=>REGS.find(r=>r.id===id),SG=id=>SEGS.find(g=>g.id===id);
-const COMP={};REGS.forEach(r=>{const raw=SEGS.map((g,i)=>g.w*r.m[i]),t=raw.reduce((a,b)=>a+b,0);COMP[r.id]={};SEGS.forEach((g,i)=>COMP[r.id][g.id]=raw[i]/t)});
+const pObj=id=>PARTIES.find(p=>p.id===id),TH=id=>THEMES.find(t=>t.id===id),RG=id=>REGS.find(r=>r.id===id),SG=id=>SEGS.find(g=>g.id===id)||FAM.find(g=>g.id===id);
+const COMP=ELC.comp;
+// bonus d’une catégorie : le sien plus ceux de ses familles (les anciens bonus sont indexés par famille)
+const sbB=(k,g)=>{let v=k.segB[g.id]||0;for(const f in g.p)v+=g.p[f]*(k.segB[f]||0);return v};
 const match=(p,pref)=>p==null?0:1-Math.abs(p-pref)/2;
 const nullPos=()=>{const o={};THEMES.forEach(t=>o[t.id]=null);return o};
 
@@ -17,15 +19,16 @@ const COUT_SOCLE={marqueur:{pour:-.6,contre:2.5,nul:.8},favorable:{pour:-.4,cont
 // crédibilité de la « propriété » d'une mesure ; pour une opposition, on lit le statut à l'envers (s'opposer à sa ligne rouge est crédible)
 const PROP={marqueur:1,favorable:1,indifferent:.7,defavorable:.4,ligne_rouge:.4};
 const PROP_CONTRE={ligne_rouge:1,defavorable:1,indifferent:.7,favorable:.4,marqueur:.4};
-const SENS_BUDGET={cad:1.2,ret:1,ind:.9,int:.7,pop:.4,jeu:.3};
+const SENS_BUDGET=xIn({cad:1.2,ret:1,ind:.9,int:.7,pop:.4,jeu:.3});
 const MIDX={};MES.forEach(m=>MIDX[m.id]=m);
+MES.forEach(m=>{const es=m.parametres_jeu.effet_segments;Object.assign(es,ES_X[m.id]||{});xIn(es)});
 const PJ=m=>m.parametres_jeu;
 const STATUT_L={marqueur:'Marqueur de votre camp',favorable:'Favorable',indifferent:'Indifférent',defavorable:'Défavorable',ligne_rouge:'Ligne rouge'};
 const campOf=k=>k.me?s.me.camp:k.party;
 const statut=(camp,id)=>(MIDX[id]&&PJ(MIDX[id]).accueil_par_camp[camp])||'indifferent';
 const progOf=k=>k.me?s.prog:k.prog;
 const progIds=(prog,p)=>Object.keys(prog.pos).filter(id=>prog.pos[id]===p);
-function initProg(camp,mov){const pos={};MES.forEach(m=>{const st=mov?null:PJ(m).accueil_par_camp[camp];pos[m.id]=st==='marqueur'?'pour':st==='ligne_rouge'?'contre':null});return {pos,hist:{},phare:[],credibilite:60}}
+function initProg(camp,mov){const pos={};MES.forEach(m=>{const st=mov?null:PJ(m).accueil_par_camp[camp];pos[m.id]=st==='marqueur'?'pour':st==='ligne_rouge'?'contre':null});return {pos,hist:{},phare:[],pro:{},credibilite:60}}
 // chiffrage : tout chiffre vient de data/*.json (solde_md, déficit 2027, conversion en points de PIB)
 const indic=id=>{for(const sec of FP.sections)for(const i of sec.indicateurs)if(i.id===id)return i;return null};
 const PT_PIB=()=>FP.meta.conversion_utile['1_pt_PIB_en_Md€'];
@@ -38,7 +41,7 @@ function mSolde(m,how){const sm=m.budget.solde_md,v=[sm.bas,sm.central,sm.haut];
  else if(how==='turgot'||how==='obs'){x=m.budget.sens==='economie'||m.budget.sens==='neutre'?sm.central:how==='turgot'?Math.min(...v):Math.max(...v)}
  else x=sm.central;
  return x/annual(m)}
-function solde(prog,how){let t=0;for(const id in prog.pos)if(prog.pos[id]==='pour'&&MIDX[id])t+=mSolde(MIDX[id],how);return t}
+function solde(prog,how){let t=proSol(prog,how);for(const id in prog.pos)if(prog.pos[id]==='pour'&&MIDX[id])t+=mSolde(MIDX[id],how);return t}
 const deficitOf=sol=>DEF_BASE()-sol/PT_PIB();
 const NOTES=['A','B','C','D','E'];
 const noteOf=d=>d<=4?'A':d<=4.8?'B':d<=5.5?'C':d<=6.5?'D':'E';
@@ -59,12 +62,73 @@ function progTerms(k,prog,cred,noSal){
   if(p){const mult=ALPHA*(noSal?1:sal(m.theme))*(prog.phare.includes(id)?1.4:1)*(p==='pour'?PROP[st]:-.6*PROP_CONTRE[st]),es=PJ(m).effet_segments;
    for(const g of SEGS)A[g.id]+=mult*es[g.id];so+=COUT_SOCLE[st][p]}
   else if(!mov)so+=COUT_SOCLE[st].nul}
+ so+=proTerms(k,prog,noSal,A);
  for(const g of SEGS){So[g.id]=-BETA*(k.S0[g.id]/mS0)*so;C[g.id]=GAMMA*(cred-60)/40*SENS_BUDGET[g.id]}
  return {A,So,C}}
+// ===== Programme en cinq grands dossiers (data/programme.json) =====
+// Dans chaque dossier, le candidat choisit une mesure phare et la règle sur une échelle de crans : c'est sa promesse.
+// Électeurs : chaque catégorie préfère un cran (pref, réglage du jeu) ; la promesse rapporte si elle rapproche le pays de ce cran.
+// Socle : le parti a un cran idéal ; s'en éloigner heurte ses électeurs. Budget : le solde de chaque cran entre dans le chiffrage.
+const PGM=PROGRAMME,PD=PGM.dossiers,PDX=id=>PD.find(d=>d.id===id),PLX=id=>PGM.lois.find(l=>l.id===id),CUR={};PGM.mesures.forEach(m=>CUR[m.id]=m);
+const PRO_A=.25,PRO_B=3;
+const cSpan=m=>Math.max(1,m.crans.length-1);
+const dosMesP=did=>PGM.lois.filter(l=>l.dos===did).flatMap(l=>l.mes);
+// cran en vigueur (null : la mesure n'existe pas) ; vigRef : cran de référence pour comparer
+const vig=j=>{const v=s&&s.vig&&s.vig[j];return v!=null?v:CUR[j].actuel};
+const vigRef=j=>{const v=vig(j);return v!=null?v:CUR[j].z};
+// solde d'un cran (Md€/an, + = recette ou économie), selon l'institut : marge de 15 % (calcul) ou 30 % (estimation du jeu)
+function cSol(m,k,how){const v=m.sol[k]||0,u=m.statut==='jeu'?.3:.15;
+ if(how==='min')return Math.min(v*(1-u),v*(1+u));if(how==='max')return Math.max(v*(1-u),v*(1+u));
+ if(how==='turgot')return v<0?v*(1+u):v*(1-u);if(how==='obs')return v<0?v*(1-u):v*(1+u);return v}
+const proSol=(prog,how)=>{let t=0;for(const d in (prog.pro||{})){const p=prog.pro[d];if(p&&CUR[p.m])t+=cSol(CUR[p.m],p.k,how)}return t};
+const prefOf=(m,g)=>fx(m.pref,g,m.z),wOf=(m,g)=>fx(m.w,g,.5);
+// gain d'une catégorie quand une mesure passe du cran a au cran b (en fraction de l'échelle)
+const prefGain=(m,g,a,b)=>{const i=prefOf(m,g);return wOf(m,g)*(Math.abs(a-i)-Math.abs(b-i))/cSpan(m)};
+// termes d'attrait et de socle des promesses, ajoutés à progTerms
+function proTerms(k,prog,noSal,A){const camp=campOf(k),mov=k.party==='mov';let so=0;
+ for(const d in (prog.pro||{})){const p=prog.pro[d],m=p&&CUR[p.m];if(!m)continue;const f=PRO_A*(noSal?1:sal(m.theme));
+  for(const g of SEGS)A[g.id]+=f*prefGain(m,g,m.z,p.k);
+  if(!mov){const id=m.ideal[camp];if(id!=null)so+=PRO_B*Math.max(0,Math.abs(p.k-id)/cSpan(m)-.12)}}
+ return so}
+// promesses d'une IA : dans chaque dossier, la mesure où son parti veut le plus bouger, réglée à son cran idéal
+function aiPro(camp){const o={};PD.forEach(d=>{let best=null,bv=-1;dosMesP(d.id).forEach(j=>{const m=CUR[j],id=m.ideal[camp];if(id==null)return;let w=0;SEGS.forEach(g=>w+=g.w*wOf(m,g));const v=Math.abs(id-m.z)/cSpan(m)*w+R()*.05;if(v>bv){bv=v;best={m:j,k:Math.round(id)}}});if(best&&best.k!==CUR[best.m].z)o[d.id]=best});return o}
+// changer une promesse coûte cher : reniement (image), fenêtre girouette
+function proCost(did,mid,k){const old=s.prog.pro[did];if(!old)return 0;const m=CUR[old.m],dl=mid===old.m?Math.abs(k-old.k)/cSpan(m):1;return (4+6*dl)*(.5+s.week/TURNS)*(1-.12*c('prog'))}
+const proSocle=(mid,k)=>{if(s.me.party==='mov'||!mid)return false;const m=CUR[mid],id=m.ideal[s.me.camp];return id!=null&&Math.abs(k-id)/cSpan(m)>.4};
+function proWhy(did,mid,k){const w=why(mesAct('pour'));if(w)return w;const o=s.prog.pro[did];if(!mid&&!o)return 'Aucune promesse à retirer';if(mid&&o&&o.m===mid&&o.k===k)return 'C’est déjà votre promesse';if(mid&&(!CUR[mid]||CUR[mid].dos!==did||!(k>=0&&k<CUR[mid].crans.length)))return 'Cran inconnu';return ''}
+const proAlt=(did,mid,k)=>{const pro={...s.prog.pro};if(mid)pro[did]={m:mid,k};else delete pro[did];return {...s.prog,pro}};
+function proPreview(did,mid,k){const alt=proAlt(did,mid,k),cost=proCost(did,mid,k),c0=chiffrage(s.prog),c1=chiffrage(alt),A=compute(alt,s.me.img-cost),B=s.P;
+ return {nat:A.nat.me-B.nat.me,segs:SEGS.map(g=>({g,d:A.seg.me[g.id]-B.seg.me[g.id]})),exact:c('prog')>=3,cost,chg:!!s.prog.pro[did],socle:proSocle(mid,k),def0:c0.def,def1:c1.def,cred0:s.prog.credibilite,cred1:c1.cred}}
+function doPro(did,mid,k){if(proWhy(did,mid,k))return;const D=PDX(did),old=s.prog.pro[did],cost=proCost(did,mid,k),p=s.prog,n0=chiffrage(p);
+ pay(mesAct('pour'));(p.proH=p.proH||[]).push({w:s.week,d:did,m:mid,k});
+ if(mid)p.pro[did]={m:mid,k};else delete p.pro[did];
+ let t=mid?`${D.titre} : vous promettez « ${CUR[mid].l} : ${CUR[mid].crans[k]} ».`:`${D.titre} : vous retirez votre promesse.`;
+ if(old){s.me.img-=cost;s.me.flips++;s.flags.gir=s.week+3;unite(-3);const own=themeOwner(D.theme);if(own)own.grudge=(own.grudge||0)+1;t+=` La presse parle de promesse reniée : image −${f1(cost)}.`}
+ else{s.me.elan+=.3*eff();if(mid)salAdd(D.theme,.25)}
+ if(proSocle(mid,k)){s.st.mil=Math.max(0,s.st.mil-1);unite(-4);t+=' Le parti grince des dents : militants −1 000.';if(inPrim()){s.prim.me-=3;t+=' Soutien interne −3.'}}
+ progChanged(s.me);const n1=chiffrage(p);s.flags.progWk=s.week;
+ if(INSTITUTS.some(I=>n0[I.id].note!==n1[I.id].note))t+=` Nouvelles notes des instituts : ${INSTITUTS.map(I=>`${I.c} ${n1[I.id].note}`).join(', ')}.`;
+ s.modal=null;wl(t);polls()}
+// textes : mesures modifiées, promesses trahies
+const cfgMes=cfg=>Object.keys(cfg||{}).filter(j=>CUR[j]&&cfg[j]!=null&&cfg[j]!==vigRef(j));
+function brkP(cfg){const r=[];for(const d in (s.prog.pro||{})){const p=s.prog.pro[d];if(cfg&&cfg[p.m]!=null&&cfg[p.m]!==p.k)r.push({d,m:p.m,k:p.k,v:cfg[p.m]})}return r}
+const brkCost=L=>L.reduce((a,x)=>a+(2+5*Math.abs(x.v-x.k)/cSpan(CUR[x.m]))*(.5+s.week/TURNS),0);
+const keptP=cfg=>Object.values(s.prog.pro||{}).filter(p=>cfg&&cfg[p.m]===p.k).length;
+// adhésion d'un camp à un texte : proximité de chaque cran avec son cran idéal
+function adhNL(camp,cfg){const L=cfgMes(cfg);if(!L.length)return .3;return L.reduce((a,j)=>{const m=CUR[j],id=m.ideal[camp];return a+(id==null?.3:clamp(1-1.6*Math.abs(cfg[j]-id)/cSpan(m),.03,.95))},0)/L.length}
+// impacts d'un texte sur les six indicateurs (par rapport aux crans en vigueur)
+function cfgImpact(cfg){const v={deficit:0,dette:0,croissance:0,chomage:0,prix:0,climat:0};let jeu=false;
+ cfgMes(cfg).forEach(j=>{const m=CUR[j],a=vigRef(j),b=cfg[j];v.deficit-=(m.sol[b]-m.sol[a])/PT_PIB();if(m.statut==='jeu')jeu=true;for(const x of ['croissance','chomage','prix','climat'])v[x]+=m.est[x][b]-m.est[x][a]});
+ v.dette=5*v.deficit;return {v,jeu}}
+const IND_FX={chomage:'chomage_t3_2026',prix:'inflation_nov_2026',climat:'ges_2025_estimation'};
+function loiEffetsNL(cfg,mine){const L=cfgMes(cfg),I=cfgImpact(cfg);let sol=0;
+ L.forEach(j=>{const m=CUR[j],a=vigRef(j),b=cfg[j];sol+=m.sol[b]-m.sol[a];if(mine)SEGS.forEach(g=>s.me.segB[g.id]=(s.me.segB[g.id]||0)+.4*PRO_A*prefGain(m,g,a,b));(s.vig=s.vig||{})[j]=b});
+ fictMove('deficit_public_2027',-sol/PT_PIB(),'Loi adoptée (fiction)');for(const x in IND_FX)if(Math.abs(I.v[x])>=.01)fictMove(IND_FX[x],I.v[x],'Loi adoptée (fiction)');
+ return `${sol>=0?'Le solde public s’améliore':'Le déficit se creuse'} de ${f1(Math.abs(sol))} Md€ par an (fiction).`}
 // les termes sont comptés par rapport au programme de départ (comme l'ancien dS) : les sondages initiaux restent ceux calibrés pour la V2
 function setBase(k){const p=progOf(k);k.base=progTerms(k,p,p.credibilite,true)}
 // flou : un mouvement avec moins de 5 positions à partir de la semaine 6
-const flouM=(k,prog)=>k.party==='mov'&&s.week>=6?.03*Math.max(0,5-Object.values(prog.pos).filter(Boolean).length):0;
+const flouM=(k,prog)=>k.party==='mov'&&s.week>=6?.03*Math.max(0,3-Object.keys(prog.pro||{}).length):0;
 // positions dérivées sur les 8 axes historiques (carte des positions, second tour, attaques)
 // pour une IA, la ligne historique de son parti compte comme AX_ANCHOR mesures : ses électeurs la situent d'abord par son camp
 const AX_ANCHOR=2;
@@ -102,25 +166,25 @@ const oriCamp=x=>x<0?'pps':x>0?'soc':'cap';
 const TRAITS0={rip:{agr:.6,con:.65,pop:.6},tc:{agr:.3,con:.7,pop:.3},pps:{agr:.35,con:.6,pop:.3},cap:{agr:.4,con:.55,pop:.25},soc:{agr:.45,con:.65,pop:.35},fs:{agr:.55,con:.7,pop:.65}};
 const TRAIT_L={agr:'Agressivité',con:'Constance',pop:'Populisme'};
 function mkTraits(p){const b=TRAITS0[p.id]||{agr:p.aggr,con:.6,pop:.4},o={};for(const x in b)o[x]=+clamp(b[x]+(R()-.5)*.3,.05,.95).toFixed(2);return o}
-function mkCand(p){const tr=mkTraits(p);const k={tr,dette:0,id:p.id,name:p.cand,party:p.id,col:p.col,x:p.x,img:p.img,not:p.not,elan:0,pos:null,S0:{...p.S0},segB:{},regB:{},aggr:tr.agr,grudge:0,out:false,flips:0,prog:initProg(p.id,false),nextAdd:2+rint(2),nextPhare:2+rint(3)};
+function mkCand(p){const tr=mkTraits(p);const k={tr,dette:0,id:p.id,name:p.cand,party:p.id,col:p.col,x:p.x,img:p.img,img0:p.img,not:p.not,elan:0,pos:null,S0:{...p.S0},segB:{},regB:{},aggr:tr.agr,grudge:0,out:false,flips:0,prog:initProg(p.id,false),nextAdd:2+rint(2),nextPhare:2+rint(3)};k.prog.pro=aiPro(p.id);
  k.prog.credibilite=chiffrage(k.prog).cred;k.pos=axisPos(k,k.prog);setBase(k);return k}
 function newGame(su){
  const pr=PROFILES.find(p=>p.id===su.prof),mov=su.party==='mov',P=mov?null:pObj(su.party),ori=ORIS.find(o=>o.x===su.ori)||ORIS[1];
  const S0={};SEGS.forEach(g=>{S0[g.id]=(mov?.03+(ori.tw[g.id]||0):P.S0[g.id])*(pr.tw[g.id]||1)});
  const me={id:'me',me:true,name:(su.name||'').trim()||'Alex Morel',party:su.party,camp:mov?oriCamp(ori.x):su.party,col:mov?MOVCOL:P.col,x:mov?su.ori:P.x,img:pr.img+(mov?5:0),not:pr.not,elan:0,
-  pos:null,S0,segB:{},regB:{},flips:0,home:null};
+  pos:null,S0,segB:{},regB:{},flips:0,home:null};me.img0=me.img;
  if(pr.id==='mai')me.home=mov?'ara':[...REGS].filter(r=>!['om','cor'].includes(r.id)).sort((a,b)=>(b.lean[su.party]||0)-(a.lean[su.party]||0))[0].id;
  const nm=shuffle(NAMES);
  const lts=[0,1,2].map(i=>({id:'l'+i,name:nm[i],comp:2+rint(3),loy:2+rint(4),amb:1+rint(5),spec:ROLES[rint(6)].id,role:['dir','pp','elus'][i],prom:false,rival:null}));
  if(R()<.6){lts[0].rival='l2';lts[2].rival='l0'}
- s={v:3,phase:'play',tab:'qg',setup:{...su},week:0,ap:3,sl:{me:1,eq:1,pa:1},pt:initPt(su),pv:initPv(),missions:[],mdone:[],energy:100,me,ai:PARTIES.filter(p=>p.id!==su.party).map(mkCand),
+ s={v:4,phase:'play',tab:'sond',setup:{...su},week:0,ap:FREE_A,nx:0,pt:initPt(su),pv:initPv(),energy:100,me,ai:PARTIES.filter(p=>p.id!==su.party).map(mkCand),
   prog:initProg(me.camp,mov),saillance:Object.fromEntries(MTHEMES.map(t=>[t,1])),evth:{},fict:{},cat:{th:'',ty:'',vue:'tous',q:'',open:null},
   div:{id:'div',name:'Petits candidats',party:'div',col:DIVCOL,x:0,img:50,not:60,elan:0,pos:null,S0:{...DIVS0},segB:{},regB:{}},
   st:{cash:Math.max(.2,(mov?1.2:P.cash)+pr.cash+LV0(su).cash),spent:0,debt:0,loans:0,mil:mov?3:P.mil,parr:Math.max(0,(mov?0:P.parr)+pr.parr)},
   prim:mov?null:{rival:P.cand,me:pr.interne,res:null},lts,recruits:RECRUITS.map(r=>r.id),promises:{},rallied:[],
   log:[],wlog:[],feed:[],pend:[],hist:[],queue:[],modal:null,used:[],flags:{},sel:me.home||'idf',mapMode:'lead',P:null,prev:null,r1:null,r2:null,fin:null};
  s.prog.credibilite=chiffrage(s.prog).cred;me.pos=axisPos(me,s.prog);setBase(me);
- s.tuto=su.tuto===false?null:0;polls();s.flags.nat0=s.P.nat.me;snap();newMissions();
+ s.tuto=su.tuto===false?null:0;polls();s.flags.nat0=s.P.nat.me;snap();
  addLog(mov?`${me.name} lance son mouvement, ${pName('mov')}.`:`${me.name} se déclare candidat·e à la primaire de ${P.name}, face à ${P.cand}.`);
 }
 
@@ -133,15 +197,15 @@ function compute(alt,altImg){
   const img=k.me&&altImg!=null?altImg:k.img;
   for(const g of SEGS){let u=Math.log(Math.max(1e-4,k.S0[g.id])),d=0;
   if(T)d+=gSat(T.A[g.id]-k.base.A[g.id]+T.So[g.id]-k.base.So[g.id])+T.C[g.id]-k.base.C[g.id];
-  d+=.04*k.elan+(k.segB[g.id]||0)+.6*(img-50)/100+.5*Math.log((k.not+20)/80);
-  if(k.me)d+=LV().me-flouM(k,pr);o[g.id]=u+f*d}return o});
+  d+=.04*k.elan+sbB(k,g)+.6*(img-50)/100+.5*Math.log((k.not+20)/80);
+  if(k.me)d+=LV().me-flouM(k,pr)+staB(g.id);o[g.id]=u+f*d}return o});
  const nat={},seg={},reg={},ST={};let NT=0;
  cs.forEach(k=>{nat[k.id]=0;seg[k.id]={};reg[k.id]={};SEGS.forEach(g=>seg[k.id][g.id]=0)});SEGS.forEach(g=>ST[g.id]=0);
  for(const r of REGS){const rv={};let RT=0;cs.forEach(k=>rv[k.id]=0);
   for(const g of SEGS){
    const us=cs.map((k,i)=>base[i][g.id]+fk[k.id]*(k.regB[r.id]||0)+(r.lean[k.party]||0)+(k.me&&k.home===r.id?.2:0)+((mb[k.id]||{})[r.id]||0));
    const mx=Math.max(...us),ex=us.map(u=>Math.exp(u-mx)),t=ex.reduce((a,b)=>a+b,0);
-   const Wp=r.pop*COMP[r.id][g.id],W=Wp*g.t;
+   const Wp=r.el*COMP[r.id][g.id],W=Wp*g.t;
    cs.forEach((k,i)=>{const sh=ex[i]/t;nat[k.id]+=W*sh;seg[k.id][g.id]+=Wp*sh;rv[k.id]+=W*sh});
    NT+=W;ST[g.id]+=Wp;RT+=W}
   cs.forEach(k=>reg[k.id][r.id]=rv[k.id]/RT*100)}
@@ -161,8 +225,8 @@ function levers(){
  const L=leversRaw(),f=outsider(s.me);return L.map(x=>({...x,v:x.v*f}))}
 function leversRaw(){
  const me=s.me,T=progTerms(me,s.prog,s.prog.credibilite);let A=0,So=0,C=0,terr=0,reg=0;
- SEGS.forEach(g=>{A+=g.w*(T.A[g.id]-me.base.A[g.id]);So+=g.w*(T.So[g.id]-me.base.So[g.id]);C+=g.w*(T.C[g.id]-me.base.C[g.id]);terr+=g.w*(me.segB[g.id]||0)});
- REGS.forEach(r=>reg+=(me.regB[r.id]||0)*r.pop/67.5);
+ SEGS.forEach(g=>{A+=g.w*(T.A[g.id]-me.base.A[g.id]);So+=g.w*(T.So[g.id]-me.base.So[g.id]);C+=g.w*(T.C[g.id]-me.base.C[g.id]);terr+=g.w*sbB(me,g)});
+ REGS.forEach(r=>reg+=(me.regB[r.id]||0)*r.el/ELC.n*1e6);
  return [
   {l:'Dynamique de campagne',v:.04*me.elan,h:'Monte avec vos actions, retombe chaque semaine'},
   {l:'Image',v:.6*(me.img-50)/100,h:'Scandales, gaffes et revirements la font baisser'},
@@ -182,10 +246,11 @@ const posLabel=(t,v)=>v==null?'Pas encore de position':v===-2?t.a:v===-1?`Plutô
 
 // ===== Trois créneaux par semaine (lot B) : le candidat, son équipe, son parti =====
 const SLOTS=[{id:'me',l:'Vous',d:'Ce que vous faites en personne'},{id:'eq',l:'Votre équipe',d:'Plus efficace avec des lieutenants compétents et loyaux'},{id:'pa',l:'Votre parti',d:'Plus efficace si le parti est en bonne santé'}];
-const SLOT_OF={maire:'me',fede:'me',meet:'me',visit:'me',tv:'me',itw:'me',attack:'me',rest:'me',spot:'eq',fonds:'eq',maires:'eq',recruit:'eq',rally:'eq',pret:'eq',union:'pa',conv:'pa'};
+const SLOT_OF={voyage:'me',maire:'me',fede:'me',meet:'me',visit:'me',tv:'me',itw:'me',attack:'me',rest:'me',spot:'eq',fonds:'eq',maires:'eq',recruit:'eq',rally:'eq',pret:'eq',union:'pa',conv:'pa'};
 const slotsOf=a=>a.sl?[].concat(a.sl):[SLOT_OF[a.id]||'me'];
-const freeSlot=a=>slotsOf(a).find(x=>((s.sl||{})[x]||0)>0);
-const syncAp=()=>{s.ap=(s.sl.me||0)+(s.sl.eq||0)+(s.sl.pa||0)};
+// Lot H : 2 actions gratuites par semaine (s.ap), puis chaque action en plus coûte un surcoût croissant en argent (s.nx = actions payées)
+const FREE_A=2,SURC=[.05,.1,.2,.4],MAX_X=4;
+const surch=()=>s.ap>0?0:SURC[Math.min(SURC.length-1,s.nx||0)];
 // santé du parti : militants, unité, trésorerie du parti, élus locaux
 function initPt(su){const mov=su.party==='mov',P=mov?null:pObj(su.party);return mov?{cash:.1,unite:85,elus:0,form:0,univ:-99}:{cash:+(P.cash*.5).toFixed(2),unite:62+rint(14),elus:Math.round(P.parr*1.4),form:0,univ:-99}}
 const sante=()=>{const p=s.pt;return Math.round(35*Math.min(1,s.st.mil/14)+25*p.unite/100+20*Math.min(1,p.cash/2.5)+20*Math.min(1,p.elus/500))};
@@ -231,6 +296,32 @@ function doMaire(id){const a=ACTS.find(x=>x.id==='maire'),v=VX(id),m=v&&maires()
   wl(txt);feed(`${v.nom} : le maire rejoint ${s.me.name}.`,true)}
  else{m.cd=s.week+3;wl(`${v.maire}, maire de ${v.nom}, décline pour l’instant. Réessayez dans trois semaines.`)}
  s.modal=null;polls()}
+// ===== Monde et Europe (lot F) =====
+// Stature internationale (0-100, neutre à 50) : pèse un peu sur le vote, surtout chez les retraités et les cadres.
+// Tension internationale (0-100) : rend la défense et l'Europe plus saillantes au-delà de 60.
+const PRX=id=>PARTENAIRES.find(p=>p.id===id);
+const STA_W=.05,STA_SEG=xIn({jeu:.5,pop:.7,int:1,cad:1.3,ind:.9,ret:1.4}),STA_0=45,TEN_0=35;
+function monde(){if(!s.monde)s.monde={sta:STA_0,ten:TEN_0,dep:[],vu:{}};return s.monde}
+function staB(g){const m=s.monde;return m?STA_W*(m.sta-50)/50*(STA_SEG[g]||1):0}
+// accueil d'un partenaire : somme de ses attentes × vos positions (pour +1, contre −1)
+function accueil(p,prog){prog=prog||s.prog;let v=0;for(const id in p.att)v+=p.att[id]*posV(prog.pos[id]);return v}
+function mondeTurn(){const m=monde();m.sta=clamp(m.sta+(STA_0-m.sta)*.06,0,100);m.ten=clamp(m.ten+(TEN_0-m.ten)*.12+(R()-.5)*6,0,100);
+ if(R()<.6){const D=pick(DEPECHES),p=pick(PARTENAIRES);m.ten=clamp(m.ten+(D.ten||0),0,100);if(D.th)salAdd(D.th,.05);m.dep.unshift({w:s.week,t:D.t(p),p:p.id});m.dep=m.dep.slice(0,10)}
+ if(m.ten>60){salAdd('defense',.04);salAdd('europe',.02)}}
+function staAdd(v){const m=monde();m.sta=clamp(m.sta+v,0,100)}
+function tenAdd(v){const m=monde();m.ten=clamp(m.ten+v,0,100)}
+// cohérence d'une prise de position internationale avec le programme : 1 conforme, −1 contradiction, 0 sans position
+function cohF(ids,dir){const L=[].concat(ids),P=s.prog.pos;if(L.some(id=>P[id]===dir))return 1;if(L.some(id=>P[id]&&P[id]!==dir))return -1;return 0}
+function cohSub(ids,dir,base){const c=cohF(ids,dir);return base+(c>0?' · conforme à votre programme, stature +4':c<0?' · contredit votre programme : image −2':' · pas encore de position sur ce point, stature +2')}
+function cohDo(ids,dir){const c=cohF(ids,dir);
+ if(c>0){staAdd(4);s.me.img+=1;return ' Cohérent avec votre programme : stature +4, image +1.'}
+ if(c<0){const id=[].concat(ids).find(x=>s.prog.pos[x]&&s.prog.pos[x]!==dir);staAdd(-1);s.me.img-=2;s.flags.gir=s.week+3;s.flags.contra={week:s.week,id};return ` Vos adversaires relèvent la contradiction avec votre programme (« ${MIDX[id].titre} ») : image −2.`}
+ staAdd(2);return ' Stature +2.'}
+function doVoyage(id){const a=ACTS.find(x=>x.id==='voyage'),p=PRX(id),m=monde();if(!p||why(a)||(m.vu[id]||0)>s.week)return;pay(a);m.vu[id]=s.week+6;
+ const v=accueil(p),g=v>=1?5:v>=0?3:1;staAdd(g);s.me.not=Math.min(100,s.me.not+2);
+ let t=`Voyage : ${p.pays}, entretien avec ${p.chef}, ${p.titre}. Stature +${g}, notoriété +2.`;
+ if(v>=1){bump({cad:.03});t+=' Accueil chaleureux : votre programme y est bien vu.'}else if(v<0){bump({ret:.02,ind:.02});t+=' Accueil poli mais froid : vous assumez vos désaccords.'}
+ wl(t);feed(`${s.me.name} en voyage : ${p.pays}.`,true);s.modal=null;polls()}
 // ===== Atouts et entreprises fictives (lot E) =====
 const ATOUTS=TER.atouts||[],SECT=TER.secteurs||[],SECX=id=>SECT.find(x=>x.id===id),ENTX=id=>ENTREPRISES.find(e=>e.id===id);
 const posV=p=>p==='pour'?1:p==='contre'?-1:0;
@@ -246,46 +337,6 @@ function entKey(e,sg){let b=null;for(const id in e.att){const x=e.att[id]*posV(s
 function entTurn(q){if(s.week<3||q.length>=2||R()>.4)return;const E=entS();
  const L=ENTREPRISES.map(e=>({e,v:entOp(e)})).filter(x=>Math.abs(x.v)>=ENT_SEUIL&&(E[x.e.id].cd||0)<=s.week);if(!L.length)return;
  const x=pick(L),sg=Math.sign(x.v);E[x.e.id].cd=s.week+6;q.push({k:'ev',id:sg>0?'patronok':'patronko',p:{e:x.e.id,m:entKey(x.e,sg)}})}
-// ===== Missions (lot B) : objectifs à durée limitée, de campagne ou confiés par le parti =====
-const SEGL=g=>SEGS.find(x=>x.id===g).l.toLowerCase();
-const MISSIONS=[
- {id:'seg',src:'camp',init(){const P=s.P;let b=null;for(const g of SEGS){const me=P.seg.me[g.id];for(const a of s.ai.filter(a=>!a.out)){const d=P.seg[a.id][g.id]-me;if(d>0&&d<5&&(!b||d<b.d))b={g:g.id,a:a.id,d}}}return b&&{g:b.g,a:b.a}},
-  t:p=>`Passer devant ${cand(p.a).name} chez les ${SEGL(p.g)}`,done:p=>cand(p.a).out||s.P.seg.me[p.g]>s.P.seg[p.a][p.g],pr:p=>cand(p.a).out||!s.P.seg[p.a]?'adversaire retiré':`vous ${f1(s.P.seg.me[p.g])} %, ${cand(p.a).name} ${f1(s.P.seg[p.a][p.g])} %`,rw:'cash'},
- {id:'theme',src:'camp',init(){const L=MTHEMES.filter(x=>sal(x)<1.25&&MES.some(m=>m.theme===x&&s.prog.pos[m.id]));return L.length?{t:pick(L)}:null},
-  t:p=>`Mettre « ${MTH_L[p.t]} » au cœur du débat`,done:p=>sal(p.t)>=1.4,pr:p=>`poids ×${f1(sal(p.t))}, objectif ×1,4`,rw:'not'},
- {id:'parr',src:'camp',c:()=>s.week<=DEADLINE-3&&parrV().valid<480,init:()=>({n:Math.min(520,parrV().valid+110)}),
-  t:p=>`Atteindre ${p.n} parrainages valables`,done:p=>parrV().valid>=p.n,pr:p=>`${parrV().valid} / ${p.n}`,rw:'mil'},
- {id:'deps',src:'camp',c:()=>s.week<=DEADLINE-3&&parrV().deps<26,init:()=>({n:PARR_DEP}),
-  t:p=>`Des parrainages dans ${p.n} départements`,done:p=>parrV().deps>=p.n,pr:p=>`${parrV().deps} / ${p.n}`,rw:'mil'},
- {id:'maire',src:'camp',c:()=>nMaires()<VILLES.length,init:()=>({n:nMaires()+1}),
-  t:()=>'Obtenir le soutien du maire d’une grande ville',done:p=>nMaires()>=p.n,pr:()=>`${nMaires()} maire${nMaires()>1?'s':''} avec vous`,rw:'not'},
- {id:'reg',src:'camp',init(){const R0=pick(REGS.filter(x=>!['om','cor'].includes(x.id)));return {r:R0.id,n:Math.round(s.P.reg.me[R0.id]+2)}},
-  t:p=>`Atteindre ${p.n} % en ${RG(p.r).l}`,done:p=>s.P.reg.me[p.r]>=p.n,pr:p=>`${f1(s.P.reg.me[p.r])} %`,rw:'elan'},
- {id:'nat',src:'camp',init:()=>({n:+(s.P.nat.me+1.5).toFixed(1)}),
-  t:p=>`Monter à ${f1(p.n)} % dans les sondages`,done:p=>s.P.nat.me>=p.n,pr:p=>`${f1(s.P.nat.me)} %`,rw:'cash'},
- {id:'img',src:'camp',c:()=>s.me.img<70,init:()=>({n:Math.round(s.me.img+5)}),
-  t:p=>`Remonter votre image à ${p.n}`,done:p=>s.me.img>=p.n,pr:p=>`${Math.round(s.me.img)}`,rw:'lt'},
- {id:'mes',src:'camp',init(){const th=pick(MTHEMES.filter(x=>MES.filter(m=>m.theme===x&&!s.prog.pos[m.id]).length>=2));if(!th)return null;return {t:th,n:MES.filter(m=>m.theme===th&&s.prog.pos[m.id]).length+2}},
-  t:p=>`Prendre position sur deux mesures de plus en « ${MTH_L[p.t]} »`,done:p=>MES.filter(m=>m.theme===p.t&&s.prog.pos[m.id]).length>=p.n,pr:p=>`${MES.filter(m=>m.theme===p.t&&s.prog.pos[m.id]).length} / ${p.n}`,rw:'not'},
- {id:'mil',src:'parti',init:()=>({n:+(s.st.mil+2).toFixed(1)}),
-  t:p=>`Le bureau national veut ${Math.round(p.n*1000).toLocaleString('fr-FR')} militants`,done:p=>s.st.mil>=p.n,pr:p=>`${Math.round(s.st.mil*1000).toLocaleString('fr-FR')}`,rw:'unite'},
- {id:'unite',src:'parti',c:()=>s.pt.unite<70,init:()=>({n:Math.min(85,Math.round(s.pt.unite+10))}),
-  t:p=>`Ressouder le parti : unité à ${p.n}`,done:p=>s.pt.unite>=p.n,pr:p=>`${Math.round(s.pt.unite)}`,rw:'pcash'},
- {id:'ligne',src:'parti',c:()=>s.me.party!=='mov',init:()=>({f:s.me.flips}),
-  t:()=>'Tenir la ligne : aucun revirement jusqu’à l’échéance',done:null,end:p=>s.me.flips===p.f,pr:p=>s.me.flips===p.f?'aucun revirement':'revirement constaté',rw:'unite'}];
-const RW={cash:{l:'+0,3 M€',f(){s.st.cash+=.3}},not:{l:'notoriété +3',f(){s.me.not=Math.min(100,s.me.not+3)}},mil:{l:'militants +1 000',f(){s.st.mil+=1}},elan:{l:'dynamique +1',f(){s.me.elan+=1}},
- lt:{l:'un lieutenant gagne en compétence',f(){const l=pick(s.lts.filter(l=>l.comp<5));if(l)l.comp++}},unite:{l:'unité du parti +6',f(){unite(6)}},pcash:{l:'trésorerie du parti +0,3 M€',f(){s.pt.cash+=.3}}};
-const MIS=id=>MISSIONS.find(m=>m.id===id);
-function newMissions(){if(!s.missions||s.week>TURNS-3)return;const want=s.week<=1?2:s.week%2===1?3:0;let k=0;
- while(s.missions.length<want&&k++<12){const pool=MISSIONS.filter(m=>!s.missions.some(x=>x.id===m.id)&&(!m.c||m.c())&&!(m.src==='parti'&&s.missions.some(x=>MIS(x.id).src==='parti')));if(!pool.length)return;
-  const m=pick(pool),p=m.init();if(!p)continue;s.missions.push({id:m.id,p,until:s.week+3+rint(2),src:m.src})}}
-function checkMissions(){if(!s.missions)return;const keep=[];
- for(const x of s.missions){const M=MIS(x.id);if(!M){continue}const T=M.t(x.p),ok=M.done?M.done(x.p):null;
-  if(ok){RW[M.rw].f();wl(`Mission accomplie : ${T}. Récompense : ${RW[M.rw].l}.`);s.mdone.push({w:s.week,t:T,ok:1});continue}
-  if(s.week>=x.until){const e=M.end?M.end(x.p):false;if(e){RW[M.rw].f();wl(`Mission accomplie : ${T}. Récompense : ${RW[M.rw].l}.`);s.mdone.push({w:s.week,t:T,ok:1})}
-   else{let m=`Mission manquée : ${T}.`;if(x.src==='parti'){unite(-4);m+=' Le bureau national est déçu : unité −4.'}wl(m);s.mdone.push({w:s.week,t:T,ok:0})}continue}
-  keep.push(x)}
- s.missions=keep}
 // ===== Le pouvoir en place (lot C) : cote, décisions hebdomadaires, censure, propositions de loi =====
 function initPv(){return {cote:PRES.cote0,hist:[],log:[],gouv:GOUV0.map(([id,l,n])=>({id,l,n})),pool:[...GOUV_POOL],ten:0,lastCens:-9,lastRem:0,chutes:0,dist:0,ppl:[],used:[]}}
 const majC=()=>{const k=s.me.party===PRES.party?s.me:s.ai.find(a=>a.id===PRES.party);return k&&!k.out?k:null};
@@ -326,58 +377,111 @@ function censureVote(meFor){const P=s.pv,cx=PARTIES.find(p=>p.id===PRES.party).x
  else{cote(1);pvLog(`Censure rejetée (${pour} voix sur ${MAJ_ABS} nécessaires)`,1);feed(`La motion de censure échoue : ${pour} voix, il en fallait ${MAJ_ABS}.`,true)}
  return {ok,pour}}
 const censureDue=()=>s.pv&&s.pv.ten>=2&&s.pv.cote<34&&s.week-s.pv.lastCens>=6&&s.week<=TURNS-2&&R()<.4;
-function migre(){if(!s||s.phase==='setup')return;parrD();maires();entS();if(!s.sl){s.sl={me:s.ap>0?1:0,eq:s.ap>1?1:0,pa:s.ap>2?1:0}}if(!s.pt)s.pt=initPt(s.setup);if(!s.missions)s.missions=[];if(!s.mdone)s.mdone=[];if(!s.pv)s.pv=initPv()}
+function migre(){if(!s||s.phase==='setup')return;parrD();maires();entS();if(s.sl){delete s.sl;s.ap=Math.min(s.ap,FREE_A);s.nx=0}if(!s.pt)s.pt=initPt(s.setup);delete s.missions;delete s.mdone;if(!s.agenda)s.agenda=[];if(!s.pv)s.pv=initPv();[s.me,s.div,...(s.ai||[])].forEach(elS0);
+ if(s.prog&&!s.prog.pro){s.prog.pro={};(s.ai||[]).forEach(a=>{const b0=progTerms(a,a.prog,a.prog.credibilite,true);a.prog.pro=aiPro(a.party);progChanged(a);const b1=progTerms(a,a.prog,a.prog.credibilite,true);SEGS.forEach(x=>{a.base.A[x.id]+=b1.A[x.id]-b0.A[x.id];a.base.So[x.id]+=b1.So[x.id]-b0.So[x.id];a.base.C[x.id]+=b1.C[x.id]-b0.C[x.id]})})}}
+// lot I : socle d’une ancienne sauvegarde (six familles) étendu aux onze catégories
+function elS0(k){if(!k||!k.S0)return;SEGS.forEach(g=>{if(k.S0[g.id]==null)k.S0[g.id]=fx(k.S0,g)*((S0X[g.id]||{})[k.party]||1)});
+ if(k.base)for(const x of ['A','So','C'])if(k.base[x])SEGS.forEach(g=>{if(k.base[x][g.id]==null)k.base[x][g.id]=fx(k.base[x],g)})}
 const ACTS=[
  {id:'fede',t:'Tournée des fédérations',d:'Convaincre les militants qui voteront à la primaire.',cost:.03,en:10,only:()=>inPrim(),go(){const g=4+c('terr')*.8+c('elus')*.4;s.prim.me=clamp(s.prim.me+g,5,95);return `Tournée des fédérations : soutien interne +${f1(g)}.`}},
  {id:'conv',t:'Convention fondatrice',d:'Structurer le mouvement : adhérents, statuts, visibilité.',cost:.4,en:15,only:()=>s.me.party==='mov'&&s.week<4&&!s.flags.conv,go(){s.flags.conv=1;s.st.mil+=4;s.me.not=Math.min(100,s.me.not+4);s.me.elan+=1*eff();return 'Convention fondatrice réussie : militants +4 000, notoriété +4.'}},
- {id:'meet',t:'Meeting en région',d:'Grande salle dans la région choisie sur la carte.',cost:.3,en:15,go(){const r=RG(s.sel),g=(.07+.015*c('dir'))*tvf()*eff();s.me.regB[r.id]=(s.me.regB[r.id]||0)+g;s.me.elan+=.4*eff();s.st.mil+=1;s.me.not=Math.min(100,s.me.not+1);return `Meeting en ${r.l} : percée locale, militants +1 000.`}},
+ {id:'meet',t:'Meeting en région',d:'Une salle dans la région choisie sur la carte : taille, médias, invité, mobilisation.',cost:0,en:15,riskL:'Risque de salle à moitié vide',risk:p=>meetRisk(p),par:[
+  {id:'salle',l:'Salle',d:1,o:[{l:'500 places',cost:.03,k:.6},{l:'2 000 places',cost:.08,k:1},{l:'5 000 places',cost:.2,k:1.45,del:1,en:5},{l:'10 000 places',cost:.4,k:1.9,del:2,en:10}]},
+  {id:'med',l:'Médias',d:0,o:[{l:'Presse locale',m:.6,n:1},{l:'Chaînes d’info',cost:.02,m:1,n:2},{l:'Direct national',cost:.06,m:1.4,n:4,gx:1}]},
+  {id:'inv',l:'Invité',d:0,o:[{l:'Aucun'},{l:'Un lieutenant',lt:1},{l:'Un maire qui vous soutient',mr:1},{l:'Un artiste',cost:.05,art:1}]},
+  {id:'mob',l:'Mobilisation',d:0,o:[{l:'Bouche-à-oreille'},{l:'Cars de militants',pcost:.03,f:.15},{l:'Mobilisation générale',pcost:.08,f:.3,en:5}]}],
+  go(p){p=p||parDef(this);const r=RG(s.sel),S=parO(this,p,'salle'),M=parO(this,p,'med'),I=parO(this,p,'inv'),flop=R()<meetRisk(p);let k=S.k*(flop?.4:1),t='';
+  if(I.lt&&s.lts.length){k*=1.1;t+=` ${pick(s.lts).name} chauffe la salle.`}
+  if(I.mr){const v=VILLES.find(v=>v.reg===r.id&&maires()[v.id].sup==='me');if(v){k*=1.2;t+=` ${v.maire}, maire de ${v.nom}, est à la tribune.`}else t+=' Aucun maire de la région ne vous soutient : la chaise reste vide.'}
+  if(I.art){bump({jeu:.02});if(R()<.15){s.me.img-=2;t+=' L’artiste invité dérape : image −2.'}else t+=' L’artiste attire les jeunes.'}
+  const g=(.07+.015*c('dir'))*tvf()*eff()*k;s.me.regB[r.id]=(s.me.regB[r.id]||0)+g;s.me.elan+=.4*eff()*M.m*Math.sqrt(k);s.st.mil+=S.k*(flop?.3:1);s.me.not=Math.min(100,s.me.not+M.n);
+  if(M.gx&&R()<gaffeP()*.6){s.me.img-=3;t+=' Une phrase malheureuse tourne en boucle : image −3.'}
+  if(flop){s.me.img-=2;return `Meeting en ${r.l} (${S.l}) : salle à moitié vide, image −2.${t}`}
+  return `Meeting en ${r.l} (${S.l}, ${M.l.toLowerCase()}) : percée locale, notoriété +${M.n}.${t}`}},
  {id:'visit',t:'Déplacement ciblé',d:'Aller à la rencontre d’une catégorie d’électeurs.',cost:.1,en:10,modal:'seg'},
- {id:'tv',t:'Matinale et plateau télé',d:'Notoriété et dynamique, au risque de la gaffe.',cost:0,en:10,go(){s.me.not=Math.min(100,s.me.not+4*tvf());if(R()<gaffeP()){s.me.img-=5;s.me.elan-=1;return 'Gaffe en direct : image −5.'}const g=.7*(.6+s.me.not/125)*eff()*tvf();s.me.elan+=g;return `Bon passage télé : notoriété +${Math.round(4*tvf())}, dynamique +${f1(g)}.`}},
+ {id:'tv',t:'Plateau télé',d:'Notoriété et dynamique, au risque de la gaffe.',cost:0,en:10,riskL:'Risque de gaffe',risk:p=>{const E=parO(ACTS.find(a=>a.id==='tv'),p,'em'),P=parO(ACTS.find(a=>a.id==='tv'),p,'pr');return gaffeP()*E.g*(P.gm||1)},par:[
+  {id:'em',l:'Émission',d:0,o:[{l:'Matinale',n:3,e:.6,g:.8},{l:'Journal de 20 h',n:5,e:.9,g:1,req:40},{l:'Talk-show',n:4,e:.6,g:1.4,jeu:.03}]},
+  {id:'pr',l:'Préparation',d:0,o:[{l:'Aucune'},{l:'Media-training',cost:.02,en:5,gm:.5}]}],
+  go(p){p=p||parDef(this);const E=parO(this,p,'em'),P=parO(this,p,'pr'),n=Math.round(E.n*tvf());s.me.not=Math.min(100,s.me.not+n);tpAdd('me','direct',3*E.n);aboAdd('me',.01);
+  if(R()<gaffeP()*E.g*(P.gm||1)){s.me.img-=5;s.me.elan-=1;return `${E.l} : gaffe en direct, image −5.`}
+  const g=E.e*(.6+s.me.not/125)*eff()*tvf();s.me.elan+=g;if(E.jeu)bump({jeu:E.jeu});return `${E.l} : bon passage, notoriété +${n}, dynamique +${f1(g)}.`}},
  {id:'measure',t:'Annoncer une mesure',d:'Ouvrir le catalogue des mesures du programme.',ap:0,cost:0,en:0,tab:'prog'},
  {id:'itw',t:'Interview dans un média',d:'Trois questions sur vos mesures : la cohérence paie, la contradiction coûte.',cost:0,en:10,modal:'media'},
- {id:'spot',t:'Campagne numérique',d:'Clips et réseaux sociaux, surtout chez les jeunes.',cost:.25,en:0,go(){s.me.not=Math.min(100,s.me.not+3);s.me.segB.jeu=(s.me.segB.jeu||0)+.05;s.me.elan+=.3*eff();return 'Vos vidéos circulent : notoriété +3, percée chez les jeunes.'}},
- {id:'fonds',t:'Levée de fonds',d:'Dîners et appels aux dons, dans les plafonds légaux.',cost:0,en:8,go(){const n=.3+.08*c('tre')+R()*.15;s.st.cash+=n;let m=`Levée de fonds : +${eur(n)}.`;if(R()<.25){s.me.img-=1;m+=' Un dîner jugé trop chic : image −1.'}return m}},
+ {id:'spot',t:'Campagne numérique',d:'Clips et réseaux sociaux : budget et public visé.',cost:0,en:0,par:[
+  {id:'bud',l:'Budget',d:1,o:[{l:'50 000 €',cost:.05,k:.5},{l:'120 000 €',cost:.12,k:1},{l:'250 000 €',cost:.25,k:1.6}]},
+  {id:'cib',l:'Public',d:0,o:[{l:'Jeunes',g:{jeu:.05}},{l:'Actifs',g:{pop:.03,int:.02}},{l:'Seniors',g:{ret:.04}}]}],
+  go(p){p=p||parDef(this);const B=parO(this,p,'bud'),C=parO(this,p,'cib'),o={};for(const g in C.g)o[g]=C.g[g]*B.k;bump(o);s.me.not=Math.min(100,s.me.not+3*B.k);s.me.elan+=.3*eff()*B.k;return `Campagne numérique (${C.l.toLowerCase()}) : notoriété +${f1(3*B.k)}.`}},
+ {id:'fonds',t:'Levée de fonds',d:'Appels aux dons de particuliers, dans les plafonds légaux.',cost:0,en:8,riskL:'Risque de polémique',risk:p=>parO(ACTS.find(a=>a.id==='fonds'),p,'fmt').r,par:[
+  {id:'fmt',l:'Format',d:1,o:[{l:'Appel en ligne',a:.15,v:.1,r:0,en:-4},{l:'Dîners de donateurs',a:.3,v:.15,r:.25},{l:'Grand gala',cost:.05,a:.55,v:.25,r:.4,en:4}]}],
+  go(p){p=p||parDef(this);const F=parO(this,p,'fmt'),n=F.a+.08*c('tre')+R()*F.v;s.st.cash+=n;let m=`Levée de fonds (${F.l.toLowerCase()}) : +${eur(n)}.`;if(R()<F.r){const d=F.r>.3?2:1;s.me.img-=d;m+=` Soirée jugée trop chic : image −${d}.`}return m}},
  {id:'pret',t:'Prêt bancaire',d:'Emprunter pour financer la campagne. Ne coûte pas d’action.',ap:0,cost:0,en:0,ok:()=>s.week<2?'Disponible à partir de la 3e semaine':s.st.loans>=2?'Deux prêts déjà contractés':s.P.nat.me<7?'Les banques exigent 7 % dans les sondages':'',go(){const n=clamp(s.P.nat.me*.22+.3*c('tre'),1,5);s.st.cash+=n;s.st.debt+=n;s.st.loans++;return `Prêt bancaire de ${eur(n)} accordé. À rembourser après l’élection.`}},
- {id:'maires',sl:['eq','pa'],t:'Tournée des maires',d:'Aller chercher les parrainages commune par commune (équipe, ou élus du parti).',cost:.04,en:0,ok:()=>s.week>DEADLINE?'Parrainages clos':'',go(){const n=Math.round(28+12*c('elus')+(s.setup.prof==='mai'?18:0)+R()*18),rg=s.sel&&RG(s.sel)?s.sel:null;addParr(n,{reg:rg});return `Tournée des maires${rg?` en ${RG(rg).l}`:''} : +${n} parrainages.`}},
+ {id:'maires',sl:['eq','pa'],t:'Tournée des maires',d:'Aller chercher les parrainages commune par commune (équipe, ou élus du parti).',cost:.04,en:0,ok:()=>s.week>DEADLINE?'Parrainages clos':s.week<PARR_OPEN?`Les maires attendent la rentrée (semaine du ${wk(PARR_OPEN)})`:'',go(){const n=Math.round(28+12*c('elus')+(s.setup.prof==='mai'?18:0)+R()*18),rg=s.sel&&RG(s.sel)?s.sel:null;addParr(n,{reg:rg});return `Tournée des maires${rg?` en ${RG(rg).l}`:''} : +${n} parrainages.`}},
  {id:'recruit',t:'Recruter une personnalité',d:'Renforcer l’équipe (six lieutenants au maximum).',cost:0,en:0,ok:()=>s.lts.length>=6?'Équipe complète':!s.recruits.length?'Plus personne à recruter':'',modal:'recruit'},
  {id:'attack',t:'Attaquer un adversaire',d:'Casser sa dynamique, au prix d’un peu d’image.',cost:0,en:8,modal:'attack'},
+ {id:'voyage',t:'Voyage à l’étranger',d:'Rencontrer un dirigeant étranger : stature et notoriété, selon l’accueil fait à votre programme.',cost:.12,en:12,ok:()=>s.week<2?'À partir de la 3e semaine':inPrim()?'Après la primaire':PARTENAIRES.every(p=>(monde().vu[p.id]||0)>s.week)?'Tous les dirigeants vous ont reçu récemment':'',modal:'voyage'},
  {id:'maire',t:'Rallier un maire de grande ville',d:'Son soutien porte dans sa région, et son réseau d’élus apporte des parrainages.',cost:.02,en:8,ok:()=>nMaires()>=VILLES.length?'Tous les maires vous soutiennent':'',modal:'maire'},
  {id:'rally',t:'Négocier un ralliement',d:'Obtenir le retrait d’un candidat contre un ministère.',cost:0,en:0,ok:()=>inPrim()?'Après la primaire':!freePosts().length?'Plus aucun poste à offrir':s.ai.filter(o=>!o.out).length<=2?'Plus assez d’adversaires':'',modal:'rally'},
  {id:'union',t:'Proposer une union',d:'Candidature commune avec un camp voisin : programme commun, électeurs rassemblés.',cost:0,en:10,ok:()=>inPrim()?'Après la primaire':unionsDone()>=UNI_N?(s.me.party==='mov'?'Union déjà scellée':'Deux unions déjà scellées'):s.P.nat.me>=UNI_MAX?`Réservé aux candidats sous ${UNI_MAX} %`:s.ai.filter(o=>!o.out).length<=2?'Plus assez d’adversaires':!small(s.me.party)?'Réservé aux petits partis':!unionCands().length?'Aucun petit parti assez proche du vôtre':'',modal:'union'},
  {id:'prep',sl:'eq',t:'Préparer les fiches',d:'Votre équipe prépare vos passages médias : moins de gaffes et de contradictions pendant trois semaines.',cost:0,en:0,role:'prog',go(){s.flags.prep=s.week+3;return 'Fiches prêtes : vos passages médias sont mieux préparés pendant trois semaines.'}},
  {id:'veille',sl:'eq',t:'Cellule de riposte',d:'Répondre dans l’heure aux attaques des deux prochaines semaines.',cost:.05,en:0,role:'pp',go(){s.flags.rip=s.week+2;return 'Cellule de riposte en place pour deux semaines.'}},
  {id:'adh',sl:'pa',t:'Campagne d’adhésion',d:'Le parti recrute des adhérents, qui financent et militent.',pcost:.05,en:0,go(){const g=(.8+.3*c('terr'))*pf()*(s.pt.form>=s.week?1.3:1);s.st.mil+=g;return `Campagne d’adhésion : militants +${Math.round(g*1000).toLocaleString('fr-FR')}.`}},
- {id:'pap',sl:'pa',t:'Porte-à-porte',d:'Les militants frappent aux portes dans la région choisie sur la carte.',pcost:.02,camp:1,en:0,ok:()=>s.st.mil<2?'Pas assez de militants':'',go(){const r=RG(s.sel),g=.045*pf()*Math.min(1.5,s.st.mil/8)*(s.pt.form>=s.week?1.3:1);s.me.regB[r.id]=(s.me.regB[r.id]||0)+g;s.me.elan+=.2*eff();return `Porte-à-porte en ${r.l} : présence locale renforcée.`}},
- {id:'affi',sl:'pa',t:'Campagne d’affichage',d:'Affiches et tracts partout : notoriété et dynamique.',pcost:.15,camp:1,en:0,go(){const g=2*pf();s.me.not=Math.min(100,s.me.not+g);s.me.elan+=.3*pf()*eff();return `Campagne d’affichage : notoriété +${f1(g)}.`}},
+ {id:'pap',sl:'pa',t:'Porte-à-porte',d:'Les militants frappent aux portes dans la région choisie sur la carte.',pcost:.02,camp:1,en:0,par:[{id:'amp',l:'Ampleur',d:1,o:[{l:'Un quartier',pcost:-.01,k:.5},{l:'Une ville',k:1},{l:'Toute la région',pcost:.03,k:1.6}]}],ok:()=>s.st.mil<2?'Pas assez de militants':'',go(p){p=p||parDef(this);const r=RG(s.sel),g=.045*parO(this,p,'amp').k*pf()*Math.min(1.5,s.st.mil/8)*(s.pt.form>=s.week?1.3:1);s.me.regB[r.id]=(s.me.regB[r.id]||0)+g;s.me.elan+=.2*eff();return `Porte-à-porte en ${r.l} : présence locale renforcée.`}},
+ {id:'affi',sl:'pa',t:'Campagne d’affichage',d:'Affiches et tracts : notoriété et dynamique.',pcost:.15,camp:1,en:0,par:[{id:'amp',l:'Ampleur',d:1,o:[{l:'Locale',pcost:-.1,k:.4},{l:'Régionale',k:1},{l:'Nationale',pcost:.2,k:1.8,del:1}]}],go(p){p=p||parDef(this);const k=parO(this,p,'amp').k,g=2*pf()*k;s.me.not=Math.min(100,s.me.not+g);s.me.elan+=.3*pf()*eff()*k;return `Campagne d’affichage : notoriété +${f1(g)}.`}},
  {id:'univ',sl:'pa',t:'Convention thématique',d:'Grand rassemblement du parti autour d’un thème : unité et visibilité.',pcost:.25,camp:1,en:0,ok:()=>s.week<s.pt.univ+6?'Déjà organisée il y a moins de six semaines':'',go(){s.pt.univ=s.week;const th=(s.prog.phare.map(id=>MIDX[id]).filter(Boolean)[0]||{}).theme||topThemes(1)[0];if(th)salAdd(th,.15);unite(10*pf());s.st.mil+=.5;s.me.elan+=.6*eff();return `Convention thématique${th?' sur « '+MTH_L[th]+' »':''} : unité du parti +${Math.round(10*pf())}, dynamique +0,6.`}},
  {id:'consult',sl:'pa',t:'Consulter les adhérents',d:'Un vote interne sur les grandes orientations : le parti se ressoude.',pcost:.03,en:0,go(){unite(8);let m='Consultation des adhérents : unité du parti +8.';if(inPrim()){s.prim.me=clamp(s.prim.me+2,5,95);m+=' Soutien interne +2.'}return m}},
- {id:'ppl',sl:'pa',t:'Proposition de loi',d:'Vos parlementaires déposent une de vos mesures : elle gagne en visibilité.',pcost:.02,en:0,ok:()=>s.me.party==='mov'?'Un mouvement n’a pas encore de parlementaires':!progIds(s.prog,'pour').filter(id=>MIDX[id]).length?'Proposez d’abord une mesure':'',go(){const ids=progIds(s.prog,'pour').filter(id=>MIDX[id]),id=s.prog.phare.find(x=>ids.includes(x))||pick(ids),m=MIDX[id];salAdd(m.theme,.2);s.me.not=Math.min(100,s.me.not+2);s.me.elan+=.3*pf()*eff();const vote=!s.pv.ppl.some(x=>x.id===id&&x.res==null);if(vote)s.pv.ppl.push({id,w:s.week+2,d:s.week});return `Vos parlementaires déposent une proposition de loi : « ${m.titre} ». Le thème « ${MTH_L[m.theme]} » monte.${vote?' Vote à l’Assemblée dans deux semaines.':''}`}},
+ {id:'ppl',only:()=>false,sl:'pa',t:'Proposition de loi',d:'Vos parlementaires déposent une de vos mesures : elle gagne en visibilité.',pcost:.02,en:0,ok:()=>s.me.party==='mov'?'Un mouvement n’a pas encore de parlementaires':!progIds(s.prog,'pour').filter(id=>MIDX[id]).length?'Proposez d’abord une mesure':'',go(){const ids=progIds(s.prog,'pour').filter(id=>MIDX[id]),id=s.prog.phare.find(x=>ids.includes(x))||pick(ids),m=MIDX[id];salAdd(m.theme,.2);s.me.not=Math.min(100,s.me.not+2);s.me.elan+=.3*pf()*eff();const vote=!s.pv.ppl.some(x=>x.id===id&&x.res==null);if(vote)s.pv.ppl.push({id,w:s.week+2,d:s.week});return `Vos parlementaires déposent une proposition de loi : « ${m.titre} ». Le thème « ${MTH_L[m.theme]} » monte.${vote?' Vote à l’Assemblée dans deux semaines.':''}`}},
  {id:'manif',sl:'pa',t:'Appeler à manifester',d:'Mobiliser dans la rue : les catégories populaires et les jeunes suivent, d’autres s’agacent.',pcost:.05,en:0,go(){const k=pf();bump({pop:.05*k,int:.03*k,jeu:.03*k,ret:-.03,ind:-.04});s.me.elan+=.4*eff();let m='Manifestation réussie : ouvriers-employés, professions intermédiaires et jeunes en hausse, retraités et indépendants en baisse.';if(R()<.2){s.me.img-=2;m+=' Des débordements en fin de cortège : image −2.'}return m}},
  {id:'form',sl:'pa',t:'Former les militants',d:'Week-end de formation : porte-à-porte et adhésions plus efficaces pendant quatre semaines.',pcost:.08,en:0,go(){s.pt.form=s.week+4;unite(2);return 'Militants formés : porte-à-porte et adhésions plus efficaces pendant quatre semaines.'}},
  {id:'qag',sl:'pa',t:'Questions au gouvernement',d:'Vos députés interpellent le gouvernement dans l’hémicycle : visibilité et pression sur l’exécutif.',pcost:0,en:0,ok:()=>s.me.party==='mov'?'Un mouvement n’a pas encore de députés':s.me.party===PRES.party?'Votre parti soutient le gouvernement':s.week<(s.flags.qag||0)+2?'Déjà fait la semaine dernière':'',go(){s.flags.qag=s.week;const g=pf();s.me.not=Math.min(100,s.me.not+1.5*g);s.me.elan+=.35*g*eff();cote(-.6);return `Vos députés interpellent ${pmName()} : notoriété +${f1(1.5*g)}, la cote de l’exécutif fléchit.`}},
  {id:'distance',sl:'me',t:'Prendre vos distances avec l’exécutif',d:'Vous marquez votre différence avec le président sortant : son bilan pèse moins sur vous, mais le parti grince.',cost:0,en:8,ok:()=>s.me.party!==PRES.party?'Réservé au candidat de la majorité sortante':s.pv.dist>=.6?'Vous avez déjà pris vos distances':'',go(){s.pv.dist=Math.min(.6,s.pv.dist+.2);unite(-4);const g=s.pv.cote<35?1:-1;s.me.img+=g;return `Vous prenez vos distances avec ${PRES.name} : le bilan pèse ${Math.round((1-s.pv.dist)*100)} % sur vous, unité du parti −4, image ${g>0?'+1':'−1'}.`}},
+ {id:'pretp',sl:'pa',t:'Emprunt du parti',d:'Le parti emprunte à sa banque, gagé sur l’aide publique à venir. Remboursé chaque semaine, intérêts compris. Ne coûte pas d’action.',ap:0,pcost:0,en:0,ok:()=>!aideP(s.me.party).ok?'Sans aide publique, aucune banque ne prête au mouvement':(s.pt.debt||0)>0?'Un emprunt du parti est déjà en cours':'',go(){const a=aideP(s.me.party),n=+Math.min(2,(a.f1+a.f2)*.4).toFixed(2);s.pt.cash+=n;s.pt.debt=n;s.pt.ann=+(n/52+n*PT_TAUX/52).toFixed(4);return `Le parti emprunte ${eur(n)}, remboursés en un an (${eur(s.pt.ann)} par semaine).`}},
+ {id:'vente',sl:'pa',t:'Boutique et gala',d:'Livres, objets et dîner payant : des recettes commerciales pour le parti, une fois par mois.',pcost:.02,en:0,ok:()=>(s.pt.vente??-9)+4>s.week?'Une vente par mois au plus':'',go(){const tr=cadre('tre'),g=+((.04+.05*R()+.003*s.st.mil)*pf()*(1+.08*((tr?tr.inf:3)-3))).toFixed(3);s.pt.cash+=g;s.pt.vente=s.week;s.st.mil+=.1;return `Boutique et gala : recettes ${eur(g)} pour le parti.`}},
+ {id:'loi',sl:'pa',t:'Un projet de loi',d:'Rédiger, présenter ou déposer un texte (onglet Lois).',cost:0,en:4,only:()=>false},
+ {id:'pers',sl:'pa',t:'Une personne du parti',d:'Agir sur un élu ou un cadre (onglet Le parti).',cost:0,en:5,only:()=>false},
  {id:'apport',sl:'pa',t:'Le parti finance la campagne',d:'Le parti verse une partie de sa trésorerie à votre campagne.',pcost:0,en:0,ok:()=>s.pt.cash<.3?'Caisses du parti presque vides':'',go(){const n=+Math.min(.8,s.pt.cash-.1).toFixed(2);s.pt.cash-=n;s.st.cash+=n;unite(-2);return `Le parti verse ${eur(n)} à votre campagne. Certains cadres grincent : unité −2.`}},
+ {id:'marche',t:'Marché ou visite d’usine',d:'Au contact des électeurs, dans la région choisie sur la carte.',cost:.03,en:8,par:[
+  {id:'lieu',l:'Lieu',d:0,o:[{l:'Marché',g:{pop:.02,ret:.02}},{l:'Usine',g:{pop:.035}},{l:'Exploitation agricole',g:{ind:.04}},{l:'Jeune entreprise',g:{cad:.03,jeu:.01}}]}],
+  go(p){p=p||parDef(this);const L=parO(this,p,'lieu'),r=RG(s.sel),o={};for(const g in L.g)o[g]=L.g[g]*eff();bump(o);s.me.regB[r.id]=(s.me.regB[r.id]||0)+.025*eff();s.me.not=Math.min(100,s.me.not+1);return `${L.l} en ${r.l} : poignées de main et photos.`}},
+ {id:'tribune',t:'Tribune dans la presse',d:'Un texte de fond dans un grand quotidien.',cost:0,en:6,go(){bump({cad:.03,int:.02});s.me.img+=1;return 'Votre tribune est reprise : image +1, cadres et prof. intermédiaires en hausse.'}},
+ {id:'live',t:'Live sur les réseaux',d:'Répondre en direct aux questions des internautes.',cost:0,en:6,go(){aboAdd('me',.03);s.me.not=Math.min(100,s.me.not+2);if(R()<gaffeP()*.5){s.me.img-=3;return 'Live : une réponse maladroite devient virale, image −3.'}bump({jeu:.04});return 'Live réussi : notoriété +2, percée chez les jeunes.'}},
+ {id:'confp',t:'Conférence de presse',d:'Occuper l’actualité, éteindre une polémique.',cost:.02,en:6,go(){s.me.not=Math.min(100,s.me.not+2);if(s.flags.contra&&s.week-s.flags.contra.week<=2){s.flags.contra=null;s.me.img+=1;return 'Conférence de presse : vous éteignez la polémique, image +1.'}s.me.elan+=.3*eff();return 'Conférence de presse : notoriété +2, dynamique +0,3.'}},
+ {id:'livre',t:'Livre-programme',d:'Quatre semaines d’écriture, puis la sortie en librairie.',cost:.1,en:10,del:4,ok:()=>s.flags.livre||(s.plan||[]).some(b=>b.id==='livre')?'Un livre seulement':'',go(){s.flags.livre=1;s.me.not=Math.min(100,s.me.not+5);s.me.img+=2;bump({cad:.03,ret:.02});return 'Votre livre sort en librairie : notoriété +5, image +2.'}},
+ {id:'petition',sl:'pa',t:'Lancer une pétition',d:'Mobiliser autour de votre mesure phare, ou du thème le plus débattu.',pcost:.02,camp:1,en:0,go(){const m=s.prog.phare[0]&&MIDX[s.prog.phare[0]],th=m?m.theme:topThemes(1)[0];if(th)salAdd(th,.1);s.st.mil+=.5;return `Pétition lancée${m?` pour « ${m.titre} »`:''} : militants +500.`}},
+ {id:'apart',sl:'pa',t:'Réunions d’appartement',d:'Les militants invitent voisins et amis, dans la région choisie.',pcost:.01,camp:1,en:0,ok:()=>s.st.mil<1?'Pas assez de militants':'',go(){const r=RG(s.sel),g=.02*pf();s.me.regB[r.id]=(s.me.regB[r.id]||0)+g;s.st.mil+=.3;return `Réunions d’appartement en ${r.l} : militants +300.`}},
  {id:'rest',t:'Journée de repos',d:'Récupérer de l’énergie pour éviter les gaffes.',cost:0,en:0,go(){s.energy=Math.min(100,s.energy+35);return 'Journée off : énergie +35.'}}
 ];
 function why(a){
  if(s.phase!=='play'||s.queue.length)return 'En attente';
- if((a.ap??1)>0&&!freeSlot(a)){const L=slotsOf(a).map(x=>SLOTS.find(y=>y.id===x).l);return L.length>1?'Plus de créneau disponible':`${L[0]} a déjà agi cette semaine`}
+ if((a.ap??1)>0&&s.ap<=0){if((s.nx||0)>=MAX_X)return 'Plus d’action possible cette semaine';const x=surch();if(s.st.cash<x+(a.cost||0))return 'Trésorerie insuffisante pour une action de plus';if(ceilKO(x+(a.cost||0)))return 'Plafond légal des dépenses atteint'}
  if(a.pcost&&s.pt.cash<a.pcost)return 'Caisses du parti insuffisantes';
- if(a.pcost&&a.camp&&s.st.spent+a.pcost>CEIL1)return 'Plafond légal des dépenses atteint';
+ if(a.pcost&&a.camp&&ceilKO(a.pcost))return 'Plafond légal : gardez de quoi payer l’équipe jusqu’au scrutin';
  if(a.en&&s.energy<a.en)return 'Trop fatigué·e : prenez du repos';
  if(a.cost&&s.st.cash<a.cost)return 'Trésorerie insuffisante';
- if(a.cost&&s.st.spent+a.cost>CEIL1)return 'Plafond légal des dépenses atteint';
+ if(a.cost&&ceilKO(a.cost))return 'Plafond légal : gardez de quoi payer l’équipe jusqu’au scrutin';
  return a.ok?a.ok():'';
 }
 const visibleActs=()=>ACTS.filter(a=>!a.only||a.only());
-function pay(a){let x=null;if((a.ap??1)>0){x=freeSlot(a);if(x)s.sl[x]--;syncAp()}s.energy-=a.en||0;if(a.cost)spend(a.cost);if(a.pcost){s.pt.cash-=a.pcost;if(a.camp)s.st.spent+=a.pcost}return x}
-function doAct(id){
- const a=ACTS.find(x=>x.id===id);if(!a||why(a))return;
+// agenda de la semaine (lot G) : chaque action jouée occupe un jour, celui choisi (s.pday) ou le premier libre
+function agDay(){const u=new Set((s.agenda||[]).filter(x=>x.w===s.week).map(x=>x.d));if(s.pday!=null&&!u.has(s.pday))return s.pday;for(let i=0;i<7;i++)if(!u.has(i))return i;return 6}
+// ===== Actions paramétrées (lot H) : par = [{id, l, d (option par défaut), o:[options : coût, énergie, délai, effets]}] ; p = {paramètre: indice}
+const parDef=a=>Object.fromEntries((a.par||[]).map(P=>[P.id,P.d||0]));
+const parO=(a,p,id)=>{const P=a.par.find(x=>x.id===id);return P.o[(p||{})[id]??P.d??0]||P.o[0]};
+function actCost(a,p){const b={cost:a.cost||0,pcost:a.pcost||0,en:a.en||0,del:a.del||0};for(const P of a.par||[]){const o=parO(a,p,P.id);b.cost+=o.cost||0;b.pcost+=o.pcost||0;b.en+=o.en||0;b.del=Math.max(b.del,o.del||0)}b.cost=Math.max(0,b.cost);b.pcost=Math.max(0,b.pcost);b.en=Math.max(0,b.en);return b}
+function whyP(a,p){const C=actCost(a,p);if(C.del&&s.week+C.del>=TURNS)return 'Trop tard pour organiser cela avant le scrutin';for(const P of a.par||[]){const o=parO(a,p,P.id);if(o.req&&s.me.not<o.req)return `${o.l} : notoriété de ${o.req} requise`}return why({...a,cost:C.cost,pcost:C.pcost,en:C.en})}
+// risque d'un meeting à moitié vide : capacité d'attirer (notoriété, militants, force dans la région, mobilisation) face à la taille de la salle
+function meetRisk(p){const a=ACTS.find(x=>x.id==='meet'),i=(p||{}).salle??1,f=parO(a,p,'mob').f||0,rg=s.P&&s.P.reg.me?(s.P.reg.me[s.sel]||0)/100:.1;const A=.35+s.me.not/200+Math.min(s.st.mil,30)/100+rg+f;return clamp(([.3,.55,.8,1.05][i]-A)*1.5+.05,.03,.7)}
+function pay(a,C){C=C||a;let x=null;if((a.ap??1)>0){if(s.ap>0)s.ap--;else{x=surch();spend(x);s.nx=(s.nx||0)+1}(s.agenda=s.agenda||[]).push({w:s.week,d:agDay(),id:a.id});s.pday=null}s.energy-=C.en||0;if(C.cost)spend(C.cost);if(C.pcost){s.pt.cash-=C.pcost;if(a.camp)s.st.spent+=C.pcost}return x}
+function doAct(id,p){
+ const a=ACTS.find(x=>x.id===id);if(!a)return;
+ if(a.par&&!p){if(why(a))return;s.modal={k:'par',id,p:{...parDef(a),...((s.parMem||{})[id]||{})}};return}
+ if(a.par?whyP(a,p):(a.del?whyP(a,{}):why(a)))return;
  if(a.tab){s.tab=a.tab;return}
  if(a.modal){s.modal={k:a.modal,post:(freePosts()[0]||{}).id};return}
- const x=pay(a);const role=a.role||{spot:'pp',fonds:'tre',maires:'elus'}[a.id];
- if(x==='eq'&&role&&R()<teamFail(role)){wl(`${a.t} : votre équipe s’est mal coordonnée, l’action tombe à plat.${c(role)?'':' Confiez ce rôle à un lieutenant compétent.'}`);polls();return}
- wl(a.go());polls();
+ const C=actCost(a,p);pay(a,C);if(a.par){(s.parMem=s.parMem||{})[id]={...p};s.modal=null}
+ const role=a.role||{spot:'pp',fonds:'tre',maires:'elus'}[a.id];
+ if(C.del){const w=s.week+C.del;(s.plan=s.plan||[]).push({w,id,p:p||null,reg:s.sel});s.agenda.push({w,d:5,id,bk:1});wl(`${a.t} : réservé pour la semaine du ${wk(w)}.`);polls();return}
+ if(slotsOf(a)[0]==='eq'&&role&&R()<teamFail(role)){wl(`${a.t} : votre équipe s’est mal coordonnée, l’action tombe à plat.${c(role)?'':' Confiez ce rôle à un lieutenant compétent.'}`);polls();return}
+ wl(a.go(p));polls();
 }
 function doVisit(g){const a=ACTS.find(x=>x.id==='visit');if(why(a))return;pay(a);const b=(.045+.01*c('terr'))*eff();s.me.segB[g]=(s.me.segB[g]||0)+b;s.me.elan+=.2*eff();s.modal=null;wl(`${VISITS[g]} : vous progressez chez les ${SG(g).s.toLowerCase()}.`);polls()}
 // ===== Actions sur les mesures (SPEC-mesures §4, §7) =====
@@ -404,7 +508,7 @@ function mesChanges(prog,id,op,camp){const np=newPos(op),ch={[id]:np},D=DOS_OF[i
 function dosFix(prog,id,camp){const ch=mesChanges(prog,id,'pour',camp);for(const j in ch)if(j!==id){prog.pos[j]=ch[j];if(ch[j]!=='pour')prog.phare=prog.phare.filter(x=>x!==j)}}
 const revIds=ch=>Object.keys(ch).filter(j=>{const cur=s.prog.pos[j]??null;return cur!=null&&ch[j]!==cur});
 const isRev=(id,op)=>op!=='phare'&&revIds(mesChanges(s.prog,id,op)).length>0;
-const revCost=id=>3*(.5+s.week/18)*(s.prog.phare.includes(id)?1.8:1)*(contexte(id)?.4:1)*(1-.12*c('prog'));
+const revCost=id=>3*(.5+s.week/TURNS)*(s.prog.phare.includes(id)?1.8:1)*(contexte(id)?.4:1)*(1-.12*c('prog'));
 const revCostCh=ch=>Math.max(0,...revIds(ch).map(revCost));
 function mesWhy(id,op){
  if(!MIDX[id]||!MES_OPS[op])return 'Mesure inconnue';
@@ -463,7 +567,9 @@ function doDos(did,k){const d=DOSX(did);if(!d||dosWhy(did,k))return;const c=d.cr
 const MEDIA=id=>MEDIAS.find(x=>x.id===id);
 const hasArgs=m=>m.debat&&(m.debat.arguments_pour||[]).length&&(m.debat.arguments_contre||[]).length;
 function itwStart(md){
- const a=ACTS.find(x=>x.id==='itw'),M=MEDIA(md);if(why(a)||!M)return;pay(a);
+ const a=ACTS.find(x=>x.id==='itw'),M=MEDIA(md);if(why(a)||!M)return;const ch=invChance(md);pay(a);
+ if(R()>ch.p){const f=ch.fx.filter(x=>x.v<0).sort((x,y)=>x.v-y.v)[0];s.modal=null;wl(`${M.l} décline votre demande d’interview${f?' : '+f.l:''}.`);return}
+ med().vu[md]=s.week;tpAdd('me',md,20);aboAdd('me',.01);
  const sc=m=>(M.th.includes(m.theme)?2:0)+(s.prog.pos[m.id]?1.5:0)+(s.prog.phare.includes(m.id)?1:0)+R()*1.2;
  const qs=MES.filter(hasArgs).sort((x,y)=>sc(y)-sc(x)).slice(0,3).map(m=>({id:m.id,r:shuffle([{k:'pour',t:pick(m.debat.arguments_pour)},{k:'contre',t:pick(m.debat.arguments_contre)},{k:'esq',t:pick(ESQUIVES)}])}));
  s.modal={k:'itw',md,qs,i:0,res:[]};
@@ -624,18 +730,18 @@ function aiTurn(){
   if(s.week>=OFFICIAL)a.not=Math.max(a.not,55);
   for(let k=0;k<3;k++){const r=R();
    if(r<.35){const reg=bestReg(a);a.regB[reg.id]=(a.regB[reg.id]||0)+.12*m;a.elan+=.45*m;if(R()<.2)feed(`${a.name} tient un grand meeting en ${reg.l}.`)}
-   else if(r<.6){a.elan+=.7*m;const t=pick(THEMES.filter(x=>a.pos[x.id]!==0)),best=[...SEGS].sort((x,y)=>(PREF[y.id][t.id][1]*match(a.pos[t.id],PREF[y.id][t.id][0]))-(PREF[x.id][t.id][1]*match(a.pos[t.id],PREF[x.id][t.id][0])))[0];a.segB[best.id]=(a.segB[best.id]||0)+.06*m;if(R()<.35){feed(`${a.name} met en avant : « ${pole(t,a.pos[t.id])} ».`)}}
+   else if(r<.6){a.elan+=.7*m;const t=pick(THEMES.filter(x=>a.pos[x.id]!==0)),best=[...FAM].sort((x,y)=>(PREF[y.id][t.id][1]*match(a.pos[t.id],PREF[y.id][t.id][0]))-(PREF[x.id][t.id][1]*match(a.pos[t.id],PREF[x.id][t.id][0])))[0];a.segB[best.id]=(a.segB[best.id]||0)+.06*m;if(R()<.35){feed(`${a.name} met en avant : « ${pole(t,a.pos[t.id])} ».`)}}
    else if(r<.6+.35*a.aggr*m)aiAttack(a);
    else if(R()<.12){a.elan-=1.5;feed(`Gaffe de ${a.name} en direct à la télévision.`,true)}else a.elan+=.5*m}
   aiPhare(a);aiTriang(a);
   if(R()<.025){a.elan-=3;a.img=Math.max(20,a.img-4);feed(`Affaire : ${a.name} visé·e par une enquête préliminaire.`,true)}
  }
  polls();
- if(s.week>=8)for(const a of act)if(!a.out&&s.ai.filter(o=>!o.out).length>3&&s.P.nat[a.id]<3.8&&R()<.3)withdrawAI(a);
+ if(s.week>=TURNS-10)for(const a of act)if(!a.out&&s.ai.filter(o=>!o.out).length>3&&s.P.nat[a.id]<3.8&&R()<.3)withdrawAI(a);
  aiAlliances();
 }
 // Alliances entre IA (SPEC §10.5) : un petit candidat distancé rejoint un voisin mieux placé dont le programme recouvre le sien.
-const AIA={from:6,to:15,max:2,seuil:9,ecart:3,d:.35,ov:.6,p:.12};
+const AIA={from:TURNS-12,to:TURNS-3,max:2,seuil:9,ecart:3,d:.35,ov:.6,p:.12};
 function aiAlliances(){
  if(s.week<AIA.from||s.week>AIA.to||(s.flags.aiAll||0)>=AIA.max||s.ai.filter(o=>!o.out).length<=3)return;
  for(const a of s.ai){if(a.out||s.P.nat[a.id]>=AIA.seuil)continue;
@@ -655,6 +761,22 @@ const EVENTS=[
  {id:'voeux',forced:1,t:'Vos vœux aux Français',d:()=>'Le 31 décembre au soir, chaque candidat publie sa vidéo de vœux. Quel ton choisir ?',a:[
   {l:'Grave et présidentiel',sub:'Image +3',f:()=>{s.me.img+=3;return 'Vœux présidentiels : image +3.'}},
   {l:'Chaleureux et proche des gens',sub:'Dynamique +0,8, percée chez les jeunes et les ouvriers',f:()=>{s.me.elan+=.8;s.me.segB.jeu=(s.me.segB.jeu||0)+.05;s.me.segB.pop=(s.me.segB.pop||0)+.05;return 'Vœux chaleureux : dynamique +0,8.'}}]},
+ {id:'fetenat',forced:1,th:{defense:.2},t:'Le 14 Juillet',d:()=>'Défilé, garden-party, interview du président : la fête nationale ouvre l’été politique.',a:[
+  {l:'Assister au défilé, en retrait',sub:'Stature +2, retraités en hausse',f:()=>{staAdd(2);bump({ret:.02});return 'Vous assistez au défilé : stature +2.'}},
+  {l:'Un bal populaire en région',sub:'Ouvriers-employés et jeunes en hausse, énergie −5',f:()=>{bump({pop:.03,jeu:.02});s.energy-=5;return 'Vous dansez au bal du 14 Juillet.'}}]},
+ {id:'univete',forced:1,t:'Universités d’été',d:()=>`Fin août, ${s.me.party==='mov'?'votre mouvement':'votre parti'} réunit ses militants pour la rentrée politique. Quel discours ?`,a:[
+  {l:'Un discours offensif',sub:'Dynamique +1, unité −2',f:()=>{s.me.elan+=1;unite(-2);return 'Discours offensif : dynamique +1.'}},
+  {l:'Rassembler toutes les sensibilités',sub:'Unité +6, militants +1 000',f:()=>{unite(6);s.st.mil+=1;return 'Vous rassemblez : unité +6, militants +1 000.'}},
+  {l:'Dévoiler vos priorités',sub:'Notoriété +3, cadres et prof. intermédiaires en hausse',f:()=>{s.me.not=Math.min(100,s.me.not+3);bump({cad:.02,int:.02});return 'Vous dévoilez vos priorités : notoriété +3.'}}]},
+ {id:'rentree',forced:1,th:{pouvoir_achat:.3,education_jeunesse:.25},t:'La rentrée',d:()=>'Fournitures scolaires, factures, carburant : la rentrée remet le pouvoir d’achat au cœur des conversations.',a:[
+  {l:'Parler du coût de la vie',sub:'Ouvriers-employés et retraités en hausse',f:()=>{bump({pop:.03,ret:.02});return 'Vous parlez du coût de la vie.'}},
+  {l:'Parler de l’école',sub:'Jeunes et prof. intermédiaires en hausse',f:()=>{bump({jeu:.02,int:.03});return 'Vous faites votre rentrée sur l’école.'}}]},
+ {id:'plf',forced:1,th:{fiscalite:.3},t:'Le budget 2027 au Parlement',d:()=>'Le gouvernement présente son projet de loi de finances pour 2027. Les candidats sont sommés de dire ce qu’ils feraient.',a:[
+  {l:'Présenter un contre-budget chiffré',sub:'Cadres en hausse, énergie −10',f:()=>{bump({cad:.03,int:.01});s.energy-=10;const c=chiffrage(s.prog).cred;if(c>=60){s.me.img+=2;return 'Votre contre-budget convainc : image +2.'}s.me.img-=1;return 'Votre contre-budget est jugé fragile : image −1.'}},
+  {l:'Dénoncer le budget du gouvernement',sub:()=>s.me.party===PRES.party?'Vous prenez vos distances avec l’exécutif, unité −3':'Dynamique +0,6',f:()=>{s.me.elan+=.6;if(s.me.party===PRES.party){unite(-3);s.pv.dist=Math.min(1,s.pv.dist+.15)}return 'Vous dénoncez le budget du gouvernement.'}}]},
+ {id:'congres',forced:1,t:'La saison des investitures',d:()=>'Fin novembre, les partis désignent officiellement leurs candidats. Chaque meeting d’investiture donne un élan à son camp.',a:[
+  {l:'Un grand meeting d’investiture',sub:'Dynamique +1,5, trésorerie −0,2 M€',f:()=>{s.me.elan+=1.5;spend(.2);return 'Meeting d’investiture : dynamique +1,5.'}},
+  {l:'Une investiture sobre, en région',sub:'Image +2, énergie −5',f:()=>{s.me.img+=2;s.energy-=5;return 'Investiture sobre : image +2.'}}]},
  {id:'primdebat',forced:1,t:'Le débat de la primaire',d:()=>`Face à ${s.prim.rival}, devant les adhérents et les caméras.`,a:[
   {l:'Défendre la ligne du parti',sub:'Soutien interne +6',f:()=>{s.prim.me+=6;return 'Vous rassurez les militants : soutien interne +6.'}},
   {l:'Parler à tous les Français',sub:'Soutien interne −2, dynamique +1,5, notoriété +3',f:()=>{s.prim.me-=2;s.me.elan+=1.5;s.me.not=Math.min(100,s.me.not+3);return 'Vous parlez au pays : dynamique +1,5, mais les militants tiquent.'}}]},
@@ -747,6 +869,32 @@ const EVENTS=[
  {id:'sommetdef',th:{defense:.3,europe:.2},t:'Sommet européen sur la défense',d:()=>'Les dirigeants européens se réunissent pour une défense commune.',a:[
   {l:'Soutenir une défense européenne',sub:'Cadres et prof. intermédiaires en hausse, retraités en baisse',f:()=>{bump({cad:.05,int:.03,ret:-.03});return 'Vous soutenez une défense européenne.'}},
   {l:'Défendre la souveraineté nationale',sub:'Retraités et indépendants en hausse, cadres en baisse',f:()=>{bump({ret:.05,ind:.03,cad:-.03});return 'Vous défendez la souveraineté nationale.'}}]},
+ {id:'ue_budget',th:{europe:.35},t:'Négociation du budget européen',d:()=>'Les Vingt-Sept négocient le prochain budget pluriannuel de l’Union. La contribution française est au cœur du débat.',a:[
+  {l:'Défendre la contribution française',sub:()=>cohSub('baisser_contribution_ue','contre','Cadres et prof. intermédiaires en hausse'),f:()=>{bump({cad:.03,int:.02});return 'Vous défendez la contribution française au budget européen.'+cohDo('baisser_contribution_ue','contre')}},
+  {l:'Exiger une baisse de la contribution',sub:()=>cohSub('baisser_contribution_ue','pour','Retraités et indépendants en hausse'),f:()=>{bump({ret:.03,ind:.02});return 'Vous exigez une baisse de la contribution française.'+cohDo('baisser_contribution_ue','pour')}}]},
+ {id:'tarifs',th:{europe:.25},t:'Droits de douane américains',d:()=>`${PRX('us').chef}, président des États-Unis, annonce des droits de douane sur l’acier, l’automobile et le luxe européens.`,a:[
+  {l:'Réclamer une riposte européenne commune',sub:'Stature +2, cadres en hausse, tension internationale en hausse',f:()=>{staAdd(2);tenAdd(6);bump({cad:.03});return 'Vous réclamez une riposte commune des Vingt-Sept.'}},
+  {l:'Défendre d’abord l’industrie française',sub:'Ouvriers-employés et indépendants en hausse',f:()=>{bump({pop:.03,ind:.03});return 'Vous promettez de protéger d’abord l’industrie française.'}},
+  {l:'Appeler à négocier',sub:'Tension en baisse, stature +1, dynamique −0,3',f:()=>{tenAdd(-4);staAdd(1);s.me.elan-=.3;return 'Vous appelez à la négociation.'}}]},
+ {id:'elecvoisin',th:{europe:.2},init:()=>({id:pick(['de','it','es','pl'])}),t:'Élection chez un voisin',d:p=>`Élections législatives : les électeurs reconduisent ${PRX(p.id).chef} à la tête du gouvernement (${PRX(p.id).pays}). Les journalistes vous demandent votre réaction.`,a:[
+  {l:'Féliciter et proposer une rencontre',sub:'Stature +3, notoriété +2',f:p=>{staAdd(3);s.me.not=Math.min(100,s.me.not+2);return `Vous félicitez ${PRX(p.id).chef} et proposez une rencontre.`}},
+  {l:'Rester sur la politique intérieure',sub:'Dynamique +0,4',f:()=>{s.me.elan+=.4;return 'Vous préférez parler des préoccupations des Français.'}}]},
+ {id:'frontiere',th:{defense:.4},t:'Tensions aux frontières de l’Union',d:()=>'Des incidents armés éclatent aux frontières orientales de l’Union. Plusieurs partenaires mettent leurs armées en alerte.',a:[
+  {l:'Plaider pour un effort de défense accru',sub:()=>cohSub(['defense_3','defense_3_5'],'pour','Retraités et cadres en hausse'),f:()=>{tenAdd(10);bump({ret:.03,cad:.02});return 'Vous plaidez pour un effort de défense accru.'+cohDo(['defense_3','defense_3_5'],'pour')}},
+  {l:'Appeler à la désescalade',sub:'Jeunes et prof. intermédiaires en hausse, stature +1',f:()=>{tenAdd(4);staAdd(1);bump({jeu:.03,int:.02});return 'Vous appelez à la désescalade diplomatique.'}}]},
+ {id:'otan',th:{defense:.35},t:'Sommet de l’Alliance atlantique',d:()=>`Les alliés discutent de porter leurs dépenses militaires à 3,5 % du PIB. ${PRX('us').chef} presse les Européens.`,a:[
+  {l:'Soutenir l’objectif de 3,5 %',sub:()=>cohSub('defense_3_5','pour','Retraités en hausse'),f:()=>{bump({ret:.03});return 'Vous soutenez l’objectif de 3,5 %.'+cohDo('defense_3_5','pour')}},
+  {l:'Le juger hors de portée budgétaire',sub:()=>cohSub('defense_3_5','contre','Prof. intermédiaires et jeunes en hausse'),f:()=>{bump({int:.02,jeu:.02});return 'Vous jugez l’objectif hors de portée budgétaire.'+cohDo('defense_3_5','contre')}}]},
+ {id:'gaz',th:{ecologie_energie:.3,pouvoir_achat:.25},t:'Flambée des prix du gaz',d:()=>'Un hiver froid et des livraisons perturbées font bondir les prix européens du gaz. Les factures inquiètent.',a:[
+  {l:'Baisser la TVA sur l’énergie',sub:()=>cohSub('tva_energie_5_5','pour','Ouvriers-employés en hausse'),f:()=>{bump({pop:.04});return 'Vous proposez de baisser la TVA sur l’énergie.'+cohDo('tva_energie_5_5','pour')}},
+  {l:'Miser sur le nucléaire',sub:()=>cohSub('epr2_six','pour','Cadres et retraités en hausse'),f:()=>{bump({cad:.02,ret:.02});return 'Vous misez sur la relance du nucléaire.'+cohDo('epr2_six','pour')}},
+  {l:'Cibler l’aide sur les ménages modestes',sub:()=>cohSub('cheque_energie_double','pour','Jeunes et prof. intermédiaires en hausse'),f:()=>{bump({jeu:.02,int:.02});return 'Vous proposez de cibler l’aide sur les ménages modestes.'+cohDo('cheque_energie_double','pour')}}]},
+ {id:'asile',th:{immigration:.3,europe:.2},t:'Accord européen sur l’asile',d:()=>`${PRX('it').chef}, président du Conseil italien, réclame une répartition des demandeurs d’asile arrivés par la Méditerranée. Le Conseil européen doit trancher.`,a:[
+  {l:'Soutenir une répartition européenne',sub:'Stature +2, cadres et jeunes en hausse, retraités en baisse',f:()=>{staAdd(2);bump({cad:.03,jeu:.02,ret:-.02});return 'Vous soutenez une répartition européenne.'}},
+  {l:'Réclamer d’abord des contrôles renforcés',sub:()=>cohSub('cra_3000_places','pour','Retraités et ouvriers-employés en hausse'),f:()=>{bump({ret:.03,pop:.02});return 'Vous réclamez d’abord des contrôles renforcés.'+cohDo('cra_3000_places','pour')}}]},
+ {id:'visite',init:()=>({id:pick(PARTENAIRES).id}),t:'Visite d’État à Paris',d:p=>{const x=PRX(p.id);return `${x.chef}, ${x.titre} (${x.pays}), est ${x.f?'reçue':'reçu'} à l’Élysée. Vous figurez parmi les invités du dîner d’État.`},a:[
+  {l:'Assister au dîner d’État',sub:p=>accueil(PRX(p.id))>=0?'Stature +3, énergie −5':'Votre programme y est mal vu : stature +1, énergie −5',f:p=>{const g=accueil(PRX(p.id))>=0?3:1;staAdd(g);s.energy-=5;return `Vous assistez au dîner d’État : stature +${g}.`}},
+  {l:'Décliner et le faire savoir',sub:'Dynamique +0,5, stature −2',f:()=>{s.me.elan+=.5;staAdd(-2);return 'Vous déclinez l’invitation et le faites savoir.'}}]},
  {id:'naufrage',th:{immigration:.35},t:'Naufrage en Méditerranée',d:()=>'Un naufrage fait des dizaines de morts au large des côtes européennes.',a:[
   {l:'Rappeler le devoir d’accueil',sub:'Jeunes et prof. intermédiaires en hausse, retraités en baisse',f:()=>{bump({jeu:.05,int:.04,ret:-.04});return 'Vous rappelez le devoir d’accueil.'}},
   {l:'Réclamer un contrôle des frontières européennes',sub:'Retraités et indépendants en hausse, jeunes en baisse',f:()=>{bump({ret:.05,ind:.03,jeu:-.04});return 'Vous réclamez un contrôle renforcé des frontières européennes.'}}]},
@@ -826,7 +974,7 @@ const EVENTS=[
   {l:'Tenir votre ligne',sub:'Unité −6, image +1',f:()=>{unite(-6);s.me.img+=1;return 'Vous tenez votre ligne : unité −6, image +1.'}}]},
  // équipe
  {id:'epuise',c:()=>s.lts.length>=2,init:()=>({id:(lt('dir')||pick(s.lts)).id}),t:'Un lieutenant épuisé',d:p=>`${LT(p.id).name} enchaîne les nuits blanches et frôle le surmenage.`,a:[
-  {l:'Lui imposer une semaine de repos',sub:'Votre équipe n’agira pas la semaine prochaine, loyauté +1',f:p=>{s.flags.apMalus=1;const l=LT(p.id);if(l)l.loy=Math.min(5,l.loy+1);return 'Vous imposez une semaine de repos : loyauté +1.'}},
+  {l:'Lui imposer une semaine de repos',sub:'Une action gratuite de moins la semaine prochaine, loyauté +1',f:p=>{s.flags.apMalus=1;const l=LT(p.id);if(l)l.loy=Math.min(5,l.loy+1);return 'Vous imposez une semaine de repos : loyauté +1.'}},
   {l:'Tenir le rythme',sub:'Loyauté −1, risque de perdre en efficacité',f:p=>{const l=LT(p.id);if(l){l.loy=Math.max(0,l.loy-1);if(R()<.3)l.comp=Math.max(1,l.comp-1)}return 'L’équipe tient le rythme, mais au prix de la fatigue.'}}]},
  {id:'bavard',c:()=>s.lts.length>=2,init:()=>({id:pick(s.lts).id}),t:'Des confidences dans la presse',d:p=>`Un quotidien publie des confidences de ${LT(p.id).name} sur les coulisses de votre campagne.`,a:[
   {l:'Le ou la recadrer',sub:'Sa loyauté −1, image +1',f:p=>{const l=LT(p.id);if(l)l.loy=Math.max(0,l.loy-1);s.me.img+=1;return 'Recadrage en interne : image +1.'}},
@@ -850,7 +998,7 @@ const EVENTS=[
  {id:'censmaj',forced:true,th:{institutions:.3},t:'Motion de censure contre votre camp',d:()=>`L’opposition veut renverser le gouvernement ${pmName()}, issu de votre majorité. Il faut ${MAJ_ABS} voix.`,a:[
   {l:'Défendre le gouvernement à la tribune',sub:'Unité +4, le bilan pèse davantage sur vous',f:()=>{unite(4);s.pv.dist=Math.max(0,s.pv.dist-.1);const r=censureVote(false);return r.ok?`Le gouvernement tombe malgré votre défense (${r.pour} voix).`:`La censure échoue (${r.pour} voix) : vous avez tenu la majorité.`}},
   {l:'Rester en retrait',sub:'Le bilan pèse moins sur vous, unité −3',f:()=>{unite(-3);s.pv.dist=Math.min(.6,s.pv.dist+.1);const r=censureVote(false);return r.ok?`Le gouvernement tombe (${r.pour} voix) ; vous restez à distance.`:`La censure échoue (${r.pour} voix).`}}]},
- {id:'mairesh',th:{institutions:.15},c:()=>s.week<DEADLINE-1&&s.st.parr<500,t:'Des maires hésitent',d:()=>'Des maires ruraux hésitent à vous accorder leur parrainage.',a:[
+ {id:'mairesh',th:{institutions:.15},c:()=>s.week>=PARR_OPEN&&s.week<DEADLINE-1&&s.st.parr<500,t:'Des maires hésitent',d:()=>'Des maires ruraux hésitent à vous accorder leur parrainage.',a:[
   {l:'Promettre un plan pour les communes',sub:'Parrainages +50, indépendants en hausse',f:()=>{addParr(50);bump({ind:.04});return 'Plan communes annoncé : +50 parrainages.'}},
   {l:'Laisser faire',sub:'Parrainages +10',f:()=>{addParr(10);return 'Quelques maires signent quand même : +10.'}}]},
  {id:'don',th:{institutions:.15},t:'Une offre de financement',d:()=>'Un homme d’affaires propose de financer discrètement votre campagne, bien au-delà du plafond légal des dons.',a:[
@@ -867,11 +1015,7 @@ const EVENTS=[
   {l:'Appeler à la sobriété et à l’investissement',sub:'Percée chez les cadres et les jeunes, baisse chez les ouvriers',f:()=>{bump({cad:.05,jeu:.04,pop:-.04});return 'Vous plaidez pour la sobriété : les cadres et les jeunes suivent.'}}]},
  {id:'plansocial',th:{travail_social:.3,pouvoir_achat:.15},fx:()=>fictMove('chomage_t3_2026',.2+rint(2)/10,'Plans sociaux en série (événement de la partie)'),t:'Plans sociaux en série',d:()=>`Plusieurs sites industriels ferment. Le chômage remonte (fiction : ${fictTxt('chomage_t3_2026')}).`,a:[
   {l:'Se rendre sur place, aux côtés des salariés',sub:'Percée chez les ouvriers, dynamique +0,5',f:()=>{bump({pop:.07});s.me.elan+=.5;return 'Aux côtés des salariés : percée chez les ouvriers-employés.'}},
-  {l:'Défendre un plan de reconversion',sub:'Image +2, percée chez les professions intermédiaires',f:()=>{s.me.img+=2;bump({int:.04});return 'Votre plan de reconversion est salué : image +2.'}}]},
- {id:'grandebat',forced:1,t:'Le grand débat à onze',d:()=>'Tous les candidats sur un même plateau, trois heures de direct.',a:[
-  {l:'Viser le favori',sub:'Coup d’éclat ou fiasco, selon votre porte-parole',f:()=>{const lead=leader();if(R()<.35+.08*c('pp')){s.me.elan+=2;if(lead&&!lead.me)lead.elan-=1.2;return 'Votre attaque contre le favori fait mouche : dynamique +2.'}s.me.img-=3;return 'Votre attaque tombe à plat : image −3.'}},
-  {l:'Dérouler votre programme',sub:'Dynamique +1, notoriété +3',f:()=>{s.me.elan+=1;s.me.not=Math.min(100,s.me.not+3);return 'Vous déroulez votre programme : dynamique +1.'}},
-  {l:'Jouer la sérénité',sub:'Image +3',f:()=>{s.me.img+=3;return 'Vous apparaissez serein·e : image +3.'}}]}
+  {l:'Défendre un plan de reconversion',sub:'Image +2, percée chez les professions intermédiaires',f:()=>{s.me.img+=2;bump({int:.04});return 'Votre plan de reconversion est salué : image +2.'}}]}
 ];
 const DYN={
  attaque:{t:'Vous êtes attaqué·e',d:p=>`${cand(p.by).name} vous accuse ${p.t==='flip'?'de girouettisme après vos revirements':p.t==='fin'?`de présenter un programme non financé : le Comité indépendant de chiffrage lui donne ${chiffrage(s.prog).comite.note}`:p.t==='vol'&&MIDX[p.m]?`de lui avoir pris sa mesure « ${MIDX[p.m].titre} », sans y croire`:p.t==='contra'&&MIDX[p.m]?`de dire tout et son contraire sur « ${MIDX[p.m].titre} »`:p.t==='chif'&&MIDX[p.m]?`de bâtir sa campagne sur « ${MIDX[p.m].titre} », une mesure au chiffrage très incertain`:'d’irresponsabilité sur le thème « '+TH(p.t).l+' »'}.`,a:[
@@ -887,7 +1031,7 @@ const DYN={
  clash:{t:'Rivalité dans l’équipe',d:p=>`${LT(p.a).name} et ${LT(p.b).name} s’écharpent en pleine réunion stratégique. Toute l’équipe attend votre arbitrage.`,a:[
   {l:p=>`Donner raison à ${LT(p.a).name}`,sub:'L’un gagne en loyauté, l’autre en perd beaucoup',f:p=>{LT(p.a).loy=Math.min(5,LT(p.a).loy+1);LT(p.b).loy=Math.max(0,LT(p.b).loy-2);return `Vous tranchez pour ${LT(p.a).name}.`}},
   {l:p=>`Donner raison à ${LT(p.b).name}`,sub:'L’un gagne en loyauté, l’autre en perd beaucoup',f:p=>{LT(p.b).loy=Math.min(5,LT(p.b).loy+1);LT(p.a).loy=Math.max(0,LT(p.a).loy-2);return `Vous tranchez pour ${LT(p.b).name}.`}},
-  {l:'Les réconcilier autour d’un dîner',sub:'Votre équipe n’agira pas la semaine prochaine',f:p=>{s.flags.apMalus=1;LT(p.a).rival=null;LT(p.b).rival=null;return 'Réconciliation obtenue, au prix d’une soirée entière.'}}]}
+  {l:'Les réconcilier autour d’un dîner',sub:'Une action gratuite de moins la semaine prochaine',f:p=>{s.flags.apMalus=1;LT(p.a).rival=null;LT(p.b).rival=null;return 'Réconciliation obtenue, au prix d’une soirée entière.'}}]}
 };
 const EV=id=>EVENTS.find(e=>e.id===id)||DYN[id];
 function bump(o){for(const g in o)s.me.segB[g]=(s.me.segB[g]||0)+o[g]}
@@ -895,23 +1039,223 @@ function dropLt(l){if(!l)return;s.lts=s.lts.filter(x=>x!==l);s.lts.forEach(x=>{i
 function leader(){const e=Object.entries(s.P.nat).filter(([k])=>k!=='div').sort((x,y)=>y[1]-x[1])[0];return cand(e[0])}
 function evKey(id){return id}
 
-const weekFin=()=>({dons:s.st.mil*.009+s.me.not/100*.05,costs:.12+.035*s.lts.length});
+// la campagne monte en régime : avant la rentrée 2026, puis jusqu'à janvier 2027, frais d'équipe et dons sont réduits
+const IMG_BACK=.04; // part de l'écart à l'image de départ effacée chaque semaine (lot H : la campagne dure un an)
+const ramp=()=>s.week<PRECAMP?.2:s.week<TURNS-16?.4:1;
+// frais d'équipe encore à payer jusqu'au scrutin : réservés sur le plafond légal
+const resFix=()=>{let t=0;for(let w=s.week+1;w<TURNS;w++)t+=(.12+.035*s.lts.length)*(w<PRECAMP?.2:w<TURNS-16?.4:1);return t};
+const CEIL_MARGE=.8; // marge pour les dépenses imprévues (recrues, événements)
+// ===== Lot K : le parti en personnes =====
+// Députés, sénateurs et cadres fictifs, générés à l’identique à chaque partie (graine fixe) ; s.pers ne garde que ce qui change.
+const PSR=seed=>{let q=seed>>>0;return ()=>{q=(q+0x6D2B79F5)>>>0;let t=q;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}};
+function genPers(){const rnd=PSR(2027),P=L=>L[Math.floor(rnd()*L.length)],D=(TERRITOIRES&&TERRITOIRES.departements)||[],out=[],used=new Set();
+ const nm=f=>{let n;do n=P(f?PREN_F:PREN_M)+' '+P(NOMS_F);while(used.has(n));used.add(n);return n};
+ const stat=()=>({loy:2+Math.min(3,Math.floor(rnd()*2.5+rnd()*2)),inf:1+Math.floor(rnd()*5),amb:1+Math.floor(rnd()*5),nl:Math.round(20+rnd()*70)});
+ // sièges par département au plus fort reste (au moins un) ; répartition fictive, proportionnelle à la population
+ const seats=(N,ex)=>{const w=D.map(d=>Math.pow(d.population,ex)),T=w.reduce((a,b)=>a+b,0),q=w.map(x=>Math.max(1,N*x/T));let n=q.map(Math.floor);let r=N-n.reduce((a,b)=>a+b,0);
+  q.map((x,i)=>[x-Math.floor(x),i]).sort((a,b)=>b[0]-a[0]).forEach(([,i])=>{if(r>0){n[i]++;r--}});while(r<0){const i=n.indexOf(Math.max(...n));n[i]--;r++}return n};
+ for(const [ch,N,SE,ex,fw] of [['an',577,AN_SEATS,1,.38],['sen',348,SEN_SEATS,.7,.36]]){const n=seats(N,ex),left={...SE},list=[];
+  D.forEach((d,i)=>{for(let j=0;j<n[i];j++)list.push(d)});
+  for(let i=list.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+  list.forEach((d,i)=>{const r=RG(d.region)||{lean:{}};const ks=Object.keys(left).filter(k=>left[k]>0);let t=0;const w=ks.map(k=>{const v=left[k]*Math.exp(3*((r.lean||{})[k]||0));t+=v;return v});
+   let x=rnd()*t,p=ks[ks.length-1];for(let m=0;m<ks.length;m++){x-=w[m];if(x<=0){p=ks[m];break}}left[p]--;
+   const f=rnd()<fw;out.push({id:(ch==='an'?'d':'s')+i,ch,party:p,dep:d.code,reg:d.region,f:f?1:0,name:nm(f),...stat()})})}
+ for(const p of [...PARTIES.map(x=>x.id),'mov'])CADRES_R.forEach(c=>{const f=rnd()<.5;out.push({id:'c-'+p+'-'+c.r,ch:'cad',role:c.r,party:p,dep:null,reg:null,f:f?1:0,name:nm(f),...stat()})});
+ return out}
+const PERS=genPers(),PIDX={};PERS.forEach(x=>PIDX[x.id]=x);
+// état courant d’une personne (base + changements de la partie)
+const pers=id=>{const b=PIDX[id];if(!b)return null;const o=(s.pers||{})[id]||{};return {...b,...o}};
+const persSet=(id,o)=>{s.pers=s.pers||{};s.pers[id]={...(s.pers[id]||{}),...o}};
+const myParty=()=>s.me.party;
+// l’unité revient vers 60, plus ou moins selon la loyauté des cadres du parti
+const uniteCible=()=>{const c=cadres();return c.length?60+4*(c.reduce((a,x)=>a+x.loy,0)/c.length-3):60};
+const cadre=r=>pers('c-'+myParty()+'-'+r);
+const isMine=x=>x&&x.party===myParty();
+// cadres du parti du joueur
+const cadres=()=>CADRES_R.map(c=>pers('c-'+myParty()+'-'+c.r)).filter(Boolean);
+// parlementaires rattachés à un parti, compte tenu des ralliements et défections
+function parlOf(p){let n=0;for(const b of PERS){if(b.ch==='cad')continue;const x=(s.pers||{})[b.id];if(((x&&x.party)||b.party)===p)n++}return n}
+const PERS_ACTS={
+ promo:{l:'Promouvoir',d:'Une place en vue : loyauté +1, unité +1. Un ambitieux voisin peut en prendre ombrage.',mine:1},
+ tour:{l:'Envoyer en tournée',d:'Deux semaines de terrain dans son département : progression dans sa région, selon son influence.',mine:1,parl:1},
+ sanc:{l:'Sanctionner',d:'Rappel à l’ordre : loyauté −2. La discipline plaît au parti si la personne était déloyale ; sinon l’unité baisse.',mine:1},
+ parr:{l:'Demander son parrainage',d:'Un parlementaire peut parrainer un candidat. Plus facile dans votre camp et chez les proches.',parl:1},
+ ral:{l:'Proposer de vous rejoindre',d:'Débaucher un élu d’un autre parti. S’il refuse, il peut le raconter à la presse.',other:1,parl:1}};
+function persWhy(x,op){const A=PERS_ACTS[op];if(!A||!x)return 'Impossible';const a=ACTS.find(y=>y.id==='pers'),w=why(a);if(w)return w;
+ if(A.mine&&!isMine(x))return 'Seulement pour les membres de votre parti';if(A.other&&isMine(x))return 'Déjà dans votre parti';if(A.parl&&x.ch==='cad')return 'Réservé aux parlementaires';
+ if((x.cd||0)>s.week)return 'Déjà sollicité·e récemment';
+ if(op==='parr'){if(s.week<PARR_OPEN)return 'Les parrainages s’ouvrent à la rentrée';if(s.week>DEADLINE)return 'Parrainages clos';if(x.sig)return 'A déjà parrainé'}
+ if(op==='ral'&&s.week>=TURNS-2)return 'Trop tard';
+ return ''}
+const persChance=(x,op)=>{const dd=x.party==='mov'||myParty()==='mov'?.4:dist((pObj(x.party)||{x:0}).x,(pObj(myParty())||{x:s.me.x}).x),pt=(s.P.nat.me-(s.P.nat[candOfParty(x.party)]||10))/100;
+ if(op==='parr')return isMine(x)?clamp(.45+.1*x.loy,0,.95):clamp(.35-.6*dd+pt+.03*(5-x.loy),.03,.6);
+ if(op==='ral')return clamp(.06+.06*(5-x.loy)-.45*dd+pt+.02*x.amb,.02,.5);return 1};
+const candOfParty=p=>{if(p===myParty())return 'me';const a=(s.ai||[]).find(k=>k.party===p&&!k.out);return a?a.id:'div'};
+function doPers(id,op){const x=pers(id);if(!x||persWhy(x,op))return;const a=ACTS.find(y=>y.id==='pers');pay(a);let t='';const k=pf();
+ if(op==='promo'){persSet(id,{loy:Math.min(5,x.loy+1),cd:s.week+6});unite(1);const r=PERS.map(b=>pers(b.id)).filter(y=>isMine(y)&&y.id!==id&&y.amb>=4&&y.ch===x.ch);
+  t=`${x.name} est promu·e : loyauté +1, unité +1.`;if(r.length&&R()<.5){const y=pick(r);persSet(y.id,{loy:Math.max(1,y.loy-1)});t+=` ${y.name} s’estime oublié·e : loyauté −1.`}}
+ else if(op==='tour'){const g=.012*x.inf*k;s.me.regB[x.reg]=(s.me.regB[x.reg]||0)+g;persSet(id,{cd:s.week+3});s.st.mil+=.05*x.inf;t=`${x.name} fait campagne dans son département (${depNom(x.dep)}) : progression dans la région.`}
+ else if(op==='sanc'){const was=x.loy<=2;persSet(id,{loy:Math.max(1,x.loy-2),cd:s.week+4});unite(was?3:-2);t=`${x.name} est rappelé·e à l’ordre : loyauté −2, ${was?'le parti apprécie la fermeté (unité +3)':'le parti trouve la sanction injuste (unité −2)'}.`}
+ else if(op==='parr'){if(R()<persChance(x,op)){addParr(1,{dep:x.dep});persSet(id,{sig:1,cd:s.week+2});t=`${x.name} vous accorde son parrainage.`}else{persSet(id,{cd:s.week+6});t=`${x.name} décline votre demande de parrainage.`}}
+ else if(op==='ral'){const ai=(s.ai||[]).find(k=>k.party===x.party);if(R()<persChance(x,op)){persSet(id,{party:myParty(),loy:3,cd:s.week+4,was:x.party});s.me.img+=1;s.me.not=Math.min(100,s.me.not+1);if(ai)ai.grudge=(ai.grudge||0)+1;t=`${x.name} (${(pObj(x.party)||{name:'divers'}).name}) vous rejoint : image +1.`;feed(t,true)}
+  else{persSet(id,{cd:s.week+8});if(R()<.4){s.me.img-=1;t=`${x.name} refuse et raconte votre approche à la presse : image −1.`}else t=`${x.name} refuse poliment.`}}
+ s.modal={k:'pers',id,msg:t};wl(t)}
+const depNom=c=>{const d=((TERRITOIRES||{}).departements||[]).find(x=>x.code===c);return d?d.nom:c};
+// chaque semaine : loyauté qui suit l’unité, défections vers un adversaire, confidences à la presse
+function persTurn(){if(!s.pt)return;const mine=PERS.filter(b=>b.ch!=='cad').map(b=>pers(b.id)).filter(isMine);if(!mine.length)return;
+ if(s.pt.unite<40&&R()<.5){const y=pick(mine);persSet(y.id,{loy:Math.max(1,y.loy-1)})}else if(s.pt.unite>70&&R()<.4){const y=pick(mine);persSet(y.id,{loy:Math.min(5,y.loy+1)})}
+ const weak=mine.filter(y=>y.loy<=1);
+ if(weak.length&&R()<.06*LV().ai*Math.min(3,weak.length)){const y=pick(weak),to=(s.ai||[]).filter(k=>!k.out&&k.party!==y.party).sort((a,b)=>Math.abs(a.x-s.me.x)-Math.abs(b.x-s.me.x))[0];
+  if(to){persSet(y.id,{party:to.party,loy:3,was:y.party});unite(-2);feed(`${y.name} quitte votre parti pour rejoindre ${to.name}. Unité −2.`,true)}}
+ const leak=mine.filter(y=>y.loy<=2&&y.amb>=4);
+ if(leak.length&&R()<.08){const y=pick(leak);s.me.img-=1;feed(`${y.name}, élu·e de votre parti, critique la campagne dans la presse : image −1.`)}}
+// ===== Lot M : médias (temps de parole, abonnés, invitations, débats télévisés) =====
+const arcomPer=w=>{let p=ARCOM.per[0];for(const x of ARCOM.per)if(w>=x.w)p=x;return p};
+const abo0=k=>Math.round(10+4*Math.pow(Math.max(5,k.not||20),1.3));
+function med(){if(!s.med){s.med={per:arcomPer(s.week).id,tp:{},abo:{},vu:{},dth:[],dres:[]};[s.me,...s.ai].forEach(k=>s.med.abo[k.id]=abo0(k))}return s.med}
+const aboOf=id=>{const M=med();if(M.abo[id]==null){const k=cand(id);M.abo[id]=k?abo0(k):50}return M.abo[id]};
+function aboAdd(id,f){const M=med();M.abo[id]=Math.max(1,Math.round(aboOf(id)*(1+f)))}
+const aboTxt=k=>k>=1000?f1(k/1000)+' M':Math.round(k)+' k';
+// abonnés d’un élu ou d’un cadre (dérivés de sa notoriété locale et de son influence) et d’un lieutenant
+const persAbo=x=>x.ch==='cad'?x.inf*15:Math.round((x.nl||30)*x.inf*.35);
+const ltAbo=l=>Math.round(5+l.comp*8+(l.prom?20:0));
+const tvCands=()=>[s.me,...s.ai.filter(a=>!a.out)];
+// part de temps de parole visée selon le régime : audience libre, représentativité (sondages, élus), égalité
+function tpCible(per){const cs=tvCands(),n=cs.length,o={};let T=0;
+ cs.forEach(k=>{const p=(s.P&&s.P.nat[k.id])||0,el=k.party==='mov'?0:((AN_SEATS[k.party]||0)+(SEN_SEATS[k.party]||0))/925;
+  const rep=.6*p/100+.25*el+.15/n;o[k.id]=per==='ega'?1:per==='lib'?Math.pow(p+2,1.2)*(.5+(k.not||30)/100):per==='eqr'?.7*rep+.3/n:rep;T+=o[k.id]});
+ for(const id in o)o[id]=T?o[id]/T:1/n;return o}
+function tpAdd(id,md,m){const M=med();M.tp[id]=M.tp[id]||{};M.tp[id][md]=Math.round(((M.tp[id][md]||0)+m)*10)/10}
+const tpOf=(id,md)=>{const t=med().tp[id]||{};return md?(t[md]||0):Object.values(t).reduce((a,b)=>a+b,0)};
+function tpShare(id,md){let T=0;tvCands().forEach(k=>T+=tpOf(k.id,md));return T?tpOf(id,md)/T:0}
+function medTurn(){const M=med(),A=arcomPer(s.week+1);
+ if(A.id!==M.per){M.per=A.id;M.tp={};wl(`Temps de parole : dès la semaine du ${wk(s.week+1)}, période « ${A.l} » (Arcom). Les compteurs repartent de zéro.`)}
+ const C=tpCible(M.per);let mine=0;
+ MEDIAS.forEach(md=>{for(const id in C){let m=md.min*C[id]*(.8+.4*R());if(id==='me'&&M.per==='lib')m*=.5;tpAdd(id,md.id,m);if(id==='me')mine+=m}});
+ s.me.not=Math.min(100,s.me.not+Math.min(1.5,mine/120));
+ s.ai.forEach(a=>{if(!a.out)aboAdd(a.id,.003+.002*R()+.0004*Math.max(0,((s.P&&s.P.nat[a.id])||0)-8))});
+ aboAdd('me',.002)}
+// invitation : un média accepte selon votre audience, sa ligne et l’équilibre du temps de parole
+function invChance(md){const M=MEDIA(md),me=s.me,D=med(),fx=[];
+ const au=clamp(.5*me.not/100+.5*(Math.log10(Math.max(100,aboOf('me')))-2)/2,0,1);let p=.2+.45*au;fx.push({k:'aud',v:.45*au-.2,l:.45*au>=.2?'votre audience compte':'votre audience est encore faible'});
+ const lg=(M.lig||{})[me.party]||0;if(lg){p+=lg;fx.push({k:'lig',v:lg,l:lg>0?'sa ligne éditoriale vous est favorable':'sa ligne éditoriale est éloignée de la vôtre'})}
+ if(D.per!=='lib'){const C=tpCible(D.per).me||0,sh=tpShare('me',md),d=C?(sh-C)/C:0,b=d<0?Math.min(.3,-d*.3):-Math.min(.6,d*.6);p+=b;fx.push({k:'bal',v:b,l:b>=0?'il vous doit du temps de parole':'vous avez déjà eu plus que votre part de temps de parole'})}
+ if(D.vu[md]!=null&&s.week-D.vu[md]<3){p-=.25;fx.push({k:'vu',v:-.25,l:'vous étiez sur son plateau il y a peu'})}
+ return {p:clamp(p,.05,.95),fx}}
+// ----- débats télévisés : le débat écrit du second tour sert de modèle (trois répliques par thème) -----
+function tvdOpp(all){const r=Object.entries(s.P.nat).filter(([k])=>k!=='div'&&k!=='me'&&cand(k)&&!cand(k).out).sort((x,y)=>y[1]-x[1]);if(!r.length)return null;
+ if(all)return r[0][0];const me=s.P.nat.me||0,ab=r.filter(x=>x[1]>me);return (ab.length?ab[ab.length-1]:r[0])[0]}
+// électeurs à convaincre : ceux qui ne votent ni pour vous ni pour votre contradicteur
+function tvU(o){const w={};let T=0;SEGS.forEach(g=>{let v=0;for(const id in s.P.seg)if(id!=='me'&&id!==o)v+=s.P.seg[id][g.id]||0;w[g.id]=g.w*g.t*v;T+=w[g.id]});SEGS.forEach(g=>w[g.id]=T?w[g.id]/T:1/SEGS.length);return w}
+function tvdTopics(o,n){const has=th=>MES.some(m=>m.theme===th&&(s.prog.pos[m.id]||(o.prog&&o.prog.pos[m.id]))),u=med().dth||[],k=th=>(s.saillance[th]||1)-(u.includes(th)?1:0);
+ const L=MTHEMES.filter(has).sort((x,y)=>k(y)-k(x));return [...L,...MTHEMES.filter(x=>!L.includes(x))].slice(0,n)}
+function tvdQ(w){if(s.phase!=='play'||inPrim())return null;const all=w===W_DEBAT,oid=tvdOpp(all);if(!oid)return null;const o=cand(oid),U=tvU(oid),th=tvdTopics(o,all||w===TURNS-1?3:2);
+ return {k:'tvd',w,t:TVD_W[w],o:oid,all:all?1:0,th,reps:th.map(t=>debReplies(t,o,U)),deb:[]}}
+function tvdAnswer(i){const q=s.queue[0];if(!q||q.k!=='tvd')return;const n=q.deb.length,o=cand(q.o),k=SK[i];if(!o||!k||n>=q.th.length)return;
+ const R0=q.reps[n];q.deb.push({t:q.th[n],...debPts(k,R0,o,advOf(R0))});if(q.deb.length<q.th.length)return;
+ const G=q.deb.reduce((a,x)=>a+x.g,0),gi=clamp(Math.round(G/1.5),-2,2),nt=q.all?3:2;
+ s.me.elan+=.45*G;s.me.img=clamp(s.me.img+gi,0,100);s.me.not=Math.min(100,s.me.not+nt);o.elan-=.3*G;
+ tpAdd('me','direct',12*q.th.length);tpAdd(o.id,'direct',12*q.th.length);if(q.all)s.ai.forEach(a=>{if(!a.out&&a.id!==o.id)tpAdd(a.id,'direct',8)});
+ aboAdd('me',.01+.01*Math.max(0,G));const D=med();D.dth=q.th.slice();D.dres.push({w:q.w,t:q.t,o:o.id,g:+G.toFixed(2)});
+ const fc=q.deb.filter(x=>x.fc==='me').length;
+ wl(`${q.t} face à ${o.name} : ${G>.5?'vous dominez l’échange':G<-.5?'vous êtes en difficulté':'match nul'} (${q.deb.map(x=>STYL[x.k].split(' ')[0].toLowerCase()).join(', ')}). Dynamique ${sg(.45*G)}, image ${gi>=0?'+':'−'}${Math.abs(gi)}, notoriété +${nt}.${fc?' Un chiffrage fragile est vérifié en direct.':''}`);
+ wev(`${q.t} : ${G>.5?'succès':G<-.5?'revers':'match nul'} face à ${o.name}`);s.queue.shift();polls()}
+// choix du bot d’équilibrage : expliquer si le projet a l’avantage, sinon rassembler
+function tvdBot(){const q=s.queue[0];if(!q||q.k!=='tvd')return 0;return advOf(q.reps[q.deb.length])>0?1:2}
+// ===== Lot L : les lois =====
+// Un projet regroupe des mesures ; on le rédige (durée selon le nombre de mesures et la compétence), on le présente, on le dépose ; vote deux semaines plus tard,
+// à l'Assemblée puis au Sénat. Chaque parti donne une consigne ; chaque élu la suit selon sa loyauté (lot K). Les adversaires déposent aussi des textes.
+const PJX={};PROJETS.forEach(p=>PJX[p.id]=p);PGM.lois.forEach(l=>PJX[l.id]={id:l.id,t:'Projet de loi « '+l.titre+' »',th:PDX(l.dos).theme,nl:1,mes:l.mes});
+const loiSt=id=>(s.lois||{})[id]||null;
+const isNL=id=>!!(PJX[id]&&PJX[id].nl);
+const loiMes=(id,prog,cfg)=>isNL(id)?cfgMes(cfg||(loiSt(id)||{}).cfg):PJX[id].mes.filter(m=>MIDX[m]&&(prog||s.prog).pos[m]==='pour');
+// configuration de départ d'un texte : le texte en cours, sinon les crans en vigueur et vos promesses
+function loiCfg0(id){const L=loiSt(id);if(L&&L.cfg)return {...L.cfg};const c={};PJX[id].mes.forEach(j=>{c[j]=null});Object.values(s.prog.pro||{}).forEach(p=>{if(p.m in c)c[p.m]=p.k});return c}
+function redacteurs(){return [...s.lts.map(l=>({id:'lt:'+l.id,name:l.name,comp:l.comp,q:l.role==='prog'?'chargé·e du programme':'équipe',b:l.role==='prog'?1:0})),...cadres().map(c=>({id:'pe:'+c.id,name:c.name,comp:c.inf,q:'cadre du parti',b:0}))]}
+const loiDuree=(n,r)=>Math.max(1,Math.round(1+.9*n-.5*((r.comp+r.b)-3)));
+function loiWhy(id,op,cfg){const L=loiSt(id),nl=isNL(id),n=loiMes(id,null,cfg).length,w=why(ACTS.find(x=>x.id==='loi'));if(w)return w;
+ if(op==='red'){if(nl?cfg&&!n:!n)return nl?'Réglez au moins une mesure':'Soutenez d’abord au moins une mesure du texte';if(L&&L.st==='red')return 'Rédaction en cours';if(L&&L.st==='dep')return 'Texte déposé'}
+ if(op==='prom'){if(!L||L.st==='red')return 'Rédigez d’abord le texte';if(L.st!=='pret')return 'Texte déjà déposé';if(L.prom)return 'Déjà présenté'}
+ if(op==='dep'){if(!L||L.st==='red')return 'Rédigez d’abord le texte';if(L.st!=='pret')return 'Texte déjà déposé';if(!nl&&!L.mes.some(m=>s.prog.pos[m]==='pour'))return 'Le texte ne correspond plus à votre programme : réécrivez-le';
+  if(parlOf(myParty())<1)return 'Il faut au moins un parlementaire pour déposer';if(s.week>=TURNS-3)return 'Plus de séance avant l’élection';if(s.pt.cash<.02)return 'Caisses du parti insuffisantes'}
+ return ''}
+function doLoi(id,op,rid,cfg){if(loiWhy(id,op,cfg))return;const nl=isNL(id),a=ACTS.find(x=>x.id==='loi'),P=PJX[id];s.lois=s.lois||{};let t='';
+ if(op==='red'){const r=redacteurs().find(x=>x.id===rid);if(!r)return;pay(a);const ms=loiMes(id,null,cfg),d=loiDuree(ms.length,r);s.lois[id]={st:'red',by:r.name,w1:s.week+d,mes:ms,prom:0};if(nl)s.lois[id].cfg={...cfg};t=`${r.name} rédige le ${P.t.replace('Projet de loi ','projet de loi ')} : prêt dans ${d} semaine${d>1?'s':''}.`}
+ else if(op==='prom'){pay(a);const L=s.lois[id];L.prom=1;s.me.img+=1;s.me.not=Math.min(100,s.me.not+2);s.me.elan+=.4*eff();salAdd(P.th,.2);t=`Vous présentez votre ${P.t.toLowerCase()} : image +1, notoriété +2.`}
+ else if(op==='dep'){pay(a);s.pt.cash-=.02;const L=s.lois[id];if(!nl)L.mes=L.mes.filter(m=>s.prog.pos[m]==='pour');else L.mes=cfgMes(L.cfg);L.st='dep';L.wv=s.week+2;L.line='pour';salAdd(P.th,.15);s.me.not=Math.min(100,s.me.not+1);t=`Vos parlementaires déposent le ${P.t.replace('Projet de loi ','projet de loi ')}. Vote dans deux semaines.`;
+  if(nl){const br=brkP(L.cfg);if(br.length){const cst=brkCost(br);s.me.img-=cst;s.me.flips++;s.flags.gir=s.week+3;unite(-2);t+=` Le texte trahit votre promesse (${br.map(x=>CUR[x.m].l.toLowerCase()).join(', ')}) : image −${f1(cst)}.`}}}
+ s.modal=null;wl(t)}
+const LIGNES={pour:'Pour',contre:'Contre',abst:'Abstention',libre:'Liberté de vote'};
+// adhésion d'un camp à un ensemble de mesures (0 à 1)
+const adh=(camp,mes)=>mes.reduce((a,id)=>a+(VOTE_P[statut(camp,id)]??.3),0)/Math.max(1,mes.length);
+// vote d'un texte : consigne de chaque groupe, puis chaque élu la suit ; un texte doit passer l'Assemblée puis le Sénat
+function voteTexte(mes,author,line,cfg){const me=myParty(),gl={};const res={};const AD=c=>cfg?adhNL(c,cfg):adh(c,mes);
+ const grp=g=>{if(gl[g])return gl[g];let v;if(g===author)v='pour';else if(g===me)v=line;else if(g==='div')v=R()<.4?'pour':R()<.5?'abst':'contre';
+  else{const a=AD(g)*(g===PRES.party&&author!==PRES.party?.6:1);v=R()<a?'pour':a<.25?'contre':'abst'}return gl[g]=v};
+ for(const ch of ['an','sen']){let pour=0,contre=0,abs=0;
+  for(const b of PERS){if(b.ch!==ch)continue;const x=pers(b.id),g=x.party;let v=grp(g);
+   const f=g===me?.55+.09*x.loy:.9;if(v==='libre'||R()>f){const a=AD(g===me?s.me.camp:g);v=R()<a?'pour':R()<.4?'abst':'contre'}
+   if(v==='pour')pour++;else if(v==='contre')contre++;else abs++}
+  res[ch]={pour,contre,abs,ok:pour>contre}}
+ res.ok=res.an.ok&&res.sen.ok;res.gl=gl;return res}
+// effets d'une loi adoptée : solde public (indicateur fictif), opinion, entreprises et partenaires
+function loiEffets(mes,mine){let sol=0;mes.forEach(id=>{sol+=mSolde(MIDX[id],'central')});fictMove('deficit_public_2027',-sol/PT_PIB(),'Loi adoptée (fiction)');
+ if(mine)mes.forEach(id=>{const es=PJ(MIDX[id]).effet_segments;SEGS.forEach(g=>s.me.segB[g.id]=(s.me.segB[g.id]||0)+.01*(es[g.id]||0))});
+ let e=0;ENTREPRISES.forEach(x=>mes.forEach(id=>e+=(x.att||{})[id]||0));let p=0;PARTENAIRES.forEach(x=>mes.forEach(id=>p+=(x.att||{})[id]||0));
+ if(mine&&p)staAdd(p>0?2:-1);
+ return `${sol>=0?'Le solde public s’améliore':'Le déficit se creuse'} de ${f1(Math.abs(sol))} Md€ par an (chiffrage central, fiction).${e>1?' Les entreprises saluent le texte.':e<-1?' Les entreprises s’inquiètent.':''}${p>1?' Les partenaires européens approuvent.':p<-1?' Les partenaires étrangers protestent.':''}`}
+function loiRes(x){const r=x.res;return `${r.an.pour} pour, ${r.an.contre} contre à l’Assemblée${r.an.ok?`, ${r.sen.pour} pour, ${r.sen.contre} contre au Sénat`:''}`}
+function loiTurn(){const P=s.pv;P.lres=P.lres||[];P.aib=P.aib||[];
+ for(const id in (s.lois||{})){const L=s.lois[id];
+  if(L.st==='red'&&L.w1<=s.week+1){L.st='pret';wl(`Le ${PJX[id].t.toLowerCase()} est rédigé : vous pouvez le présenter ou le déposer.`)}
+  if(L.st==='dep'&&L.wv<=s.week+1){const r=voteTexte(L.mes,myParty(),L.line,L.cfg);L.res={an:r.an,sen:r.sen};L.st=r.ok?'ok':'ko';const T=PJX[id].t;
+   if(r.ok){const fx=L.cfg?loiEffetsNL(L.cfg,true):loiEffets(L.mes,true);if(L.cfg&&keptP(L.cfg))s.me.img+=1;s.me.img+=2;s.me.not=Math.min(100,s.me.not+3);s.me.elan+=.8*eff();feed(`Le Parlement adopte votre ${T.toLowerCase()}. ${fx}`,true)}
+   else{s.me.elan+=.2*eff();feed(`Votre ${T.toLowerCase()} est rejeté (${r.an.ok?'au Sénat':'à l’Assemblée'}) : vous prenez date.`)}
+   P.lres.push({t:T,by:myParty(),w:s.week,ok:r.ok,an:r.an,sen:r.sen,line:L.line})}}
+ // textes des adversaires
+ for(const x of P.aib.filter(x=>x.res==null&&x.wv<=s.week+1)){const r=voteTexte(x.mes,x.by,x.line,x.cfg);x.res={an:r.an,sen:r.sen};x.ok=r.ok;const a=(s.ai||[]).find(k=>k.party===x.by);
+  const pos=x.mes.map(m=>s.prog.pos[m]||null),pour=pos.filter(p=>p==='pour').length,ctr=pos.filter(p=>p==='contre').length;
+  const bk=x.cfg?Object.values(s.prog.pro||{}).filter(p=>x.cfg[p.m]!=null&&(x.line==='pour'?x.cfg[p.m]!==p.k:x.line==='contre'&&x.cfg[p.m]===p.k)).length:0;
+  if(bk){s.me.img-=2*bk;s.flags.gir=s.week+3;s.flags.contra=s.week;feed(`Votre consigne sur le texte de ${esc(pName(x.by))} contredit vos promesses : image −${2*bk}.`)}
+  else if(!x.cfg&&((x.line==='pour'&&ctr>pour)||(x.line==='contre'&&pour>ctr))){s.me.img-=1;s.flags.gir=s.week+3;s.flags.contra=s.week;feed(`Votre consigne sur le texte de ${esc(pName(x.by))} contredit votre programme : image −1.`)}
+  if(r.ok){if(x.cfg)loiEffetsNL(x.cfg,false);else loiEffets(x.mes,false);if(a&&x.line==='pour')a.dette=(a.dette||0)+1;feed(`Le Parlement adopte « ${x.t} », déposé par ${pName(x.by)}.`,true)}else feed(`« ${x.t} », déposé par ${pName(x.by)}, est rejeté.`);
+  P.lres.push({t:x.t,by:x.by,w:s.week,ok:r.ok,an:r.an,sen:r.sen,line:x.line})}
+ if(P.lres.length>12)P.lres=P.lres.slice(-12);
+ if(s.week>=(P.nAib??4)&&s.week<TURNS-3){P.nAib=s.week+4+rint(3);const ai=(s.ai||[]).filter(k=>!k.out&&parlOf(k.party)>0);if(ai.length){const k=pick(ai),cands=Object.values(k.prog.pro||{}).map(p=>{const l=PGM.lois.find(x=>x.mes.includes(p.m)),cfg={};l.mes.forEach(j=>{const id=CUR[j].ideal[k.party];cfg[j]=j===p.m?p.k:id!=null&&R()<.5?Math.round(id):null});return {p:PJX[l.id],cfg,m:cfgMes(cfg)}}).filter(o=>o.m.length);
+  if(cands.length){const o=pick(cands),mp=Object.values(s.prog.pro||{}).filter(p=>o.cfg[p.m]!=null),ok=mp.filter(p=>o.cfg[p.m]===p.k).length,a=adhNL(s.me.camp,o.cfg);
+   P.aib.push({id:'a'+s.week,b:o.p.id,t:o.p.t,by:k.party,mes:o.m,cfg:o.cfg,wv:s.week+2,line:mp.length?(ok===mp.length?'pour':'contre'):a>.55?'pour':a<.25?'contre':'abst'});if(P.aib.length>20)P.aib=P.aib.slice(-20);
+   feed(`${k.name} fait déposer le ${o.p.t.toLowerCase()} de son parti. Vote dans deux semaines : donnez votre consigne (onglet Lois).`)}}}}
+function setLigne(k,v){if(!LIGNES[v])return;if(k.startsWith('m:')){const L=loiSt(k.slice(2));if(L&&L.st==='dep')L.line=v}else{const x=(s.pv.aib||[]).find(y=>y.id===k.slice(2));if(x&&x.res==null)x.line=v}}
+// ===== Lot J : argent du parti =====
+// Aide publique annuelle (M€) d'après les règles et montants réels de data/financement.json, appliqués aux voix et parlementaires fictifs (LEG, AN_SEATS, SEN_SEATS).
+const FIN=typeof FINANCEMENT!=='undefined'?FINANCEMENT:null;
+function aideP(party){if(!FIN)return {f1:0,f2:0,parl:0,voix:0,mod:0,ok:false};
+ const A=FIN.aide_publique,L=LEG[party]||{voix:0,par:0},mod=Math.min(1,A.modulation_parite.valeur/100*L.par),parl=s&&s.pers&&party===s.me.party?parlOf(party):(AN_SEATS[party]||0)+(SEN_SEATS[party]||0);
+ const f1=L.voix*A.par_voix.valeur*(1-mod)/1e6,f2=parl*A.par_parlementaire.valeur/1e6;return {voix:L.voix,mod,parl,ok:f1+f2>0,f1,f2}}
+// recettes et dépenses hebdomadaires du parti (M€) ; l'aide publique, versée une fois par an, est étalée sur les semaines
+function ptFin(){const p=s.pt,mov=s.me.party==='mov',a=aideP(s.me.party),aw=(a.f1+a.f2)/52;
+ return {a,aide1:a.f1/52,aide2:a.f2/52,cotis:.012*s.st.mil,elus:.00012*p.elus,charges:PT_FIXE*(mov?.5:1)+PT_CHARGE*aw,remb:(p.debt||0)>0?Math.min(p.ann||0,p.debt*(1+PT_TAUX/52)):0}}
+function ptWeek(){const F=ptFin(),p=s.pt,net=F.aide1+F.aide2+F.cotis+F.elus-F.charges-F.remb;p.cash+=net;
+ if(F.remb){p.debt=Math.max(0,p.debt*(1+PT_TAUX/52)-F.remb);if(p.debt<.005){p.debt=0;p.ann=0}}
+ s.flags.pfin={aide:F.aide1+F.aide2,cotis:F.cotis+F.elus,charges:F.charges,remb:F.remb,net}}
+const ceilKO=x=>s.st.spent+x+resFix()+CEIL_MARGE>CEIL1;
+const weekFin=()=>{const r=ramp();return {dons:(s.st.mil*.006+s.me.not/100*.04)*r,costs:(.12+.035*s.lts.length)*r}};
 function endWeek(){
  if(s.phase!=='play'||s.queue.length)return;
  const {costs,dons}=weekFin();
  s.st.cash+=dons-costs;s.st.spent+=costs;s.flags.wfin={dons,costs};
  if(s.st.cash<0){s.lts.forEach(l=>l.loy=Math.max(0,l.loy-1));wl('Salaires payés en retard : loyauté de l’équipe −1.')}
  s.st.mil+=.3+.25*c('terr');
- if(s.pt){s.pt.cash+=.012*s.st.mil+.00012*s.pt.elus;s.pt.unite+=(60-s.pt.unite)*.05;if(s.pt.unite<35&&R()<.3&&!s.pend.some(p=>p.id==='fronde'))s.flags.fronde=1}
- s.feed=[];s.pend=[];salDecay();aiTurn();execTurn();maireSync();
- s.me.elan=clamp(s.me.elan*.85,-15,25);decay(s.me);s.energy=Math.min(100,s.energy+30);
+ if(s.pt){ptWeek();s.pt.unite+=(uniteCible()-s.pt.unite)*.05;if(s.pt.unite<35&&R()<.3&&!s.pend.some(p=>p.id==='fronde'))s.flags.fronde=1}
+ s.feed=[];s.pend=[];salDecay();aiTurn();execTurn();maireSync();mondeTurn();persTurn();loiTurn();medTurn();
+ s.me.elan=clamp(s.me.elan*.85,-15,25);decay(s.me);for(const k of [s.me,...s.ai])k.img+=((k.img0??50)-k.img)*IMG_BACK;s.energy=Math.min(100,s.energy+30);
  s.me.img=clamp(s.me.img,0,100);
  if(inPrim()){s.prim.me=clamp(s.prim.me+(s.P.nat.me>=s.flags.nat0?1.5:-1.5)+(R()-.55)*3,5,95)}
- checkMissions();
  const q=[];
- if(s.week===1)q.push({k:'ev',id:'voeux',p:{}});
+ if(s.week===W_VOEUX)q.push({k:'ev',id:'voeux',p:{}});
+ {const Y={12:'fetenat',17:'univete',19:'rentree',24:'plf',30:'congres'}[s.week];if(Y)q.push({k:'ev',id:Y,p:{}})}
  if(inPrim()&&s.week===1)q.push({k:'ev',id:'primdebat',p:{}});
- if(s.week===14)q.push({k:'ev',id:'grandebat',p:{}});
+ if(TVD_W[s.week]){const D=tvdQ(s.week);if(D)q.push(D)}
  if(s.pend.length)q.push(s.pend.find(p=>p.id==='offre')||s.pend[0]);
  const tr=s.lts.find(l=>l.amb-l.loy>=2&&R()<.25);
  if(tr){const al=s.ai.filter(a=>!a.out);if(al.length)q.push({k:'ev',id:'trahison',p:{id:tr.id,to:pick(al).id}})}
@@ -930,7 +1274,7 @@ function endWeek(){
 function cleanQueue(){while(s.queue.length&&s.queue[0].k==='ev'&&!evValid(s.queue[0]))s.queue.shift()}
 function evValid(q){const p=q.p||{};if(['scandale','scandale2','ambition','trahison','epuise','bavard','debauche'].includes(q.id)&&!LT(p.id))return false;if(q.id==='clash'&&!(LT(p.a)&&LT(p.b)))return false;if(['dissident','debauche'].includes(q.id)&&p.by&&cand(p.by).out)return false;if(q.id==='offre'&&(cand(p.by).out||s.ai.filter(o=>!o.out).length<=2))return false;return true}
 function choose(i){
- cleanQueue();const q=s.queue[0];if(!q||q.k!=='ev')return;const E=EV(q.id),a=E.a[i];if(!a)return;
+ cleanQueue();const q=s.queue[0];if(q&&q.k==='tvd'){tvdAnswer(i);return}if(!q||q.k!=='ev')return;const E=EV(q.id),a=E.a[i];if(!a)return;
  const m=a.f(q.p||{});if(m)wl(m);{const al=typeof a.l==='function'?a.l(q.p||{}):a.l,et=typeof E.t==='function'?E.t(q.p||{}):E.t;wev(et+' : '+String(al).toLowerCase())}if(E.suite){const nx=E.suite(i,q.p||{});if(nx)(s.suites=s.suites||[]).push({id:nx.id,w:s.week+2+rint(3),p:nx.p||{}})}s.me.img=clamp(s.me.img,0,100);s.queue.shift();polls();
 }
 function primResult(){if(s.prim.res==null){const v=clamp(s.prim.me+(R()-.5)*6,2,98);s.prim.score=v;s.prim.res=v>=50?'win':'lose'}return s.prim}
@@ -946,11 +1290,13 @@ function primContinue(leave){
  wl(`Battu·e à la primaire, ${s.me.name} claque la porte et lance ${pName('mov')}.`);feed(`${s.me.name} quitte ${P.name} et se présente en indépendant·e.`,true);polls();
 }
 function startWeek(){
- s.queue=[];s.week++;if(s.tuto!=null)s.tuto=null;s.sl={me:1,eq:s.flags.apMalus?0:1,pa:1};syncAp();s.flags.apMalus=0;s.wlog=[];
+ s.queue=[];s.week++;if(s.tuto!=null)s.tuto=null;s.ap=s.flags.apMalus?FREE_A-1:FREE_A;s.nx=0;s.flags.apMalus=0;s.wlog=[];
  if(s.week===DEADLINE+1){if(!parrOK()){s.phase='out';s.outWhy='parr';return}addLog('Le Conseil constitutionnel valide votre candidature.')}
  if(s.week>=OFFICIAL)s.me.not=Math.max(s.me.not,55);
  if(s.week>=TURNS){firstRound();return}
- polls();snap();newMissions();
+ for(const b of (s.plan||[]).filter(x=>x.w===s.week)){const a=ACTS.find(x=>x.id===b.id);if(!a)continue;const sel=s.sel;if(b.reg&&RG(b.reg))s.sel=b.reg;wl(a.go(b.p||undefined));s.sel=sel}
+ s.plan=(s.plan||[]).filter(x=>x.w>s.week);
+ polls();snap();
 }
 function headline(){
  const big=s.feed.find(f=>f.big&&!/vous attaque/.test(f.t));
@@ -975,8 +1321,9 @@ function firstRound(){
 }
 function money(final2){
  const v=s.r1.nat.find(r=>r.me).v,ceil=final2?CEIL2*.475:(v>=5?CEIL1*.475:CEIL1*.0475);
- const reimb=Math.min(s.st.spent,ceil);
- return {reimb,bal:s.st.cash+reimb-s.st.debt,v};
+ // compte en dépassement du plafond : rejeté, pas de remboursement
+ const over=s.st.spent>(final2?CEIL2:CEIL1),reimb=over?0:Math.min(s.st.spent,ceil);
+ return {reimb,over,bal:s.st.cash+reimb-s.st.debt,v};
 }
 // recouvrement des programmes : mesures prises dans le même sens contre mesures opposées (0 à 1, 0,5 sans point commun)
 function overlap(k,f){const a=k&&(k.me?s.prog:k.prog),b=f&&(f.me?s.prog:f.prog);if(!a||!b)return .5;let ag=0,op=0;
@@ -984,7 +1331,7 @@ function overlap(k,f){const a=k&&(k.me?s.prog:k.prog),b=f&&(f.me?s.prog:f.prog);
 // poids de l’affinité de report : distance gauche-droite, positions sur les 8 axes, recouvrement des programmes
 const AFF_W=[.35,.2,.45];
 function aff(k,f,g){
- let d=0,w=0;for(const t of THEMES){const sa=PREF[g][t.id][1];d+=sa*Math.abs(((k.pos||{})[t.id]??0)-((f.pos||{})[t.id]??0))/4;w+=sa}
+ let d=0,w=0;for(const t of THEMES){const sa=PREF[famOf(g)][t.id][1];d+=sa*Math.abs(((k.pos||{})[t.id]??0)-((f.pos||{})[t.id]??0))/4;w+=sa}
  return AFF_W[0]*(1-dist(k.x,f.x))+AFF_W[1]*(1-d/w)+AFF_W[2]*overlap(k,f);
 }
 function startR2(){s.r2={opp:s.r1.q.find(id=>id!=='me'),neg:{},post:(freePosts()[0]||{}).id,deb:[],pts:0,topics:[]};s.r2.topics=debateTopics();s.r2.reps=s.r2.topics.map(debReplies);s.phase='r2';polls()}
@@ -1020,8 +1367,8 @@ function debateTopics(){const o=opp(),has=th=>MES.some(m=>m.theme===th&&(s.prog.
  const L=MTHEMES.filter(has).sort((x,y)=>(s.saillance[y]||1)-(s.saillance[x]||1));return [...L,...MTHEMES.filter(x=>!L.includes(x))].slice(0,4)}
 function chiffreTxt(m){const b=m.budget||{},c=b.solde_md&&b.solde_md.central;if(!c)return '';const src=(((m.sources||[])[0]||{}).organisme||'').replace(/\s*\(([^)]*)\)/,', $1');return `${c<0?'coûte':'rapporte'} ${f1(Math.abs(c))} Md€${b.nature==='annuel'?' par an':''}${src?` (source : ${src})`:''}`}
 const argOf=(m,side)=>{const a=((m.debat||{})[side==='pour'?'arguments_pour':'arguments_contre']||[])[0]||'';return a?' : '+(/^.[a-zéèêàç ]/.test(a)?a[0].toLowerCase()+a.slice(1):a):'.'};
-function debReplies(th){
- const o=opp(),U=undec(),Ms=MES.filter(m=>m.theme===th),mine=Ms.filter(m=>s.prog.pos[m.id]),theirs=Ms.filter(m=>o.prog&&o.prog.pos[m.id]),L=MTH_L[th]||th;
+function debReplies(th,o=opp(),U=undec()){
+ const Ms=MES.filter(m=>m.theme===th),mine=Ms.filter(m=>s.prog.pos[m.id]),theirs=Ms.filter(m=>o.prog&&o.prog.pos[m.id]&&o.prog.pos[m.id]!==s.prog.pos[m.id]),L=MTH_L[th]||th;
  const best=mine.map(m=>({m,p:s.prog.pos[m.id],f:mesFit(m.id,s.prog.pos[m.id],U)+(s.prog.phare.includes(m.id)?.3:0)})).sort((x,y)=>y.f-x.f)[0];
  const tgt=theirs.map(m=>({m,p:o.prog.pos[m.id],f:mesFit(m.id,o.prog.pos[m.id],U)-(m.fiabilite_chiffrage==='faible'?.5:0)})).sort((x,y)=>x.f-y.f)[0];
  const oBest=theirs.filter(m=>o.prog.pos[m.id]==='pour').map(m=>({m,f:mesFit(m.id,'pour',U)})).sort((x,y)=>y.f-x.f)[0];
@@ -1030,20 +1377,23 @@ function debReplies(th){
  else R.exp={m:null,fit:0,t:`Sur « ${L} », je veux d’abord écouter les Français avant d’arrêter une mesure.`};
  if(tgt){const m=tgt.m,ch=tgt.p==='pour'?chiffreTxt(m):'';R.atk={m:m.id,fit:+mesFit(m.id,tgt.p,U).toFixed(2),fi:m.fiabilite_chiffrage,t:tgt.p==='pour'?`Vous promettez « ${m.titre} »${argOf(m,'contre')}${ch?` Votre mesure ${ch} : qui paiera ?`:''}`:`Vous refusez « ${m.titre} ». Pourtant${argOf(m,'pour')}`}}
  else R.atk={m:null,fit:0,t:`Sur « ${L} », votre programme est muet. Les Français méritent mieux qu’un silence.`};
- const shared=Ms.find(m=>s.prog.pos[m.id]&&o.prog&&o.prog.pos[m.id]===s.prog.pos[m.id]),el=s.r1.nat.filter(x=>!x.me&&x.id!==o.id&&x.id!=='div').sort((x,y)=>y.v-x.v)[0];
+ const shared=Ms.find(m=>s.prog.pos[m.id]&&o.prog&&o.prog.pos[m.id]===s.prog.pos[m.id]),el=s.r1&&s.r1.nat.filter(x=>!x.me&&x.id!==o.id&&x.id!=='div').sort((x,y)=>y.v-x.v)[0];
  R.ras={m:shared?shared.id:null,t:shared?`Sur « ${shared.titre} », nous sommes d’accord : je m’engage à la faire voter dès l’été, avec toutes les bonnes volontés.`:`Sur « ${L} », je tends la main aux électeurs${el?` de ${el.name}`:''} : leurs attentes seront dans mon gouvernement.`};
  R.ofi=oBest?oBest.m.fiabilite_chiffrage:null;R.om=oBest?oBest.m.id:null;return R}
 // avantage attendu de « Expliquer » sur ce thème (sert à l'interface et au bot d'équilibrage)
-function fitAdv(th){const i=s.r2.topics.indexOf(th),R=(s.r2.reps||[])[i];if(!R)return 0;return R.exp.m?.5*R.exp.fit+.4*(s.prog.credibilite-60)/40:-.3}
-function debate(k){
- const n=s.r2.deb.length;if(n>=4)return;const o=opp(),th=s.r2.topics[n],w=STY[o.party]||STY.mov,R0=(s.r2.reps||[])[n]||debReplies(th),rp=R0[k]||{};
+function advOf(R){if(!R)return 0;return R.exp.m?.5*R.exp.fit+.4*(s.prog.credibilite-60)/40:-.3}
+function fitAdv(th){const i=s.r2.topics.indexOf(th);return advOf((s.r2.reps||[])[i])}
+// une réplique face à un contradicteur o : style adverse tiré selon son parti, avantage du projet (adv), vérification des chiffrages fragiles
+function debPts(k,R0,o,adv){const w=STY[o.party]||STY.mov,rp=R0[k]||{};
  let x=R(),os='ras';for(let i=0;i<3;i++){if(x<w[i]){os=SK[i];break}x-=w[i]}
  let g=k===os?.2:BEATS[k]===os?1.2:-1.2,fc=null;
- if(k==='exp'){g+=fitAdv(th);if(rp.m&&rp.fi==='faible'&&R()<.5){g-=.8;fc='me'}}
+ if(k==='exp'){g+=adv;if(rp.m&&rp.fi==='faible'&&R()<.5){g-=.8;fc='me'}}
  else if(k==='atk')g+=rp.m?-.35*rp.fit+(rp.fi==='faible'?.4:0)-.1:-.3;
  else g+=(s.me.img-50)/40+(rp.m?.3:0);
  if(os==='exp'&&R0.ofi==='faible'&&R()<.35){g+=.5;fc=fc||'opp'}
- g+=.12*c('pp');s.r2.pts+=g;s.r2.deb.push({t:th,k,o:os,g,fc});
+ g+=.12*c('pp');return {k,o:os,g,fc}}
+function debate(k){
+ const n=s.r2.deb.length;if(n>=4)return;const o=opp(),th=s.r2.topics[n],R0=(s.r2.reps||[])[n]||debReplies(th),r=debPts(k,R0,o,fitAdv(th));s.r2.pts+=r.g;s.r2.deb.push({t:th,...r});
 }
 function finish(){
  const me=s.me,o=opp();let P=0,O=0;

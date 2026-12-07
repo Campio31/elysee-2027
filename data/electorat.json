@@ -1,0 +1,1254 @@
+{
+ "meta": {
+  "titre": "Électorat du jeu : onze catégories",
+  "date": "2026-12-06",
+  "note": "Chiffres réels de l’Insee. Le découpage en onze catégories, leur rattachement aux six familles du jeu (famille) et les réglages de vote ne sont pas des données réelles.",
+  "champ": "Recensement de la population 2023 (exploitation principale, géographie au 1er janvier 2025), 17 régions. Mayotte n’a pas de dossier complet au recensement 2023 : elle n’entre pas dans la composition de l’outre-mer."
+ },
+ "sources": {
+  "rp2023": {
+   "organisme": "Insee",
+   "titre": "Dossier complet — Région (recensement de la population 2023) : tableaux POP T7, FOR T1, EMP T3 et EMP T4",
+   "url": "https://www.insee.fr/fr/statistiques/2011101",
+   "periode": "2023"
+  },
+  "fonction_publique": {
+   "organisme": "Insee",
+   "titre": "Évolution de l’emploi public depuis 2011, Insee Références, figure 1",
+   "url": "https://www.insee.fr/fr/statistiques/9032178",
+   "date": "2026-11-18",
+   "periode": "fin 2024"
+  },
+  "chefs_entreprise": {
+   "organisme": "Insee",
+   "titre": "Chefs d’entreprise en Île-de-France : une population peu féminisée, plutôt âgée et diplômée, Insee Analyses Île-de-France n° 161",
+   "url": "https://www.insee.fr/fr/statistiques/6655650",
+   "date": "2022-11-10",
+   "periode": "2018"
+  },
+  "participation": {
+   "organisme": "Insee",
+   "titre": "Élections présidentielle et législatives de 2022 : seul un tiers des électeurs a voté à tous les tours, Insee Première n° 1928, figures 2 et 4",
+   "url": "https://www.insee.fr/fr/statistiques/6658145",
+   "date": "2022-11-17",
+   "periode": "2022"
+  }
+ },
+ "fonction_publique": {
+  "effectif": 5848300,
+  "unite": "agents",
+  "statut": "constate",
+  "parts_pct": {
+   "cadres": 21,
+   "prof_intermediaires": 31,
+   "employes_ouvriers": 48
+  },
+  "source": "fonction_publique"
+ },
+ "chefs_entreprise": {
+  "part_actifs_occupes_pct": 0.8,
+  "ile_de_france": 44900,
+  "province": 157000,
+  "statut": "constate",
+  "note": "Chefs d’au moins une entreprise de dix salariés ou plus : 0,8 % des actifs occupés en Île-de-France, « proportion comparable » en province.",
+  "source": "chefs_entreprise"
+ },
+ "participation": {
+  "presidentielle_t1_pct": 77,
+  "abstention_systematique_pct": {
+   "ensemble": 16.3,
+   "agriculteurs": 18.6,
+   "artisans_commercants_chefs": 13.1,
+   "cadres": 7.4,
+   "prof_intermediaires": 11.4,
+   "employes_qualifies": 15.3,
+   "employes_non_qualifies": 20.3,
+   "ouvriers_qualifies": 17.8,
+   "ouvriers_non_qualifies": 23.6,
+   "jamais_travaille": 27.9,
+   "age_18_24": 23.8,
+   "age_65_69": 9,
+   "age_70_74": 11.1,
+   "age_75_79": 13.2
+  },
+  "note": "Abstention systématique = n’avoir voté à aucun tour de la présidentielle ni des législatives de 2022 (inscrits de 25 ans ou plus pour les groupes socioprofessionnels). 77 % des inscrits ont voté au 1er tour de la présidentielle.",
+  "source": "participation"
+ },
+ "categories": [
+  {
+   "id": "etu",
+   "l": "Étudiants",
+   "s": "Étudiants",
+   "famille": {
+    "jeu": 1
+   },
+   "methode": "Personnes scolarisées de 18 ans ou plus (FOR T1 : 18-24, 25-29, 30 ans ou plus).",
+   "abst": "age_18_24"
+  },
+  {
+   "id": "ouv",
+   "l": "Ouvriers",
+   "s": "Ouvriers",
+   "famille": {
+    "pop": 1
+   },
+   "methode": "Ouvriers (POP T7) moins les ouvriers au chômage (EMP T3 : actifs − actifs ayant un emploi), moins les agents publics rattachés.",
+   "abst": [
+    "ouvriers_qualifies",
+    "ouvriers_non_qualifies"
+   ]
+  },
+  {
+   "id": "emp",
+   "l": "Employés",
+   "s": "Employés",
+   "famille": {
+    "pop": 1
+   },
+   "methode": "Employés (POP T7) moins les employés au chômage, moins les agents publics rattachés.",
+   "abst": [
+    "employes_qualifies",
+    "employes_non_qualifies"
+   ]
+  },
+  {
+   "id": "pi",
+   "l": "Professions intermédiaires",
+   "s": "Prof. intermédiaires",
+   "famille": {
+    "int": 1
+   },
+   "methode": "Professions intermédiaires (POP T7) moins le chômage du groupe, moins les agents publics rattachés.",
+   "abst": "prof_intermediaires"
+  },
+  {
+   "id": "cs",
+   "l": "Cadres et professions libérales",
+   "s": "Cadres",
+   "famille": {
+    "cad": 1
+   },
+   "methode": "Cadres et professions intellectuelles supérieures (POP T7) moins le chômage du groupe, moins les agents publics rattachés.",
+   "abst": "cadres"
+  },
+  {
+   "id": "fp",
+   "l": "Agents publics",
+   "s": "Agents publics",
+   "famille": {
+    "int": 0.6,
+    "cad": 0.2,
+    "pop": 0.2
+   },
+   "methode": "Effectif de la fonction publique réparti par groupe (21 % cadres, 31 % prof. intermédiaires, 48 % employés et ouvriers, ces derniers au prorata des actifs occupés), puis entre régions au prorata des actifs occupés de chaque groupe.",
+   "abst": {
+    "cadres": 21,
+    "prof_intermediaires": 31,
+    "employes_qualifies": 12,
+    "employes_non_qualifies": 12,
+    "ouvriers_qualifies": 12,
+    "ouvriers_non_qualifies": 12
+   },
+   "abst_note": "Moyenne des groupes pondérée par la composition de la fonction publique (21 / 31 / 48 %, la dernière part répartie à égalité entre employés et ouvriers, qualifiés ou non)."
+  },
+  {
+   "id": "ac",
+   "l": "Artisans et commerçants",
+   "s": "Artisans-commerçants",
+   "famille": {
+    "ind": 1
+   },
+   "methode": "Artisans, commerçants et chefs d’entreprise (POP T7) moins le chômage du groupe, moins les chefs d’entreprise de dix salariés ou plus.",
+   "abst": "artisans_commercants_chefs"
+  },
+  {
+   "id": "ce",
+   "l": "Chefs d’entreprise",
+   "s": "Chefs d’entreprise",
+   "famille": {
+    "ind": 0.5,
+    "cad": 0.5
+   },
+   "methode": "0,8 % des actifs occupés de la région (chefs d’au moins une entreprise de dix salariés ou plus, Insee 2018), pris dans le groupe des artisans, commerçants et chefs d’entreprise.",
+   "abst": "artisans_commercants_chefs"
+  },
+  {
+   "id": "ag",
+   "l": "Agriculteurs",
+   "s": "Agriculteurs",
+   "famille": {
+    "ind": 1
+   },
+   "methode": "Agriculteurs exploitants (POP T7) moins le chômage du groupe.",
+   "abst": "agriculteurs"
+  },
+  {
+   "id": "ch",
+   "l": "Chômeurs et autres inactifs",
+   "s": "Chômeurs, inactifs",
+   "famille": {
+    "pop": 0.6,
+    "jeu": 0.4
+   },
+   "methode": "Autres personnes sans activité professionnelle (POP T7) moins les 15-17 ans et les étudiants de 18 ans ou plus, plus les chômeurs ayant déjà travaillé (EMP T3).",
+   "abst": "jamais_travaille"
+  },
+  {
+   "id": "re",
+   "l": "Retraités",
+   "s": "Retraités",
+   "famille": {
+    "ret": 1
+   },
+   "methode": "Retraités (POP T7).",
+   "abst": [
+    "age_65_69",
+    "age_70_74",
+    "age_75_79"
+   ]
+  }
+ ],
+ "regions": {
+  "idf": {
+   "code_insee": "11",
+   "region_jeu": "idf",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-11",
+   "pop15_par_groupe": {
+    "agriculteurs": 5570,
+    "artisans_commercants_chefs": 339089,
+    "cadres": 2091908,
+    "prof_intermediaires": 1540054,
+    "employes": 1544557,
+    "ouvriers": 810136,
+    "retraites": 1991737,
+    "autres_inactifs": 1831304,
+    "ensemble": 10154355
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 456701,
+     "ensemble": 472162
+    },
+    "18_24": {
+     "scolarises": 713621,
+     "ensemble": 1160049
+    },
+    "25_29": {
+     "scolarises": 110193,
+     "ensemble": 902135
+    },
+    "30_plus": {
+     "scolarises": 115616,
+     "ensemble": 7602856
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 4846,
+     "dont_emploi": 4674
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 321769,
+     "dont_emploi": 300337
+    },
+    "cadres": {
+     "actifs": 2041372,
+     "dont_emploi": 1951657
+    },
+    "prof_intermediaires": {
+     "actifs": 1517351,
+     "dont_emploi": 1397134
+    },
+    "employes": {
+     "actifs": 1516065,
+     "dont_emploi": 1310064
+    },
+    "ouvriers": {
+     "actifs": 793626,
+     "dont_emploi": 668786
+    }
+   },
+   "chomeurs_15_64": 704352
+  },
+  "hdf": {
+   "code_insee": "32",
+   "region_jeu": "hdf",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-32",
+   "pop15_par_groupe": {
+    "agriculteurs": 23604,
+    "artisans_commercants_chefs": 139907,
+    "cadres": 408692,
+    "prof_intermediaires": 680727,
+    "employes": 771279,
+    "ouvriers": 691696,
+    "retraites": 1312726,
+    "autres_inactifs": 874979,
+    "ensemble": 4903609
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 227667,
+     "ensemble": 240418
+    },
+    "18_24": {
+     "scolarises": 254287,
+     "ensemble": 524951
+    },
+    "25_29": {
+     "scolarises": 23501,
+     "ensemble": 336068
+    },
+    "30_plus": {
+     "scolarises": 29011,
+     "ensemble": 3796692
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 21728,
+     "dont_emploi": 21483
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 135142,
+     "dont_emploi": 126176
+    },
+    "cadres": {
+     "actifs": 401434,
+     "dont_emploi": 387198
+    },
+    "prof_intermediaires": {
+     "actifs": 675814,
+     "dont_emploi": 630639
+    },
+    "employes": {
+     "actifs": 763667,
+     "dont_emploi": 648126
+    },
+    "ouvriers": {
+     "actifs": 686422,
+     "dont_emploi": 563028
+    }
+   },
+   "chomeurs_15_64": 379180
+  },
+  "ge": {
+   "code_insee": "44",
+   "region_jeu": "ge",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-44",
+   "pop15_par_groupe": {
+    "agriculteurs": 32888,
+    "artisans_commercants_chefs": 147612,
+    "cadres": 391936,
+    "prof_intermediaires": 659263,
+    "employes": 727111,
+    "ouvriers": 647555,
+    "retraites": 1335066,
+    "autres_inactifs": 719406,
+    "ensemble": 4660837
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 193060,
+     "ensemble": 202985
+    },
+    "18_24": {
+     "scolarises": 221373,
+     "ensemble": 456079
+    },
+    "25_29": {
+     "scolarises": 23873,
+     "ensemble": 308746
+    },
+    "30_plus": {
+     "scolarises": 32917,
+     "ensemble": 3691548
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 30627,
+     "dont_emploi": 30309
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 141244,
+     "dont_emploi": 133425
+    },
+    "cadres": {
+     "actifs": 382888,
+     "dont_emploi": 369170
+    },
+    "prof_intermediaires": {
+     "actifs": 652058,
+     "dont_emploi": 614023
+    },
+    "employes": {
+     "actifs": 718047,
+     "dont_emploi": 625756
+    },
+    "ouvriers": {
+     "actifs": 640081,
+     "dont_emploi": 546698
+    }
+   },
+   "chomeurs_15_64": 293040
+  },
+  "nor": {
+   "code_insee": "28",
+   "region_jeu": "nor",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-28",
+   "pop15_par_groupe": {
+    "agriculteurs": 24898,
+    "artisans_commercants_chefs": 94313,
+    "cadres": 210075,
+    "prof_intermediaires": 380138,
+    "employes": 421326,
+    "ouvriers": 383187,
+    "retraites": 873322,
+    "autres_inactifs": 395247,
+    "ensemble": 2782506
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 121445,
+     "ensemble": 127484
+    },
+    "18_24": {
+     "scolarises": 121969,
+     "ensemble": 261562
+    },
+    "25_29": {
+     "scolarises": 12387,
+     "ensemble": 172434
+    },
+    "30_plus": {
+     "scolarises": 17524,
+     "ensemble": 2220830
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 23108,
+     "dont_emploi": 22865
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 90326,
+     "dont_emploi": 85550
+    },
+    "cadres": {
+     "actifs": 205016,
+     "dont_emploi": 197603
+    },
+    "prof_intermediaires": {
+     "actifs": 377375,
+     "dont_emploi": 354832
+    },
+    "employes": {
+     "actifs": 416231,
+     "dont_emploi": 361894
+    },
+    "ouvriers": {
+     "actifs": 379774,
+     "dont_emploi": 327421
+    }
+   },
+   "chomeurs_15_64": 167523
+  },
+  "bre": {
+   "code_insee": "53",
+   "region_jeu": "bre",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-53",
+   "pop15_par_groupe": {
+    "agriculteurs": 30038,
+    "artisans_commercants_chefs": 107222,
+    "cadres": 263034,
+    "prof_intermediaires": 406213,
+    "employes": 414032,
+    "ouvriers": 359073,
+    "retraites": 935295,
+    "autres_inactifs": 380647,
+    "ensemble": 2895555
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 126688,
+     "ensemble": 131212
+    },
+    "18_24": {
+     "scolarises": 135548,
+     "ensemble": 265368
+    },
+    "25_29": {
+     "scolarises": 13504,
+     "ensemble": 171535
+    },
+    "30_plus": {
+     "scolarises": 18881,
+     "ensemble": 2325980
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 28980,
+     "dont_emploi": 28563
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 103375,
+     "dont_emploi": 98899
+    },
+    "cadres": {
+     "actifs": 257936,
+     "dont_emploi": 247641
+    },
+    "prof_intermediaires": {
+     "actifs": 403491,
+     "dont_emploi": 378225
+    },
+    "employes": {
+     "actifs": 409574,
+     "dont_emploi": 363083
+    },
+    "ouvriers": {
+     "actifs": 355924,
+     "dont_emploi": 313455
+    }
+   },
+   "chomeurs_15_64": 146490
+  },
+  "pdl": {
+   "code_insee": "52",
+   "region_jeu": "pdl",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-52",
+   "pop15_par_groupe": {
+    "agriculteurs": 32072,
+    "artisans_commercants_chefs": 114410,
+    "cadres": 310836,
+    "prof_intermediaires": 469709,
+    "employes": 469246,
+    "ouvriers": 452228,
+    "retraites": 978751,
+    "autres_inactifs": 404646,
+    "ensemble": 3231898
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 149683,
+     "ensemble": 155430
+    },
+    "18_24": {
+     "scolarises": 151446,
+     "ensemble": 313106
+    },
+    "25_29": {
+     "scolarises": 13967,
+     "ensemble": 204231
+    },
+    "30_plus": {
+     "scolarises": 19652,
+     "ensemble": 2555972
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 31097,
+     "dont_emploi": 30672
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 111250,
+     "dont_emploi": 107034
+    },
+    "cadres": {
+     "actifs": 305989,
+     "dont_emploi": 294439
+    },
+    "prof_intermediaires": {
+     "actifs": 466533,
+     "dont_emploi": 440190
+    },
+    "employes": {
+     "actifs": 464832,
+     "dont_emploi": 414177
+    },
+    "ouvriers": {
+     "actifs": 449089,
+     "dont_emploi": 398584
+    }
+   },
+   "chomeurs_15_64": 166933
+  },
+  "cvl": {
+   "code_insee": "24",
+   "region_jeu": "cvl",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-24",
+   "pop15_par_groupe": {
+    "agriculteurs": 17656,
+    "artisans_commercants_chefs": 73763,
+    "cadres": 179857,
+    "prof_intermediaires": 300536,
+    "employes": 323595,
+    "ouvriers": 282735,
+    "retraites": 688495,
+    "autres_inactifs": 288526,
+    "ensemble": 2155164
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 93984,
+     "ensemble": 98783
+    },
+    "18_24": {
+     "scolarises": 83720,
+     "ensemble": 188396
+    },
+    "25_29": {
+     "scolarises": 8323,
+     "ensemble": 128815
+    },
+    "30_plus": {
+     "scolarises": 13506,
+     "ensemble": 1737227
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 16289,
+     "dont_emploi": 16082
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 70592,
+     "dont_emploi": 67143
+    },
+    "cadres": {
+     "actifs": 175211,
+     "dont_emploi": 168984
+    },
+    "prof_intermediaires": {
+     "actifs": 297982,
+     "dont_emploi": 279976
+    },
+    "employes": {
+     "actifs": 319723,
+     "dont_emploi": 279933
+    },
+    "ouvriers": {
+     "actifs": 279538,
+     "dont_emploi": 238155
+    }
+   },
+   "chomeurs_15_64": 126758
+  },
+  "bfc": {
+   "code_insee": "27",
+   "region_jeu": "bfc",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-27",
+   "pop15_par_groupe": {
+    "agriculteurs": 26351,
+    "artisans_commercants_chefs": 86103,
+    "cadres": 171551,
+    "prof_intermediaires": 316656,
+    "employes": 340321,
+    "ouvriers": 332389,
+    "retraites": 763899,
+    "autres_inactifs": 319046,
+    "ensemble": 2356316
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 98937,
+     "ensemble": 103545
+    },
+    "18_24": {
+     "scolarises": 93517,
+     "ensemble": 209249
+    },
+    "25_29": {
+     "scolarises": 9142,
+     "ensemble": 140161
+    },
+    "30_plus": {
+     "scolarises": 14632,
+     "ensemble": 1902942
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 25122,
+     "dont_emploi": 24933
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 82048,
+     "dont_emploi": 78190
+    },
+    "cadres": {
+     "actifs": 166879,
+     "dont_emploi": 161014
+    },
+    "prof_intermediaires": {
+     "actifs": 313353,
+     "dont_emploi": 296128
+    },
+    "employes": {
+     "actifs": 335405,
+     "dont_emploi": 294586
+    },
+    "ouvriers": {
+     "actifs": 328752,
+     "dont_emploi": 284661
+    }
+   },
+   "chomeurs_15_64": 129718
+  },
+  "na": {
+   "code_insee": "75",
+   "region_jeu": "na",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-75",
+   "pop15_par_groupe": {
+    "agriculteurs": 56149,
+    "artisans_commercants_chefs": 229304,
+    "cadres": 447408,
+    "prof_intermediaires": 707239,
+    "employes": 787623,
+    "ouvriers": 594507,
+    "retraites": 1716474,
+    "autres_inactifs": 684771,
+    "ensemble": 5223476
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 206904,
+     "ensemble": 216960
+    },
+    "18_24": {
+     "scolarises": 218334,
+     "ensemble": 453451
+    },
+    "25_29": {
+     "scolarises": 23925,
+     "ensemble": 300759
+    },
+    "30_plus": {
+     "scolarises": 34702,
+     "ensemble": 4251553
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 52189,
+     "dont_emploi": 51679
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 218869,
+     "dont_emploi": 209073
+    },
+    "cadres": {
+     "actifs": 436171,
+     "dont_emploi": 418127
+    },
+    "prof_intermediaires": {
+     "actifs": 700517,
+     "dont_emploi": 654611
+    },
+    "employes": {
+     "actifs": 775979,
+     "dont_emploi": 678314
+    },
+    "ouvriers": {
+     "actifs": 587116,
+     "dont_emploi": 504985
+    }
+   },
+   "chomeurs_15_64": 291630
+  },
+  "ara": {
+   "code_insee": "84",
+   "region_jeu": "ara",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-84",
+   "pop15_par_groupe": {
+    "agriculteurs": 50269,
+    "artisans_commercants_chefs": 280914,
+    "cadres": 762921,
+    "prof_intermediaires": 1039975,
+    "employes": 998251,
+    "ouvriers": 792397,
+    "retraites": 1879601,
+    "autres_inactifs": 986105,
+    "ensemble": 6790433
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 297321,
+     "ensemble": 309384
+    },
+    "18_24": {
+     "scolarises": 344150,
+     "ensemble": 667542
+    },
+    "25_29": {
+     "scolarises": 37890,
+     "ensemble": 461902
+    },
+    "30_plus": {
+     "scolarises": 50055,
+     "ensemble": 5345439
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 47441,
+     "dont_emploi": 47054
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 270024,
+     "dont_emploi": 258366
+    },
+    "cadres": {
+     "actifs": 749077,
+     "dont_emploi": 721496
+    },
+    "prof_intermediaires": {
+     "actifs": 1030753,
+     "dont_emploi": 968057
+    },
+    "employes": {
+     "actifs": 984126,
+     "dont_emploi": 865120
+    },
+    "ouvriers": {
+     "actifs": 783271,
+     "dont_emploi": 679473
+    }
+   },
+   "chomeurs_15_64": 381188
+  },
+  "occ": {
+   "code_insee": "76",
+   "region_jeu": "occ",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-76",
+   "pop15_par_groupe": {
+    "agriculteurs": 54282,
+    "artisans_commercants_chefs": 231752,
+    "cadres": 507817,
+    "prof_intermediaires": 715657,
+    "employes": 768268,
+    "ouvriers": 499160,
+    "retraites": 1575202,
+    "autres_inactifs": 810991,
+    "ensemble": 5163128
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 207554,
+     "ensemble": 218391
+    },
+    "18_24": {
+     "scolarises": 260971,
+     "ensemble": 492027
+    },
+    "25_29": {
+     "scolarises": 30903,
+     "ensemble": 321664
+    },
+    "30_plus": {
+     "scolarises": 38933,
+     "ensemble": 4128646
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 50060,
+     "dont_emploi": 49326
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 221935,
+     "dont_emploi": 209793
+    },
+    "cadres": {
+     "actifs": 494511,
+     "dont_emploi": 471517
+    },
+    "prof_intermediaires": {
+     "actifs": 706895,
+     "dont_emploi": 652235
+    },
+    "employes": {
+     "actifs": 757124,
+     "dont_emploi": 640223
+    },
+    "ouvriers": {
+     "actifs": 492059,
+     "dont_emploi": 403153
+    }
+   },
+   "chomeurs_15_64": 346218
+  },
+  "paca": {
+   "code_insee": "93",
+   "region_jeu": "paca",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-93",
+   "pop15_par_groupe": {
+    "agriculteurs": 16564,
+    "artisans_commercants_chefs": 213105,
+    "cadres": 437157,
+    "prof_intermediaires": 603646,
+    "employes": 681273,
+    "ouvriers": 396479,
+    "retraites": 1310269,
+    "autres_inactifs": 722345,
+    "ensemble": 4380838
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 171674,
+     "ensemble": 180055
+    },
+    "18_24": {
+     "scolarises": 193639,
+     "ensemble": 380973
+    },
+    "25_29": {
+     "scolarises": 23680,
+     "ensemble": 269102
+    },
+    "30_plus": {
+     "scolarises": 33551,
+     "ensemble": 3551264
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 14917,
+     "dont_emploi": 14607
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 202126,
+     "dont_emploi": 192391
+    },
+    "cadres": {
+     "actifs": 422381,
+     "dont_emploi": 403582
+    },
+    "prof_intermediaires": {
+     "actifs": 593641,
+     "dont_emploi": 552086
+    },
+    "employes": {
+     "actifs": 667675,
+     "dont_emploi": 575919
+    },
+    "ouvriers": {
+     "actifs": 388940,
+     "dont_emploi": 328503
+    }
+   },
+   "chomeurs_15_64": 267657
+  },
+  "cor": {
+   "code_insee": "94",
+   "region_jeu": "cor",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-94",
+   "pop15_par_groupe": {
+    "agriculteurs": 2644,
+    "artisans_commercants_chefs": 18445,
+    "cadres": 18681,
+    "prof_intermediaires": 37423,
+    "employes": 52630,
+    "ouvriers": 29479,
+    "retraites": 90511,
+    "autres_inactifs": 52073,
+    "ensemble": 301885
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 10040,
+     "ensemble": 10582
+    },
+    "18_24": {
+     "scolarises": 9450,
+     "ensemble": 22323
+    },
+    "25_29": {
+     "scolarises": 776,
+     "ensemble": 17764
+    },
+    "30_plus": {
+     "scolarises": 1367,
+     "ensemble": 251377
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 2364,
+     "dont_emploi": 2342
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 17372,
+     "dont_emploi": 16841
+    },
+    "cadres": {
+     "actifs": 17722,
+     "dont_emploi": 17086
+    },
+    "prof_intermediaires": {
+     "actifs": 36683,
+     "dont_emploi": 34811
+    },
+    "employes": {
+     "actifs": 51621,
+     "dont_emploi": 45323
+    },
+    "ouvriers": {
+     "actifs": 28843,
+     "dont_emploi": 25894
+    }
+   },
+   "chomeurs_15_64": 14290
+  },
+  "gp": {
+   "code_insee": "01",
+   "region_jeu": "om",
+   "nom": "Guadeloupe",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-01",
+   "pop15_par_groupe": {
+    "agriculteurs": 2328,
+    "artisans_commercants_chefs": 17222,
+    "cadres": 17951,
+    "prof_intermediaires": 39870,
+    "employes": 55873,
+    "ouvriers": 30311,
+    "retraites": 83867,
+    "autres_inactifs": 74843,
+    "ensemble": 322264
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 15265,
+     "ensemble": 15985
+    },
+    "18_24": {
+     "scolarises": 13018,
+     "ensemble": 28305
+    },
+    "25_29": {
+     "scolarises": 1079,
+     "ensemble": 16914
+    },
+    "30_plus": {
+     "scolarises": 1841,
+     "ensemble": 259976
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 2076,
+     "dont_emploi": 1920
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 15778,
+     "dont_emploi": 14160
+    },
+    "cadres": {
+     "actifs": 17281,
+     "dont_emploi": 16426
+    },
+    "prof_intermediaires": {
+     "actifs": 38851,
+     "dont_emploi": 33980
+    },
+    "employes": {
+     "actifs": 54114,
+     "dont_emploi": 41793
+    },
+    "ouvriers": {
+     "actifs": 29269,
+     "dont_emploi": 20828
+    }
+   },
+   "chomeurs_15_64": 40192
+  },
+  "mq": {
+   "code_insee": "02",
+   "region_jeu": "om",
+   "nom": "Martinique",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-02",
+   "pop15_par_groupe": {
+    "agriculteurs": 1718,
+    "artisans_commercants_chefs": 12564,
+    "cadres": 17982,
+    "prof_intermediaires": 40431,
+    "employes": 54591,
+    "ouvriers": 30849,
+    "retraites": 84939,
+    "autres_inactifs": 63708,
+    "ensemble": 306781
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 12688,
+     "ensemble": 13291
+    },
+    "18_24": {
+     "scolarises": 10901,
+     "ensemble": 24903
+    },
+    "25_29": {
+     "scolarises": 981,
+     "ensemble": 15734
+    },
+    "30_plus": {
+     "scolarises": 1666,
+     "ensemble": 252315
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 1523,
+     "dont_emploi": 1471
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 11459,
+     "dont_emploi": 10517
+    },
+    "cadres": {
+     "actifs": 17213,
+     "dont_emploi": 16503
+    },
+    "prof_intermediaires": {
+     "actifs": 39528,
+     "dont_emploi": 35575
+    },
+    "employes": {
+     "actifs": 53039,
+     "dont_emploi": 43351
+    },
+    "ouvriers": {
+     "actifs": 29900,
+     "dont_emploi": 23330
+    }
+   },
+   "chomeurs_15_64": 30145
+  },
+  "gf": {
+   "code_insee": "03",
+   "region_jeu": "om",
+   "nom": "Guyane",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-03",
+   "pop15_par_groupe": {
+    "agriculteurs": 1435,
+    "artisans_commercants_chefs": 6071,
+    "cadres": 10971,
+    "prof_intermediaires": 22436,
+    "employes": 29359,
+    "ouvriers": 23960,
+    "retraites": 16805,
+    "autres_inactifs": 89402,
+    "ensemble": 200438
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 15840,
+     "ensemble": 18080
+    },
+    "18_24": {
+     "scolarises": 10080,
+     "ensemble": 30959
+    },
+    "25_29": {
+     "scolarises": 1105,
+     "ensemble": 18802
+    },
+    "30_plus": {
+     "scolarises": 1829,
+     "ensemble": 132075
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 1286,
+     "dont_emploi": 1196
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 5727,
+     "dont_emploi": 4950
+    },
+    "cadres": {
+     "actifs": 10594,
+     "dont_emploi": 10286
+    },
+    "prof_intermediaires": {
+     "actifs": 22133,
+     "dont_emploi": 20550
+    },
+    "employes": {
+     "actifs": 28904,
+     "dont_emploi": 23390
+    },
+    "ouvriers": {
+     "actifs": 23427,
+     "dont_emploi": 18885
+    }
+   },
+   "chomeurs_15_64": 34248
+  },
+  "re": {
+   "code_insee": "04",
+   "region_jeu": "om",
+   "nom": "La Réunion",
+   "url": "https://www.insee.fr/fr/statistiques/2011101?geo=REG-04",
+   "pop15_par_groupe": {
+    "agriculteurs": 5680,
+    "artisans_commercants_chefs": 26664,
+    "cadres": 41740,
+    "prof_intermediaires": 92013,
+    "employes": 136068,
+    "ouvriers": 81226,
+    "retraites": 125233,
+    "autres_inactifs": 191049,
+    "ensemble": 699674
+   },
+   "scolarisation": {
+    "15_17": {
+     "scolarises": 39403,
+     "ensemble": 42287
+    },
+    "18_24": {
+     "scolarises": 31677,
+     "ensemble": 78035
+    },
+    "25_29": {
+     "scolarises": 2777,
+     "ensemble": 48469
+    },
+    "30_plus": {
+     "scolarises": 4718,
+     "ensemble": 529176
+    }
+   },
+   "actifs_15_64_par_groupe": {
+    "agriculteurs": {
+     "actifs": 5385,
+     "dont_emploi": 5139
+    },
+    "artisans_commercants_chefs": {
+     "actifs": 25049,
+     "dont_emploi": 22252
+    },
+    "cadres": {
+     "actifs": 40615,
+     "dont_emploi": 38402
+    },
+    "prof_intermediaires": {
+     "actifs": 91034,
+     "dont_emploi": 80345
+    },
+    "employes": {
+     "actifs": 133751,
+     "dont_emploi": 98144
+    },
+    "ouvriers": {
+     "actifs": 80201,
+     "dont_emploi": 51759
+    }
+   },
+   "chomeurs_15_64": 111213
+  }
+ }
+}
